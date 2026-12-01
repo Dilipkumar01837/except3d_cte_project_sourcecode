@@ -1,5 +1,6 @@
 import { Router, type IRouter } from 'express';
 import { asyncHandler } from '../../shared/middleware/error-handler.js';
+import { generalRateLimit } from '../../shared/middleware/rate-limit.js';
 import { getHealth, getReadiness } from './health.controller.js';
 
 export const healthRouter: IRouter = Router();
@@ -8,4 +9,4 @@ export const healthRouter: IRouter = Router();
 healthRouter.get('/', getHealth);
 
 /** Deeper readiness check — verifies DB, Redis, and code runner reachability */
-healthRouter.get('/readiness', asyncHandler(getReadiness));
+healthRouter.get('/readiness', generalRateLimit, asyncHandler(getReadiness));

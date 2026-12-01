@@ -83,9 +83,10 @@ export function createApp(): ReturnType<typeof express> {
   app.use(requestLogger);
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
+  // Render probes liveness every few seconds, even when there are no players.
+  app.use(`${API_BASE_PATH}/health`, healthRouter);
   app.use(generalRateLimit);
 
-  app.use(`${API_BASE_PATH}/health`, healthRouter);
   app.use(`${API_BASE_PATH}/auth`, authRouter);
   // More-specific sub-paths must be registered before their parent prefix so
   // Express does not match the parent router first and fall through incorrectly.
