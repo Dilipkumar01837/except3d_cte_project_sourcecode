@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isAxiosError } from 'axios';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { authApi } from '@/shared/lib/auth-api';
@@ -29,8 +30,12 @@ export function ForgotPasswordPage() {
       .then(() => {
         setSent(true);
       })
-      .catch(() => {
-        setError('Something went wrong. Please try again.');
+      .catch((err: unknown) => {
+        setError(
+          isAxiosError(err) && err.response?.status === 503
+            ? 'Password reset email is temporarily unavailable. Please try again later.'
+            : 'Something went wrong. Please try again.',
+        );
       })
       .finally(() => {
         setLoading(false);

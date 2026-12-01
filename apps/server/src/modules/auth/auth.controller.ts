@@ -118,6 +118,10 @@ export async function refresh(req: Request, res: Response): Promise<void> {
 
 // POST /auth/forgot-password
 export async function forgotPasswordHandler(req: Request, res: Response): Promise<void> {
+  if (!emailService) {
+    sendError(res, 503, 'EMAIL_UNAVAILABLE', 'Password reset email is temporarily unavailable.');
+    return;
+  }
   const { email } = req.body as ForgotPasswordInput;
   const token = await forgotPassword(email);
 

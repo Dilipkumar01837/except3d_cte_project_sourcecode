@@ -14,13 +14,9 @@
  *   SMTP_PASSWORD  SMTP password  ← NEVER log this
  *   EMAIL_FROM     Sender address (default: noreply@code-to-escape.app)
  *
- * Provider selection:
- *   NODE_ENV=production AND SMTP_HOST is set → SmtpEmailProvider
- *   otherwise                                → DevEmailProvider
- *
- * EXTERNAL VERIFICATION REQUIRED:
- *   Real SMTP delivery can only be verified with valid server credentials.
- *   In CI and development the DevEmailProvider is used automatically.
+ * A configured SMTP host and credentials enable delivery. Development and test
+ * can preview messages on stdout. Production disables recovery until delivery
+ * is configured.
  */
 
 import { createTransport } from './email-transport.js';
@@ -102,43 +98,28 @@ class SmtpEmailProvider implements EmailProvider {
 // Provider factory — selects implementation at startup
 // ─────────────────────────────────────────────────────────────────
 
-function createEmailProvider(): EmailProvider {
+function createEmailProvider(): EmailProvider | null {
   const smtpHost = process.env['SMTP_HOST'];
-  const isProd = process.env['NODE_ENV'] === 'production';
+  const user = process.env['SMTP_USER'];
+  const password = process.env['SMTP_PASSWORD'];
 
-  if (isProd && smtpHost) {
+  if (smtpHost && user && password) {
     const port = Number.parseInt(process.env['SMTP_PORT'] ?? '587', 10);
     const secure = process.env['SMTP_SECURE'] === 'true';
-    const user = process.env['SMTP_USER'] ?? '';
-    const password = process.env['SMTP_PASSWORD'] ?? '';
     const from = process.env['EMAIL_FROM'] ?? 'noreply@code-to-escape.app';
-
-    if (!user || !password) {
-      console.warn('[email] SMTP_USER or SMTP_PASSWORD not set — falling back to DevEmailProvider');
-      return new DevEmailProvider();
-    }
-
     console.log(`[email] Using SmtpEmailProvider → ${smtpHost}:${String(port)}`);
     return new SmtpEmailProvider({ host: smtpHost, port, secure, user, password, from });
   }
 
-  if (smtpHost && !isProd) {
-    // Allow SMTP in dev/staging if explicitly configured
-    const port = Number.parseInt(process.env['SMTP_PORT'] ?? '587', 10);
-    const secure = process.env['SMTP_SECURE'] === 'true';
-    const user = process.env['SMTP_USER'] ?? '';
-    const password = process.env['SMTP_PASSWORD'] ?? '';
-    const from = process.env['EMAIL_FROM'] ?? 'noreply@code-to-escape.app';
-    if (user && password) {
-      console.log(`[email] Using SmtpEmailProvider (dev) → ${smtpHost}:${String(port)}`);
-      return new SmtpEmailProvider({ host: smtpHost, port, secure, user, password, from });
-    }
+  if (process.env['NODE_ENV'] === 'production') {
+    console.warn('[email] Password recovery unavailable until SMTP is configured');
+    return null;
   }
 
   return new DevEmailProvider();
 }
 
-export const emailService: EmailProvider = createEmailProvider();
+export const emailService = createEmailProvider();
 
 // ─────────────────────────────────────────────────────────────────
 // Email builders
