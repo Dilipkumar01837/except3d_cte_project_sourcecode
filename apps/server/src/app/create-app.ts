@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import { readFileSync } from 'node:fs';
 import { extname, resolve } from 'node:path';
 import { API_BASE_PATH } from '@code-to-escape/shared';
 import { env } from '../config/index.js';
@@ -26,13 +27,58 @@ import { hintsRouter } from '../modules/hints/hints.routes.js';
 function mountFrontend(app: ReturnType<typeof express>, prefix: string, directory: string) {
   const frontend = express.Router();
   const root = resolve(directory);
+  const isAdmin = prefix === '/admin';
+  const routes = isAdmin
+    ? [
+        '/login',
+        '/unauthorized',
+        '/dashboard',
+        '/users',
+        '/users/:id',
+        '/challenges',
+        '/challenges/new',
+        '/challenges/:id/edit',
+        '/worlds',
+        '/achievements',
+        '/system',
+        '/analytics',
+        '/scenes',
+      ]
+    : [
+        '/login',
+        '/register',
+        '/forgot-password',
+        '/reset-password',
+        '/explore',
+        '/design-system',
+        '/dashboard',
+        '/profile',
+        '/settings',
+        '/challenges',
+        '/challenges/:slug',
+        '/worlds',
+        '/worlds/:worldId',
+        '/worlds/:worldId/rooms/:levelNumber',
+        '/leaderboard',
+        '/duels',
+        '/duels/:duelId',
+        '/assessments',
+        '/friends',
+        '/me',
+      ];
+  const shell = readFileSync(resolve(root, 'index.html'), 'utf8')
+    .replace(/<!--landing-->[\s\S]*?<!--\/landing-->/, '')
+    .replace(/<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>/g, '');
   frontend.use(express.static(root));
+  frontend.get(routes, (_req, res) => {
+    res.set('X-Robots-Tag', 'noindex').type('html').send(shell);
+  });
   frontend.get('*', (req, res, next) => {
     if (extname(req.path) || !req.accepts('html')) {
       next();
       return;
     }
-    res.sendFile('index.html', { root });
+    res.status(404).set('X-Robots-Tag', 'noindex').type('html').send(shell);
   });
   app.use(prefix, (req, res, next) => {
     if (/^\/(api|socket\.io)(\/|$)/i.test(req.path)) {
@@ -52,6 +98,7 @@ export function createApp(): ReturnType<typeof express> {
   // client cannot spoof X-Forwarded-For to bypass IP rate limits.
   app.set('trust proxy', env.trustProxyHops);
 
+  app.use(compression());
   const adminDirectory = process.env['ADMIN_STATIC_DIR'];
   const gameDirectory = process.env['GAME_STATIC_DIR'];
   if (adminDirectory) mountFrontend(app, '/admin', adminDirectory);
@@ -79,7 +126,6 @@ export function createApp(): ReturnType<typeof express> {
       exposedHeaders: ['X-Request-ID'],
     }),
   );
-  app.use(compression());
   app.use(requestLogger);
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());

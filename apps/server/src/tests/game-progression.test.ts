@@ -227,7 +227,10 @@ describe('worker progression guard', () => {
   it('completes a reachable room, grants its key, and advances the world', async () => {
     const restore = stubRunner({ status: 'ACCEPTED' });
     try {
-      await runSubmission(userReachable, openChallengeId);
+      await Promise.all([
+        runSubmission(userReachable, openChallengeId),
+        runSubmission(userReachable, openChallengeId),
+      ]);
     } finally {
       restore();
     }
@@ -237,6 +240,8 @@ describe('worker progression guard', () => {
     });
     expect(progress?.isCompleted).toBe(true);
 
+    const profile = await prisma.profile.findUniqueOrThrow({ where: { userId: userReachable } });
+    expect(profile.completedChallenges).toBe(1);
     const heldKey = await prisma.playerRoomKey.findFirst({
       where: { userId: userReachable, keyId },
     });

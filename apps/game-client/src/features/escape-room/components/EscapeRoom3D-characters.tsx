@@ -20,9 +20,15 @@ export function HumanPlayer({
   skinColor,
   shirtColor,
   onPositionChange,
+  directions,
+  start,
+  paused,
 }: {
   skinColor: string;
   shirtColor: string;
+  directions: React.RefObject<Set<'left' | 'right' | 'up' | 'down'>>;
+  start: THREE.Vector3;
+  paused: boolean;
   onPositionChange: (pos: THREE.Vector3) => void;
 }) {
   const groupRef = useRef<THREE.Group>(null);
@@ -32,25 +38,14 @@ export function HumanPlayer({
   const rightLegRef = useRef<THREE.Mesh>(null);
   const glowRef = useRef<THREE.PointLight>(null);
 
-  const keys = useRef(new Set<string>());
-  const pos = useRef(new THREE.Vector3(0, 0, 3.5));
+  const pos = useRef(start.clone());
   const facing = useRef(new THREE.Euler(0, Math.PI, 0)); // start facing into room
 
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => keys.current.add(e.key.toLowerCase());
-    const up = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase());
-    window.addEventListener('keydown', down);
-    window.addEventListener('keyup', up);
-    return () => {
-      window.removeEventListener('keydown', down);
-      window.removeEventListener('keyup', up);
-    };
-  }, []);
-
   useFrame(({ clock }, delta) => {
-    const d = Math.min(delta, 0.05) * 4.5;
-    const dx = (Number(keys.current.has('d')) - Number(keys.current.has('a'))) * d;
-    const dz = (Number(keys.current.has('s')) - Number(keys.current.has('w'))) * d;
+    const d = paused ? 0 : Math.min(delta, 0.05) * 4.5;
+    const dx =
+      (Number(directions.current.has('right')) - Number(directions.current.has('left'))) * d;
+    const dz = (Number(directions.current.has('down')) - Number(directions.current.has('up'))) * d;
     const moving = dx !== 0 || dz !== 0;
 
     if (moving) {

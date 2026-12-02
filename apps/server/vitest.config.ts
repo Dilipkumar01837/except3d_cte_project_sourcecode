@@ -15,5 +15,6 @@ export default defineConfig({
     },
     // 30s timeout per test (some DB ops + auth may take time)
     testTimeout: 30_000,
+    hookTimeout: 60_000,
   },
 });

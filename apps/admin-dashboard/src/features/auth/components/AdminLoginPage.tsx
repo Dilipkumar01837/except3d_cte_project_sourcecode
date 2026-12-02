@@ -37,7 +37,10 @@ export function AdminLoginPage() {
           className="space-y-4 rounded-2xl border border-slate-700/50 bg-slate-900/80 p-8 backdrop-blur"
         >
           {error && (
-            <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+            <div
+              role="alert"
+              className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
+            >
               {error}
             </div>
           )}

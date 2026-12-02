@@ -101,17 +101,6 @@ export async function executeSubmission(submissionId: string): Promise<void> {
 
   // Check whether this player has already passed this challenge before, so we
   // can skip XP / coin / completedChallenges awards on re-solves.
-  const alreadySolved =
-    result.status === 'ACCEPTED'
-      ? (await prisma.submission.count({
-          where: {
-            userId: submission.userId,
-            challengeId: submission.challengeId,
-            id: { not: submission.id },
-            status: 'ACCEPTED',
-          },
-        })) > 0
-      : false;
 
   // Escape-room progression is only advanced by a normal (non-duel) submission
   // whose room is genuinely reachable. The HTTP gate already rejects locked
@@ -122,7 +111,21 @@ export async function executeSubmission(submissionId: string): Promise<void> {
       ? await resolveChallengeRoom(submission.userId, submission.challengeId)
       : null;
 
-  await prisma.$transaction(async (tx) => {
+  const alreadySolved = await prisma.$transaction(async (tx) => {
+    let previousSolve = false;
+    if (result.status === 'ACCEPTED') {
+      // Serialize awards for this player across submissions and worker replicas.
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${submission.userId}))::text`;
+      previousSolve =
+        (await tx.submission.count({
+          where: {
+            userId: submission.userId,
+            challengeId: submission.challengeId,
+            id: { not: submission.id },
+            status: 'ACCEPTED',
+          },
+        })) > 0;
+    }
     await tx.submission.update({
       where: { id: submission.id },
       data: {
@@ -144,7 +147,7 @@ export async function executeSubmission(submissionId: string): Promise<void> {
         },
       },
     });
-    if (result.status !== 'ACCEPTED') return;
+    if (result.status !== 'ACCEPTED') return false;
     // Engagement signal only: the player received at least one hint for this
     // challenge and has now solved it. This does not claim the hint caused the
     // solve; it records that a hint preceded an accepted submission.
@@ -155,7 +158,7 @@ export async function executeSubmission(submissionId: string): Promise<void> {
     });
     const profile = await tx.profile.findUniqueOrThrow({ where: { userId: submission.userId } });
 
-    if (!alreadySolved) {
+    if (!previousSolve) {
       // First-time solve: award XP, coins, and increment completedChallenges.
       newXp = profile.xp + reward.xp;
       newLevel = Math.max(1, Math.floor(Math.sqrt(newXp / 100)) + 1);
@@ -311,7 +314,7 @@ export async function executeSubmission(submissionId: string): Promise<void> {
       }
     }
     // Only send the "challenge complete" notification on the first solve.
-    if (!alreadySolved) {
+    if (!previousSolve) {
       await tx.playerNotification.create({
         data: {
           userId: submission.userId,
@@ -321,6 +324,7 @@ export async function executeSubmission(submissionId: string): Promise<void> {
         },
       });
     }
+    return previousSolve;
   });
   // Best-effort result cache. The submission is already durably recorded in
   // PostgreSQL, so a Redis hiccup here must not abort the rest of the flow

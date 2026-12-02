@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import type { HealthStatus } from '@code-to-escape/types';
 import { prisma } from '../../shared/lib/prisma.js';
 import { redis } from '../../shared/lib/redis.js';
+import { portablePythonEnabled } from '../challenges/python-wasm.js';
 import { env } from '../../config/index.js';
 
 export function getHealth(_req: Request, res: Response): void {
@@ -46,6 +47,10 @@ export async function getReadiness(_req: Request, res: Response): Promise<void> 
     checks['codeRunner'] = { status: 'degraded', message: 'Code runner unreachable' };
   }
 
+  if (checks['codeRunner'].status === 'degraded' && portablePythonEnabled()) {
+    checks['codeRunner'].message =
+      'Docker unavailable. Python uses the built-in WebAssembly grader.';
+  }
   const allOk = Object.values(checks).every((c) => c.status === 'ok');
 
   res.status(allOk ? 200 : 503).json({

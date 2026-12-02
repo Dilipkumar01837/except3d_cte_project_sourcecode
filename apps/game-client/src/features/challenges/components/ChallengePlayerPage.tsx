@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 /**
  * ChallengePlayerPage — main challenge-solving page.
  *
@@ -334,7 +335,16 @@ export function ChallengePlayerPage() {
     setAiErrorHint(undefined);
     setAiErrorUnavailable(false);
     try {
-      const result = await challengeApi.run(slug, language, code);
+      const result = await challengeApi.run(slug, language, code).catch(async (error: unknown) => {
+        if (
+          language !== 'PYTHON' ||
+          !isAxiosError(error) ||
+          ![502, 503].includes(error.response?.status ?? 0)
+        )
+          throw error;
+        const { previewPython } = await import('../lib/python-preview');
+        return previewPython(code, visibleTests);
+      });
       const nextDiagnostics = result.diagnostics ?? [];
       setRun(result);
       setDiagnostics(nextDiagnostics);
@@ -742,9 +752,11 @@ export function ChallengePlayerPage() {
           <div className="max-h-64 overflow-auto border-t border-slate-800 bg-slate-950 p-4">
             <div className="flex justify-between">
               <h2 className="text-sm font-semibold">Output console</h2>
-              {selected && (run || detail) && (
+              {(run || detail) && (
                 <span className={`text-xs ${statusTone(run?.status ?? detail?.status ?? '')}`}>
-                  {run ? `Run · ${run.status}` : detail?.status}
+                  {run
+                    ? `${run.browserPreview ? 'Browser preview' : 'Run'} · ${run.status}`
+                    : detail?.status}
                 </span>
               )}
             </div>
@@ -754,6 +766,7 @@ export function ChallengePlayerPage() {
                 <p className="font-mono text-xs text-slate-300">
                   Time: {run.executionTimeMs ?? '—'} ms · Memory: {run.memoryUsedKb ?? '—'} KB
                 </p>
+                {run.runtimeOutput && <pre>{run.runtimeOutput}</pre>}
                 {run.compilerOutput && (
                   <pre className="whitespace-pre-wrap rounded bg-slate-900 p-2 text-xs text-rose-200">
                     {run.compilerOutput}

@@ -1,3 +1,4 @@
+import { executePython, portablePythonEnabled } from './python-wasm.js';
 import { env } from '../../config/index.js';
 import type { ProgrammingLanguage } from '@prisma/client';
 import { parseExecutionDiagnostics, type ExecutionDiagnostic } from './execution-diagnostics.js';
@@ -96,6 +97,11 @@ export function validateJudgeResult(
       output: text(result.output),
     });
   }
+  if (
+    body.status === 'ACCEPTED' &&
+    (!seen.size || seen.size !== permittedTestCaseIds.size || !results.every((row) => row.passed))
+  )
+    return null;
   return {
     status: body.status as RunnerStatus,
     executionTimeMs: metric(body.executionTimeMs),
@@ -126,12 +132,17 @@ export async function executeWithRunner(input: JudgeExecutionInput): Promise<Jud
       signal: AbortSignal.timeout(input.timeLimitMs * input.testCases.length + 30_000),
     });
   } catch (error) {
-    // Transport failure is never papered over with a synthetic verdict.
-    // Tests must inject a fetch stub; production must surface the failure.
+    if (input.language === 'PYTHON' && portablePythonEnabled()) return executePython(input);
     throw new JudgeServiceError(
       error instanceof Error ? error.message : 'Execution service unavailable',
     );
   }
+  if (
+    [502, 503, 504].includes(response.status) &&
+    input.language === 'PYTHON' &&
+    portablePythonEnabled()
+  )
+    return executePython(input);
   if (!response.ok) throw new JudgeServiceError(`Runner returned ${String(response.status)}`);
   const validated = validateJudgeResult(
     await response.json(),

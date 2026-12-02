@@ -1,0 +1,15 @@
+import { expect, test } from '@playwright/test';
+import { registerAndLogin, setEditorCode, testEmail, testUsername } from './helpers';
+
+test('Python Run falls back to isolated example execution when the hosted runner is offline', async ({
+  page,
+}) => {
+  await registerAndLogin(page, testEmail(), testUsername());
+  await page.route('**/challenges/*/runs', (route) =>
+    route.fulfill({ status: 502, json: { error: { code: 'RUNNER_UNAVAILABLE' } } }),
+  );
+  await page.goto('/challenges/python-sum-two-numbers');
+  await setEditorCode(page, 'import math\na, b = map(int, input().split())\nprint(a+b)');
+  await page.getByRole('button', { name: 'Run tests' }).click();
+  await expect(page.getByText(/Browser preview.*ACCEPTED/)).toBeVisible({ timeout: 30000 });
+});

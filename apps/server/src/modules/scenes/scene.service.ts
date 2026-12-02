@@ -11,7 +11,7 @@ export interface SceneStateInput {
 }
 
 export async function loadSceneState(userId: string, levelId: string) {
-  const cached = await redis.get(key(userId, levelId));
+  const cached = await redis.get(key(userId, levelId)).catch(() => null);
   if (cached) return JSON.parse(cached) as SceneStateInput;
   const stored = await prisma.playerSceneState.findUnique({
     where: { userId_levelId: { userId, levelId } },

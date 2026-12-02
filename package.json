@@ -45,8 +45,16 @@
   },
   "lint-staged": {
     "*.{ts,tsx,js,json,md}": [
-      "prettier --write"
+      "node ./node_modules/prettier/bin/prettier.cjs --write"
     ]
   },
-  "packageManager": "pnpm@9.15.4"
+  "packageManager": "pnpm@9.15.4",
+  "pnpm": {
+    "overrides": {
+      "proxy-addr@2.0.7": "2.0.8",
+      "cross-spawn@7.0.6": "7.1.0",
+      "websocket-driver@0.7.5": "0.8.1",
+      "tinypool@1.1.1": "2.1.2"
+    }
+  }
 }

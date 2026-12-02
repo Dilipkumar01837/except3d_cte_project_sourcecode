@@ -66,3 +66,27 @@ describe.skipIf(!available)('execution queue (live Redis)', () => {
     expect(processed).toContain(id);
   });
 });
+
+describe.skipIf(!available)('duel state in Redis', () => {
+  it('retains concurrent edits and counts a spectator socket only once', async () => {
+    const { updateLive } = await import('../modules/duels/duel-realtime.js');
+    const id = randomUUID();
+    const key = 'cte:duel:' + id + ':live';
+    await redis.setex(key, 60, JSON.stringify({ players: {}, spectators: 0, startedAt: null }));
+    try {
+      await Promise.all([
+        updateLive(id, 'player', 'a', { code: 'left' }),
+        updateLive(id, 'player', 'b', { code: 'right' }),
+        updateLive(id, 'join', 'viewer'),
+        updateLive(id, 'join', 'viewer'),
+      ]);
+      const state = await updateLive(id, 'join', 'viewer');
+      expect(state.players['a']?.code).toBe('left');
+      expect(state.players['b']?.code).toBe('right');
+      expect(state.spectators).toBe(1);
+      expect((await updateLive(id, 'leave', 'viewer')).spectators).toBe(0);
+    } finally {
+      await redis.del(key, key + ':spectators');
+    }
+  });
+});

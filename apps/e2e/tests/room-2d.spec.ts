@@ -73,3 +73,49 @@ test.describe('Interactive 2D escape room', () => {
     await expect(page.getByRole('button', { name: /start challenge/i })).toHaveCount(0);
   });
 });
+
+test('3D room restores the avatar, accepts touch and arrow input, and saves movement', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 680, height: 480 });
+  await enterFirstRoom(page);
+  await page.route('**/levels/*/scene', (route) =>
+    route.fulfill({
+      json: {
+        data: {
+          definition: null,
+          state: {
+            playerPosition: { x: 0, y: 0, z: -1.8 },
+            unlockedObjects: [],
+            sceneProgress: {},
+          },
+        },
+      },
+    }),
+  );
+  await page.getByRole('button', { name: 'Try 3D room' }).click();
+  const interact = page.getByRole('button', { name: /Talk to the Keeper/i });
+  await expect(interact).toBeVisible({ timeout: 30000 });
+  await interact.click();
+  await expect(page.getByRole('dialog', { name: 'Puzzle terminal' })).toBeVisible();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /not yet|step back/i })
+    .first()
+    .click();
+  const saved = page.waitForRequest(
+    (req) => req.url().includes('/scene/state') && req.method() === 'PUT',
+  );
+  const right = page.getByRole('button', { name: 'Move right' });
+  await right.dispatchEvent('pointerdown');
+  await page.keyboard.down('ArrowDown');
+  try {
+    const position = (await saved).postDataJSON().playerPosition as { x: number; z: number };
+    expect(position.x).toBeGreaterThan(0);
+    expect(position.z).toBeGreaterThan(-1.8);
+  } finally {
+    await page.keyboard.up('ArrowDown');
+    await right.dispatchEvent('pointerup');
+  }
+});

@@ -111,12 +111,53 @@ async function loadState(duelId: string): Promise<LiveState> {
     spectators: 0,
     startedAt: duel.startedAt?.toISOString() ?? null,
   };
-  await redis.setex(duelKey(duelId), 86_400, JSON.stringify(state));
-  return state;
+  const inserted = await redis.set(duelKey(duelId), JSON.stringify(state), 'EX', 86400, 'NX');
+  if (inserted) return state;
+  const existing = await redis.get(duelKey(duelId));
+  return existing ? (JSON.parse(existing) as LiveState) : state;
 }
 
-async function saveState(duelId: string, state: LiveState): Promise<void> {
-  await redis.setex(duelKey(duelId), 86_400, JSON.stringify(state));
+// Mutate only the requested fields in Redis. A read/modify/write in Node could
+// overwrite an opponent's concurrent edit or roll back the ready latch.
+const updateLiveScript = `
+  local state = cjson.decode(redis.call('GET', KEYS[1]))
+  local action, id = ARGV[1], ARGV[2]
+  if action == 'join' or action == 'leave' then
+    redis.call(action == 'join' and 'SADD' or 'SREM', KEYS[2], id)
+    redis.call('EXPIRE', KEYS[2], 86400)
+    state.spectators = redis.call('SCARD', KEYS[2])
+  else
+    local player = state.players[id]
+    if not player then
+      player = {ready=false, code='', language='PYTHON', progress={passed=0,total=0,elapsedMs=0,language='PYTHON',status='IDLE'}}
+      state.players[id] = player
+    end
+    local patch = cjson.decode(ARGV[3])
+    for field, value in pairs(patch) do player[field] = value end
+  end
+  local updated = cjson.encode(state)
+  redis.call('SETEX', KEYS[1], 86400, updated)
+  return updated
+`;
+
+export async function updateLive(
+  duelId: string,
+  action: 'join' | 'leave' | 'player',
+  id: string,
+  patch = {},
+) {
+  await loadState(duelId);
+  const key = duelKey(duelId);
+  const raw = await redis.eval(
+    updateLiveScript,
+    2,
+    key,
+    key + ':spectators',
+    action,
+    id,
+    JSON.stringify(patch),
+  );
+  return JSON.parse(String(raw)) as LiveState;
 }
 
 async function access(duelId: string, userId: string) {
@@ -199,17 +240,23 @@ export function attachDuelRealtime(io: SocketServer): void {
       const result = await access(duelId, identity(socket));
       if (!result || (!result.participant && !spectator))
         return ack?.({ ok: false, error: 'FORBIDDEN' });
-      const state = await loadState(duelId);
-      await socket.join(`duel:${duelId}`);
-      if (!result.participant) {
-        state.spectators += 1;
-        await saveState(duelId, state);
-        socketData.spectator = true;
-        socket.emit('duel:spectator-join', { duelId, count: state.spectators });
-      } else {
-        socketData.spectator = false;
-      }
+      if (!socket.connected || (socketData.duelId && socketData.duelId !== duelId))
+        return ack?.({ ok: false, error: 'ALREADY_JOINED' });
       socketData.duelId = duelId;
+      socketData.spectator = !result.participant;
+      await socket.join(`duel:${duelId}`);
+      const state = result.participant
+        ? await loadState(duelId)
+        : await updateLive(duelId, 'join', socket.id);
+      // A disconnect can arrive during the Redis write above.
+      if (!namespace.sockets.has(socket.id)) {
+        if (!result.participant) await updateLive(duelId, 'leave', socket.id);
+        return;
+      }
+      if (!result.participant)
+        namespace
+          .to(`duel:${duelId}`)
+          .emit('duel:spectator-join', { duelId, count: state.spectators });
       socket.emit('duel:state', { duelId, state });
       ack?.({ ok: true, state });
     });
@@ -270,23 +317,10 @@ export function attachDuelRealtime(io: SocketServer): void {
       const result = await access(parsed.data.duelId, identity(socket));
       if (!result?.participant || result.duel.status !== 'ACTIVE')
         return ack?.({ ok: false, error: 'FORBIDDEN' });
-      const state = await loadState(parsed.data.duelId);
-      state.players[identity(socket)] = {
-        ...(state.players[identity(socket)] ?? {
-          ready: false,
-          progress: { passed: 0, total: 0, elapsedMs: 0, status: 'IDLE' as const },
-        }),
+      await updateLive(parsed.data.duelId, 'player', identity(socket), {
         code: parsed.data.code,
         language: parsed.data.language,
-        progress: state.players[identity(socket)]?.progress ?? {
-          passed: 0,
-          total: 0,
-          elapsedMs: 0,
-          language: parsed.data.language,
-          status: 'IDLE',
-        },
-      };
-      await saveState(parsed.data.duelId, state);
+      });
       socket
         .to(`duel:${parsed.data.duelId}`)
         .emit('duel:code-update', { ...parsed.data, userId: identity(socket) });
@@ -298,10 +332,7 @@ export function attachDuelRealtime(io: SocketServer): void {
       if (!parsed.success || socketData.spectator) return;
       const result = await access(parsed.data.duelId, identity(socket));
       if (!result?.participant) return;
-      const state = await loadState(parsed.data.duelId);
-      const player = state.players[identity(socket)];
-      if (player) player.progress = parsed.data;
-      await saveState(parsed.data.duelId, state);
+      await updateLive(parsed.data.duelId, 'player', identity(socket), { progress: parsed.data });
       socket
         .to(`duel:${parsed.data.duelId}`)
         .emit('duel:progress-update', { ...parsed.data, userId: identity(socket) });
@@ -371,10 +402,8 @@ export function attachDuelRealtime(io: SocketServer): void {
     socket.on('disconnect', async () => {
       const duelId = socketData.duelId;
       if (!duelId || !socketData.spectator) return;
-      const state = await loadState(duelId).catch(() => null);
+      const state = await updateLive(duelId, 'leave', socket.id).catch(() => null);
       if (!state) return;
-      state.spectators = Math.max(0, state.spectators - 1);
-      await saveState(duelId, state);
       namespace
         .to(`duel:${duelId}`)
         .emit('duel:spectator-leave', { duelId, count: state.spectators });
@@ -382,6 +411,9 @@ export function attachDuelRealtime(io: SocketServer): void {
   });
 
   const subscriber = new Redis(env.redisUrl, { lazyConnect: true, maxRetriesPerRequest: 1 });
+  io.httpServer.once('close', () => {
+    subscriber.disconnect();
+  });
   subscriber.on('error', () => undefined);
   void subscriber
     .connect()

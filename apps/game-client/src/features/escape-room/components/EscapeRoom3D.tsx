@@ -12,7 +12,7 @@
 import type { FC } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { WorldLevel } from '@/features/worlds/lib/world-api';
 import { sceneApi, type SceneState } from '../lib/scene-api';
@@ -167,11 +167,15 @@ const PLAYER_SHIRTS: Record<string, string> = {
 export function EscapeRoom3D({
   level,
   completed,
+  directions,
+  paused,
   onChallenge,
   onClue,
   onDoor,
   onFallback,
 }: {
+  directions: React.RefObject<Set<'left' | 'right' | 'up' | 'down'>>;
+  paused: boolean;
   level: WorldLevel;
   completed: boolean;
   onChallenge: () => void;
@@ -188,31 +192,62 @@ export function EscapeRoom3D({
     return selectChamber(hint.toLowerCase());
   }, [level.description, level.title]);
 
-  const [sceneState, setSceneState] = useState<SceneState>({
-    playerPosition: { x: 0, y: 0.9, z: 3.5 },
+  const scene = useRef<SceneState>({
+    playerPosition: { x: 0, y: 0, z: 3.5 },
     unlockedObjects: [],
     sceneProgress: {},
   });
+  const [spawn, setSpawn] = useState<THREE.Vector3 | null>(null);
+  const dirty = useRef(false);
   useEffect(() => {
+    let active = true;
+    let saving = false;
+    let loaded = false;
     void sceneApi
       .load(level.id)
-      .then((r) => {
-        setSceneState(r.state);
+      .then(({ state }) => {
+        if (active) scene.current = state;
+        loaded = true;
       })
-      .catch(() => undefined);
-  }, [level.id]);
-  useEffect(() => {
-    const t = window.setInterval(() => {
-      void sceneApi.save(level.id, sceneState).catch(() => undefined);
-    }, 5000);
-    return () => {
-      window.clearInterval(t);
+      .catch(() => undefined)
+      .finally(() => {
+        if (!active) return;
+        const { x, z } = scene.current.playerPosition;
+        const position = new THREE.Vector3(x, 0, z);
+        setPlayerPos(position);
+        setSpawn(position);
+      });
+    const save = () => {
+      if (!loaded || saving || !dirty.current) return;
+      saving = true;
+      let failed = false;
+      dirty.current = false;
+      void sceneApi
+        .save(level.id, scene.current)
+        .catch(() => {
+          dirty.current = true;
+          failed = true;
+        })
+        .finally(() => {
+          saving = false;
+          if (!active && dirty.current && !failed) save();
+        });
     };
-  }, [level.id, sceneState]);
+    const timer = window.setInterval(save, 5000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      save();
+    };
+  }, [level.id]);
 
-  const handlePlayerMove = useCallback((p: THREE.Vector3) => {
-    setPlayerPos(p.clone());
-    setSceneState((c) => ({ ...c, playerPosition: { x: p.x, y: p.y, z: p.z } }));
+  const handlePlayerMove = useCallback((position: THREE.Vector3) => {
+    setPlayerPos(position);
+    scene.current = {
+      ...scene.current,
+      playerPosition: { x: position.x, y: position.y, z: position.z },
+    };
+    dirty.current = true;
   }, []);
 
   // Proximity detection
@@ -233,7 +268,7 @@ export function EscapeRoom3D({
   // E key handler
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== 'e' || !nearby) return;
+      if (e.repeat || paused || e.key.toLowerCase() !== 'e' || !nearby) return;
       e.preventDefault();
       if (nearby === 'terminal') onChallenge();
       else if (nearby === 'guide') onClue();
@@ -243,7 +278,7 @@ export function EscapeRoom3D({
     return () => {
       window.removeEventListener('keydown', onKey);
     };
-  }, [nearby, onChallenge, onClue, onDoor]);
+  }, [nearby, onChallenge, onClue, onDoor, paused]);
 
   // Non-nullable lookups — 'forest' key is always present; cast after ?? to narrow out undefined
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -314,11 +349,16 @@ export function EscapeRoom3D({
         />
 
         {/* Player */}
-        <HumanPlayer
-          skinColor="#f5cba7"
-          shirtColor={playerShirt}
-          onPositionChange={handlePlayerMove}
-        />
+        {spawn && (
+          <HumanPlayer
+            directions={directions}
+            start={spawn}
+            paused={paused}
+            skinColor="#f5cba7"
+            shirtColor={playerShirt}
+            onPositionChange={handlePlayerMove}
+          />
+        )}
 
         <OrbitControls
           enablePan={false}
@@ -363,8 +403,11 @@ export function EscapeRoom3D({
       {/* Bottom interaction hint */}
       {nearby && (
         <div className="pointer-events-none absolute inset-x-0 bottom-10 flex justify-center">
-          <span
-            className="flex items-center gap-2 rounded-full border bg-black/80 px-5 py-2 text-sm font-bold backdrop-blur"
+          <button
+            type="button"
+            disabled={paused}
+            onClick={nearby === 'guide' ? onClue : nearby === 'terminal' ? onChallenge : onDoor}
+            className="pointer-events-auto flex items-center gap-2 rounded-full border bg-black/80 px-5 py-2 text-sm font-bold backdrop-blur"
             style={{ borderColor: npcCfg.guideAccent + '66', color: npcCfg.guideAccent }}
           >
             <kbd className="rounded border border-current bg-white/10 px-2 py-0.5 text-xs text-white">
@@ -377,7 +420,7 @@ export function EscapeRoom3D({
                 : completed
                   ? 'Escape the room'
                   : 'Try the gate'}
-          </span>
+          </button>
         </div>
       )}
 

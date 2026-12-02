@@ -3,6 +3,7 @@ import os
 import resource
 import subprocess
 import sys
+import tempfile
 import time
 
 LIMIT = 64000
@@ -42,16 +43,20 @@ def response(status, started, compiler='', output=''):
 
 
 def run(command, stdin, timeout, env=None):
-    return subprocess.run(
-        command,
-        cwd=WORK,
-        input=stdin,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        timeout=timeout,
-        env=env or BASE_ENV,
-    )
+    # Spool inside the size-limited sandbox tmpfs. Retain only bounded output
+    # in the judge process, even when a submission prints continuously.
+    with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
+        result = subprocess.run(command, cwd=WORK, input=stdin.encode('utf-8'),
+                                stdout=stdout, stderr=stderr, timeout=timeout,
+                                env=env or BASE_ENV)
+        stdout.seek(0)
+        stderr.seek(0)
+        out, err = stdout.read(LIMIT + 1), stderr.read(LIMIT + 1)
+        if max(len(out), len(err)) > LIMIT:
+            return subprocess.CompletedProcess(command, 1, '', 'Output limit exceeded.')
+        return subprocess.CompletedProcess(command, result.returncode,
+                                           out.decode('utf-8', 'replace'),
+                                           err.decode('utf-8', 'replace'))
 
 
 def main():

@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import type { ExecutionRequest, ExecutionStatus } from './contracts.js';
 
 const MAX_OUTPUT_BYTES = 64_000;
+// Two output fields, each containing up to 64 KB of JSON-escaped text.
+const MAX_RESPONSE_BYTES = 2 * MAX_OUTPUT_BYTES * 6 + 1024;
 const SANDBOX_IMAGE = process.env['CODE_RUNNER_IMAGE'] ?? 'code-to-escape/sandbox:latest';
 
 // The outer container watchdog is a pure safety net against a hung `docker`
@@ -84,16 +86,18 @@ export async function executeInSandbox(
   try {
     return await new Promise<SandboxResponse>((resolve) => {
       const child = spawn('docker', args, { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
-      let stdout = Buffer.alloc(0);
-      let stderr = Buffer.alloc(0);
+      let stdout: Buffer = Buffer.alloc(0);
+      let stderr: Buffer = Buffer.alloc(0);
       let timedOut = false;
-      const append = (current: Buffer, chunk: Buffer) =>
-        Buffer.concat([current, chunk]).subarray(0, MAX_OUTPUT_BYTES);
+      const append = (current: Buffer, chunk: Buffer, limit: number) =>
+        current.length >= limit
+          ? current
+          : Buffer.concat([current, chunk.subarray(0, limit - current.length)]);
       child.stdout.on('data', (chunk: Buffer) => {
-        stdout = append(stdout, chunk);
+        stdout = append(stdout, chunk, MAX_RESPONSE_BYTES);
       });
       child.stderr.on('data', (chunk: Buffer) => {
-        stderr = append(stderr, chunk);
+        stderr = append(stderr, chunk, MAX_OUTPUT_BYTES);
       });
       child.on('error', () => {
         resolve({ status: 'INTERNAL_ERROR', compilerOutput: 'Sandbox runtime is unavailable.' });
@@ -127,6 +131,10 @@ export async function executeInSandbox(
             });
           }
         })();
+      });
+      // Docker can exit before it reads stdin (for example during a restart).
+      child.stdin.on('error', () => {
+        /* The close/error handlers report the result. */
       });
       child.stdin.end(payload);
     });

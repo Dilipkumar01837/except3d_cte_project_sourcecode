@@ -66,6 +66,7 @@ export interface TestResult {
   output?: string | null;
 }
 export interface RunResult {
+  browserPreview?: boolean;
   status: string;
   executionTimeMs?: number | null;
   memoryUsedKb?: number | null;

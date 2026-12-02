@@ -17,7 +17,8 @@
       "dependsOn": ["^build"]
     },
     "test": {
-      "cache": false
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL", "REDIS_URL", "CODE_RUNNER_URL", "CODE_RUNNER_TOKEN", "CI"]
     },
     "test:e2e": {
       "cache": false

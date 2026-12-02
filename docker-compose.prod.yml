@@ -57,7 +57,7 @@ services:
 
   code-runner:
     # Remove the direct socket mount; use the proxy instead.
-    volumes: []
+    volumes: !reset []
     environment:
       # Point the Docker CLI inside code-runner at the proxy.
       DOCKER_HOST: tcp://docker-proxy:2375

@@ -73,7 +73,7 @@ test.describe('Admin dashboard', () => {
     await page.getByLabel('Email').fill(ADMIN_EMAIL);
     await page.getByLabel('Password').fill(ADMIN_PASSWORD);
     await page.getByRole('button', { name: /sign in/i }).click();
-    await page.waitForURL(`${ADMIN_URL}/`, { timeout: 20_000 });
+    await page.waitForURL(`${ADMIN_URL}/dashboard`, { timeout: 20_000 });
     await expect(page.getByRole('heading', { name: /overview/i })).toBeVisible();
   });
 
@@ -83,7 +83,7 @@ test.describe('Admin dashboard', () => {
     await page.getByLabel('Email').fill(ADMIN_EMAIL);
     await page.getByLabel('Password').fill(ADMIN_PASSWORD);
     await page.getByRole('button', { name: /sign in/i }).click();
-    await page.waitForURL(`${ADMIN_URL}/`, { timeout: 20_000 });
+    await page.waitForURL(`${ADMIN_URL}/dashboard`, { timeout: 20_000 });
     // Total users should show a number
     await expect(page.getByText(/total users/i)).toBeVisible();
   });
@@ -94,7 +94,7 @@ test.describe('Admin dashboard', () => {
     await page.getByLabel('Email').fill(ADMIN_EMAIL);
     await page.getByLabel('Password').fill(ADMIN_PASSWORD);
     await page.getByRole('button', { name: /sign in/i }).click();
-    await page.waitForURL(`${ADMIN_URL}/`, { timeout: 20_000 });
+    await page.waitForURL(`${ADMIN_URL}/dashboard`, { timeout: 20_000 });
     await page.goto(`${ADMIN_URL}/users`);
     await expect(page.getByRole('heading', { name: /users/i })).toBeVisible();
   });
@@ -105,7 +105,7 @@ test.describe('Admin dashboard', () => {
     await page.getByLabel('Email').fill(ADMIN_EMAIL);
     await page.getByLabel('Password').fill(ADMIN_PASSWORD);
     await page.getByRole('button', { name: /sign in/i }).click();
-    await page.waitForURL(`${ADMIN_URL}/`, { timeout: 20_000 });
+    await page.waitForURL(`${ADMIN_URL}/dashboard`, { timeout: 20_000 });
     await page.goto(`${ADMIN_URL}/challenges`);
     await expect(page.getByRole('heading', { name: /challenges/i })).toBeVisible();
   });
@@ -116,7 +116,7 @@ test.describe('Admin dashboard', () => {
     await page.getByLabel('Email').fill(ADMIN_EMAIL);
     await page.getByLabel('Password').fill(ADMIN_PASSWORD);
     await page.getByRole('button', { name: /sign in/i }).click();
-    await page.waitForURL(`${ADMIN_URL}/`, { timeout: 20_000 });
+    await page.waitForURL(`${ADMIN_URL}/dashboard`, { timeout: 20_000 });
     await page.goto(`${ADMIN_URL}/worlds`);
     await expect(page.getByRole('heading', { name: /worlds/i })).toBeVisible();
   });
@@ -127,7 +127,7 @@ test.describe('Admin dashboard', () => {
     await page.getByLabel('Email').fill(ADMIN_EMAIL);
     await page.getByLabel('Password').fill(ADMIN_PASSWORD);
     await page.getByRole('button', { name: /sign in/i }).click();
-    await page.waitForURL(`${ADMIN_URL}/`, { timeout: 20_000 });
+    await page.waitForURL(`${ADMIN_URL}/dashboard`, { timeout: 20_000 });
     await page.goto(`${ADMIN_URL}/achievements`);
     await expect(page.getByRole('heading', { name: /achievements/i })).toBeVisible();
   });
@@ -138,7 +138,7 @@ test.describe('Admin dashboard', () => {
     await page.getByLabel('Email').fill(ADMIN_EMAIL);
     await page.getByLabel('Password').fill(ADMIN_PASSWORD);
     await page.getByRole('button', { name: /sign in/i }).click();
-    await page.waitForURL(`${ADMIN_URL}/`, { timeout: 20_000 });
+    await page.waitForURL(`${ADMIN_URL}/dashboard`, { timeout: 20_000 });
     await page.goto(`${ADMIN_URL}/system`);
     await expect(page.getByRole('heading', { name: /system/i })).toBeVisible();
   });
@@ -220,4 +220,17 @@ test.describe('API contract', () => {
     expect(typeof body.error.code).toBe('string');
     expect(body.error.code).toBe('UNAUTHORIZED');
   });
+});
+
+test('rejected admin credentials leave the error on the sign-in form', async ({ page }) => {
+  await page.goto(ADMIN_URL + '/login');
+  let refreshed = false;
+  page.on('request', (req) => {
+    if (req.url().endsWith('/auth/refresh')) refreshed = true;
+  });
+  await page.getByLabel('Email address').fill('missing-admin@example.invalid');
+  await page.getByLabel('Password').fill('InvalidTest123!');
+  await page.getByRole('button', { name: /sign in/i }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  expect(refreshed).toBe(false);
 });

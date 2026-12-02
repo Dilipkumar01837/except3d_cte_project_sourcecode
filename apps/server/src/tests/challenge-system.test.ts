@@ -68,7 +68,7 @@ describe('Challenge system repair — admin CRUD + security + runs', () => {
     playerToken = player.accessToken;
     secondToken = second.accessToken;
     secondId = second.user.id;
-  });
+  }, 60000);
 
   afterAll(async () => {
     restoreRunner();

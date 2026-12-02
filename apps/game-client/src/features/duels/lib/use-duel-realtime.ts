@@ -52,7 +52,11 @@ export function useDuelRealtime(
   useEffect(() => {
     const token = localStorage.getItem('access_token');
     if (!token || !duelId) return;
-    const socket = io('/duel', { auth: { token } });
+    const socket = io('/duel', {
+      auth: (authenticate) => {
+        authenticate({ token: localStorage.getItem('access_token') });
+      },
+    });
     socketRef.current = socket;
     socket.on('connect', () => {
       setConnected(true);

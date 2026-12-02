@@ -61,13 +61,20 @@ export const useAdminAuthStore = create<AdminAuthStore>()(
           );
           const { accessToken, user } = res.data.data;
           if (user.role === 'PLAYER') {
-            set({ error: 'Access denied: insufficient role', isLoading: false });
-            return;
+            throw new Error('Access denied: insufficient role');
           }
           localStorage.setItem(STORAGE_KEY_TOKEN, accessToken);
           set({ user, accessToken, isAuthenticated: true, isLoading: false });
         } catch (err: unknown) {
-          set({ error: extractMessage(err, 'Login failed'), isLoading: false });
+          set({
+            error: extractMessage(
+              err,
+              err instanceof Error && err.message === 'Access denied: insufficient role'
+                ? err.message
+                : 'Login failed',
+            ),
+            isLoading: false,
+          });
           throw err;
         }
       },

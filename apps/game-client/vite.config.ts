@@ -28,6 +28,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 8_000,
     rollupOptions: {
       output: {
+        onlyExplicitManualChunks: true,
         // Split monaco into its own chunk to avoid bloating the main bundle
         manualChunks: (id) => {
           if (id.includes('monaco-editor')) return 'monaco-editor';

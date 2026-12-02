@@ -15,6 +15,7 @@ import { PuzzleTerminal } from './PuzzleTerminal';
 import { RoomCanvas } from './RoomCanvas';
 import { RoomCompletionOverlay } from './RoomCompletionOverlay';
 import { RoomHUD } from './RoomHUD';
+import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
 import { EscapeRoom3D } from './EscapeRoom3D';
 
 const MOVE_SPEED = 5.5;
@@ -127,12 +128,12 @@ export function EscapeRoom({ world, level, justCleared, onRefresh }: EscapeRoomP
     (direction: Direction, isPressed: boolean) => {
       if (isPressed) {
         pressed.current.add(direction);
-        if (rafRef.current === null) rafRef.current = requestAnimationFrame(step);
+        if (!threeEnabled && rafRef.current === null) rafRef.current = requestAnimationFrame(step);
       } else {
         pressed.current.delete(direction);
       }
     },
-    [step],
+    [step, threeEnabled],
   );
 
   useEffect(() => {
@@ -210,7 +211,14 @@ export function EscapeRoom({ world, level, justCleared, onRefresh }: EscapeRoomP
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== 'e' || modalRef.current || !activeObject) return;
+      if (
+        threeEnabled ||
+        event.repeat ||
+        event.key.toLowerCase() !== 'e' ||
+        modalRef.current ||
+        !activeObject
+      )
+        return;
       event.preventDefault();
       activate(activeObject);
     };
@@ -218,7 +226,7 @@ export function EscapeRoom({ world, level, justCleared, onRefresh }: EscapeRoomP
     return () => {
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [activeObject, activate]);
+  }, [activeObject, activate, threeEnabled]);
 
   const completionShown = useRef(false);
   useEffect(() => {
@@ -291,32 +299,45 @@ export function EscapeRoom({ world, level, justCleared, onRefresh }: EscapeRoomP
           </button>
         </div>
         {threeEnabled ? (
-          <EscapeRoom3D
-            level={level}
-            completed={state.isCompleted}
-            onChallenge={startChallenge}
-            onClue={() => {
-              setModal('clue');
-              setState((current) => {
-                if (current.clueRead) return current;
-                return {
-                  ...current,
-                  clueRead: true,
-                  objectives: current.objectives.map((objective) =>
-                    objective.id === 'clue' ? { ...objective, done: true } : objective,
-                  ),
-                };
-              });
-              void worldApi.recordDiscovery(level.id).catch(() => undefined);
-            }}
-            onDoor={() => {
-              setModal(state.isCompleted ? 'complete' : 'door');
-            }}
-            onFallback={() => {
-              setThreeEnabled(false);
-              localStorage.setItem('cte:3d-room', 'off');
-            }}
-          />
+          <ErrorBoundary
+            fallback={
+              <div role="alert" className="p-4">
+                3D graphics are unavailable. Use the 2D room button above to keep playing.
+              </div>
+            }
+          >
+            <EscapeRoom3D
+              key={level.id}
+              directions={pressed}
+              paused={modalOpen}
+              level={level}
+              completed={state.isCompleted}
+              onChallenge={() => {
+                setModal('terminal');
+              }}
+              onClue={() => {
+                setModal('clue');
+                setState((current) => {
+                  if (current.clueRead) return current;
+                  return {
+                    ...current,
+                    clueRead: true,
+                    objectives: current.objectives.map((objective) =>
+                      objective.id === 'clue' ? { ...objective, done: true } : objective,
+                    ),
+                  };
+                });
+                void worldApi.recordDiscovery(level.id).catch(() => undefined);
+              }}
+              onDoor={() => {
+                setModal(state.isCompleted ? 'complete' : 'door');
+              }}
+              onFallback={() => {
+                setThreeEnabled(false);
+                localStorage.setItem('cte:3d-room', 'off');
+              }}
+            />
+          </ErrorBoundary>
         ) : (
           <RoomCanvas
             config={config}
@@ -333,7 +354,7 @@ export function EscapeRoom({ world, level, justCleared, onRefresh }: EscapeRoomP
         </p>
       </main>
 
-      <InteractionPrompt prompt={modalOpen ? null : prompt} />
+      <InteractionPrompt prompt={modalOpen || threeEnabled ? null : prompt} />
 
       {modal === 'clue' ? (
         <div

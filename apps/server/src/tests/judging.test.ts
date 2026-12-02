@@ -94,6 +94,23 @@ describe.skipIf(!runnerUp)(
       expect(body.results?.every((result) => result.passed)).toBe(true);
     });
 
+    it('handles JSON-escaped Unicode output and rejects excess stdout', async () => {
+      const unicode = await execute({
+        ...base,
+        sourceCode: 'print(chr(0xE9)*12000)',
+        testCases: [
+          { id: 'unicode', input: '', expectedOutput: String.fromCharCode(0xe9).repeat(12000) },
+        ],
+      });
+      expect(unicode.body.status).toBe('ACCEPTED');
+      const excess = await execute({
+        ...base,
+        sourceCode: "print('x'*70000)",
+        testCases: [{ id: 'excess', input: '', expectedOutput: '' }],
+      });
+      expect(excess.body.status).toBe('RUNTIME_ERROR');
+    });
+
     it('reports WRONG_ANSWER with a result for every test case', async () => {
       const { body } = await execute({
         ...base,

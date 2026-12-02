@@ -70,18 +70,24 @@ export function DuelArenaPage() {
   const realtime = useDuelRealtime(duelId, userId, handleResult, handleStarted);
 
   useEffect(() => {
-    if (!duelId || duel?.status !== 'OPEN') return;
-    const interval = window.setInterval(() => {
-      void duelApi
-        .get(duelId)
-        .then((item) => {
-          if (item.status !== 'OPEN') {
-            setDuel(item);
-          }
-        })
-        .catch(() => {});
-    }, 2000);
+    if (!duelId || (duel?.status !== 'OPEN' && duel?.status !== 'ACTIVE')) return;
+    let active = true;
+    const interval = window.setInterval(
+      () => {
+        void duelApi
+          .get(duelId)
+          .then((item) => {
+            if (active && item.status !== duel.status) {
+              setDuel(item);
+              setWinnerId(item.winnerId ?? undefined);
+            }
+          })
+          .catch(() => {});
+      },
+      duel.status === 'OPEN' ? 2000 : 5000,
+    );
     return () => {
+      active = false;
       window.clearInterval(interval);
     };
   }, [duelId, duel?.status]);
