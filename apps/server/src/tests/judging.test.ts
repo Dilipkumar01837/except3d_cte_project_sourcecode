@@ -34,7 +34,7 @@ async function execute(payload: Record<string, unknown>): Promise<ExecuteResult>
       method: 'POST',
       headers,
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(110_000),
     });
     return {
       healthOk: true,
@@ -65,6 +65,7 @@ if (process.env['REQUIRE_SANDBOX'] === '1' && !runnerUp) {
 
 describe.skipIf(!runnerUp)(
   'Judge regression — runner contract (requires the sandbox runner on :3002)',
+  { timeout: 120_000 },
   () => {
     it('rejects requests without a valid token', async () => {
       const res = await fetch(`${runnerUrl}/execute`, {

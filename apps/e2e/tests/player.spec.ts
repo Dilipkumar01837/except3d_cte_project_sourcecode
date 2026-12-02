@@ -34,6 +34,49 @@ test.describe('Landing page', () => {
     await expect(page.getByRole('link', { name: /log in/i })).toBeVisible();
   });
 
+  test('landing captions meet the normal-text contrast threshold', async ({ page }) => {
+    await page.goto('/');
+    for (const text of ['# Find the missing key', 'Built around the languages you will use']) {
+      const caption = page.getByText(text, { exact: true });
+      await expect(caption).toBeVisible();
+      const contrast = await caption.evaluate((element) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Canvas color sampling unavailable');
+        const paint = (color: string) => {
+          ctx.fillStyle = color;
+          ctx.fillRect(0, 0, 1, 1);
+        };
+        const luminance = () => {
+          const rgb = ctx.getImageData(0, 0, 1, 1).data;
+          const linear = (byte: number) => {
+            const channel = byte / 255;
+            return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+          };
+          return (
+            0.2126 * linear(rgb[0] ?? 0) +
+            0.7152 * linear(rgb[1] ?? 0) +
+            0.0722 * linear(rgb[2] ?? 0)
+          );
+        };
+        const layers: string[] = [];
+        for (let node: Element | null = element; node; node = node.parentElement) {
+          layers.unshift(getComputedStyle(node).backgroundColor);
+        }
+        paint('white');
+        layers.forEach(paint);
+        const background = luminance();
+        paint(getComputedStyle(element).color);
+        const foreground = luminance();
+        return (
+          (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05)
+        );
+      });
+      expect(contrast).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   test('navigation to register and login works', async ({ page }) => {
     await page.goto('/');
     await page

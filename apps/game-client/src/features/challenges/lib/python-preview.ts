@@ -29,10 +29,9 @@ function example(program: string, source: string, input: string): Promise<Outcom
       frame.remove();
       resolve(outcome);
     };
-    const timer = window.setTimeout(
-      () => finish({ status: 'TIME_LIMIT_EXCEEDED', output: 'Python example timed out.' }),
-      6000,
-    );
+    const timer = window.setTimeout(() => {
+      finish({ status: 'TIME_LIMIT_EXCEEDED', output: 'Python example timed out.' });
+    }, 6000);
     channel.port1.onmessage = (event: MessageEvent<Outcome>) => {
       const { status, output } = event.data;
       if (

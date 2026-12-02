@@ -112,7 +112,7 @@ export function HomePage() {
                   <span className="text-cyan-300">open_gate</span>(key):{`\n`} {`if`} key =={' '}
                   <span className="text-emerald-300">"logic"</span>:{`\n`} gate.unlock(){`\n`}{' '}
                   player.escape(){`\n`}{' '}
-                  <span className="text-slate-500"># Find the missing key</span>
+                  <span className="text-slate-400"># Find the missing key</span>
                 </code>
               </pre>
               <div className="mt-5 grid grid-cols-3 gap-3 text-center text-xs">
@@ -153,7 +153,7 @@ export function HomePage() {
 
       <section className="border-y border-white/10 bg-slate-900/40 py-16">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <p className="text-center text-sm font-semibold uppercase tracking-[.2em] text-slate-500">
+          <p className="text-center text-sm font-semibold uppercase tracking-[.2em] text-slate-400">
             Built around the languages you will use
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
