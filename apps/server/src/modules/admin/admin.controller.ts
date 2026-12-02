@@ -3,6 +3,7 @@ import { sendSuccess, sendError } from '../../shared/lib/response.js';
 import type { UserRole } from '@prisma/client';
 import { prisma } from '../../shared/lib/prisma.js';
 import { redis } from '../../shared/lib/redis.js';
+import { portablePythonEnabled } from '../challenges/python-wasm.js';
 import { env } from '../../config/index.js';
 import {
   getOverviewStats,
@@ -184,7 +185,14 @@ export async function getSystemStatus(_req: Request, res: Response): Promise<voi
     services: {
       database: { ok: dbOk, label: 'PostgreSQL' },
       redis: { ok: redisOk, label: 'Redis' },
-      codeRunner: { ok: runnerOk, label: 'Code Runner' },
+      codeRunner: {
+        ok: runnerOk,
+        label: 'Docker code runner',
+        detail:
+          !runnerOk && portablePythonEnabled()
+            ? 'Python submissions use the built-in WebAssembly grader.'
+            : 'Multi-language code execution',
+      },
     },
     stats: {
       userCount,

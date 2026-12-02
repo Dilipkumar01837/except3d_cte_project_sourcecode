@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { adminApi } from '@/shared/lib/admin-api';
 
 interface SystemStatusData {
-  services: Record<string, { ok: boolean; label: string }>;
+  services: Record<string, { ok: boolean; label: string; detail?: string }>;
   stats: {
     userCount: number;
     challengeCount: number;
@@ -31,7 +31,7 @@ function ServiceCard({ name, ok, label }: { name: string; ok: boolean; label: st
       <p className={`mt-2 text-xs ${ok ? 'text-emerald-400' : 'text-red-400'}`}>
         {ok ? 'Operational' : 'Unavailable'}
       </p>
-      <p className="mt-1 text-xs text-slate-500 capitalize">{name}</p>
+      <p className="mt-1 text-xs text-slate-500">{name}</p>
     </div>
   );
 }
@@ -115,7 +115,7 @@ export function SystemPage() {
             <h2 className="mb-3 text-sm font-semibold text-slate-300">Services</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {Object.entries(status.services).map(([name, svc]) => (
-                <ServiceCard key={name} name={name} ok={svc.ok} label={svc.label} />
+                <ServiceCard key={name} name={svc.detail ?? name} ok={svc.ok} label={svc.label} />
               ))}
             </div>
           </div>
