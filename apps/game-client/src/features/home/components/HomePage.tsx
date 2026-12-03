@@ -1,180 +1,114 @@
-import { motion } from 'framer-motion';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { APP_NAME } from '@code-to-escape/shared';
+import { useAuthStore } from '@/features/auth/store/auth.store';
+import './forest-gate.css';
 
-interface Feature {
-  icon: string;
-  title: string;
-  description: string;
-}
-
-const features: Feature[] = [
-  {
-    icon: '01',
-    title: 'Code your way out',
-    description: 'Solve real programming challenges to unlock pathways, tools, and rooms.',
-  },
-  {
-    icon: '02',
-    title: 'Learn by doing',
-    description: 'Build confidence with instant feedback and missions that adapt to your pace.',
-  },
-  {
-    icon: '03',
-    title: 'Make it memorable',
-    description: 'Earn XP, protect your streak, and turn every completed challenge into progress.',
-  },
-];
-
-const languages = ['Python', 'JavaScript', 'TypeScript', 'Rust', 'Go'];
-
-/** Premium public landing page for the Code to Escape game. */
 export function HomePage() {
+  const signedIn = useAuthStore((state) => state.isAuthenticated);
+  const destination = signedIn ? '/worlds' : '/register';
+  const [answer, setAnswer] = useState('');
+  const [feedback, setFeedback] = useState('');
+  const [open, setOpen] = useState(false);
+
   return (
-    <div className="overflow-hidden bg-ink-base text-slate-100">
-      <section className="relative isolate border-b border-white/10">
-        <div aria-hidden="true" className="landing-grid absolute inset-0 -z-10 opacity-50" />
-        <div
-          aria-hidden="true"
-          className="absolute -left-24 top-12 -z-10 h-80 w-80 rounded-full bg-cyan-500/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute right-0 top-32 -z-10 h-96 w-96 rounded-full bg-amber-400/10 blur-3xl"
-        />
-        <div className="mx-auto grid min-h-[70vh] max-w-7xl items-center gap-14 px-6 py-20 lg:grid-cols-[1.05fr_.95fr] lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55 }}
-          >
-            <h1 className="max-w-3xl text-5xl font-black leading-[.95] tracking-tight sm:text-6xl lg:text-7xl">
-              Learn code.
+    <div className="forest-quest">
+      <div className="quest-shell">
+        <header className="quest-header">
+          <span>Python Forest</span>
+          <span>Gate puzzle · Preview</span>
+        </header>
+        <section className="quest-stage" aria-labelledby="gate-title">
+          <img
+            src={open ? '/forest-gate-open.png' : '/forest-gate.png'}
+            width="480"
+            height="232"
+            alt={
+              open
+                ? 'The stone arch glows green and the path is open.'
+                : 'A cloaked traveler reaches a locked stone arch in a moonlit pine forest.'
+            }
+          />
+          <div className="quest-title">
+            <h1 id="gate-title">
+              The Forest
               <br />
-              <span className="hero-emphasis">Escape worlds.</span>
+              <em>Gate</em>
             </h1>
-            <p className="mt-7 max-w-xl text-lg leading-8 text-slate-300">
-              {APP_NAME} turns programming practice into an adventure. Write logic, outsmart
-              enemies, and escape one challenge at a time.
-            </p>
-            <div className="mt-9 flex flex-wrap gap-4">
-              <Link
-                to="/register"
-                className="rounded-md bg-amber-400 px-6 py-3.5 font-bold text-black transition hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-200"
-              >
-                Start your escape
-              </Link>
-              <a
-                href="#how-it-works"
-                className="rounded-xl border border-white/20 bg-white/5 px-6 py-3.5 font-bold transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-cyan-200"
-              >
-                See how it works
-              </a>
-            </div>
-          </motion.div>
-          <motion.div
-            className="relative"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.15, duration: 0.65 }}
-          >
-            <div
-              className="absolute -inset-3 rounded-lg bg-amber-400/10 blur-xl"
-              aria-hidden="true"
-            />
-            <div className="mission-window relative rounded-2xl border border-ink-strong bg-ink-surface p-4 sm:p-6">
-              <div className="escape-art" aria-hidden="true">
-                <i />
-                <b />
-              </div>
-              <div className="mb-5 flex items-center justify-between">
-                <span className="font-mono text-xs text-slate-400">mission_01.py</span>
-                <span className="rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-semibold text-emerald-300">
-                  LIVE RUN
-                </span>
-              </div>
-              <pre className="overflow-x-auto rounded-xl bg-[#0b1022] p-5 font-mono text-sm leading-7 text-slate-300">
-                <code>
-                  <span className="text-amber-300">def</span>{' '}
-                  <span className="text-cyan-300">open_gate</span>(key):{`\n`} {`if`} key =={' '}
-                  <span className="text-emerald-300">"logic"</span>:{`\n`} gate.unlock(){`\n`}{' '}
-                  player.escape(){`\n`}{' '}
-                  <span className="text-slate-400"># Find the missing key</span>
-                </code>
-              </pre>
-              <div className="mt-5 grid grid-cols-3 gap-3 text-center text-xs">
-                <div className="rounded-lg bg-white/5 p-3 text-cyan-200">+250 XP</div>
-                <div className="rounded-lg bg-ink-elevated p-3 text-amber-200">Level 04</div>
-                <div className="rounded-lg bg-white/5 p-3 text-amber-200">3 day streak</div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      <section id="how-it-works" className="mx-auto max-w-7xl px-6 py-24 lg:px-8">
-        <p className="text-sm font-bold uppercase tracking-[.18em] text-cyan-300">
-          Play. Learn. Level up.
-        </p>
-        <div className="mt-4 flex flex-wrap items-end justify-between gap-5">
-          <h2 className="max-w-xl text-4xl font-bold tracking-tight sm:text-5xl">
-            A new way to make programming stick.
-          </h2>
-          <p className="max-w-sm text-slate-400">
-            Every interaction is designed to connect a coding concept with a moment of discovery.
-          </p>
-        </div>
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
-          {features.map((feature) => (
-            <article
-              key={feature.title}
-              className="rounded-2xl border border-white/10 bg-white/[.035] p-7 transition hover:-translate-y-1 hover:border-cyan-300/30 hover:bg-white/[.06]"
-            >
-              <p className="font-mono text-sm text-cyan-300">{feature.icon}</p>
-              <h3 className="mt-10 text-xl font-bold">{feature.title}</h3>
-              <p className="mt-3 leading-7 text-slate-400">{feature.description}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="border-y border-white/10 bg-slate-900/40 py-16">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <p className="text-center text-sm font-semibold uppercase tracking-[.2em] text-slate-400">
-            Built around the languages you will use
-          </p>
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
-            {languages.map((language) => (
-              <span
-                key={language}
-                className="rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-medium text-slate-200"
-              >
-                {language}
-              </span>
-            ))}
           </div>
+        </section>
+        <div className="quest-console">
+          <section>
+            <h2>{open ? 'Passage unlocked' : 'Crack the gate code'}</h2>
+            <p>
+              {open
+                ? 'The path through the forest is clear. Your next challenge awaits.'
+                : 'Two torches burn beside the gate. Each holds three sparks. Enter the number this Python spell prints.'}
+            </p>
+            <pre>
+              <code>
+                <span>torches</span> = 2{'\n'}
+                <span>sparks</span> = 3{'\n'}
+                <b>print</b>(torches * sparks)
+              </code>
+            </pre>
+          </section>
+          <section className="quest-controls">
+            {open ? (
+              <Link className="quest-action" to={destination}>
+                Start your adventure →
+              </Link>
+            ) : (
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (answer.trim() === '6') {
+                    setOpen(true);
+                    setFeedback('Correct! The gate opens.');
+                  } else {
+                    setFeedback('Still locked. Multiply the two values and try again.');
+                  }
+                }}
+              >
+                <label htmlFor="gate-code">Gate code</label>
+                <div className="quest-input">
+                  <input
+                    id="gate-code"
+                    required
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="Enter output"
+                    value={answer}
+                    onChange={(event) => {
+                      setAnswer(event.target.value);
+                      setFeedback('');
+                    }}
+                  />
+                  <button className="quest-action" type="submit">
+                    Unlock →
+                  </button>
+                </div>
+              </form>
+            )}
+            <p role="status">{feedback}</p>
+            {open ? (
+              <button
+                className="quest-link"
+                onClick={() => {
+                  setOpen(false);
+                  setAnswer('');
+                  setFeedback('');
+                }}
+              >
+                Replay puzzle
+              </button>
+            ) : (
+              <Link className="quest-link" to={destination}>
+                Skip preview and start playing →
+              </Link>
+            )}
+          </section>
         </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-6 py-24 lg:px-8">
-        <div className="rounded-lg border border-amber-400/30 bg-ink-surface px-7 py-14 text-center sm:px-14">
-          <p className="text-sm font-bold uppercase tracking-[.2em] text-cyan-200">
-            Your first world is ready
-          </p>
-          <h2 className="mx-auto mt-4 max-w-2xl text-4xl font-bold tracking-tight sm:text-5xl">
-            The only way out is through the code.
-          </h2>
-          <p className="mx-auto mt-5 max-w-xl text-slate-300">
-            Start with Python Forest and discover how far a few lines of logic can take you.
-          </p>
-          <Link
-            to="/register"
-            className="mt-8 inline-block rounded-xl bg-white px-6 py-3.5 font-bold text-slate-950 transition hover:bg-cyan-100 focus:outline-none focus:ring-2 focus:ring-white"
-          >
-            Create your player profile
-          </Link>
-        </div>
-      </section>
+      </div>
     </div>
   );
 }

@@ -1,0 +1,129 @@
+﻿.forest-quest {
+  background: radial-gradient(ellipse at top, #39304e, #131620 75%);
+  color: #fff1d9;
+  padding: clamp(16px, 4vw, 58px) clamp(12px, 5vw, 76px);
+}
+.quest-shell {
+  max-width: 1120px;
+  margin: auto;
+  border: 1px solid #676071;
+  background: #20202c;
+  box-shadow: 0 12px 0 #12131b;
+}
+.quest-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 4%;
+  background: #292735;
+  color: #ffdfa3;
+  font: 700 clamp(10px, 1.5vw, 13px)/1.5 monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.quest-stage {
+  position: relative;
+  isolation: isolate;
+}
+.quest-stage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.quest-title {
+  position: absolute;
+  inset: 0;
+  padding: 6% 5%;
+  background: linear-gradient(90deg, #171627b8, transparent 56%);
+}
+.quest-title h1 {
+  color: #fff3d6;
+  font:
+    900 clamp(30px, 7vw, 94px)/0.92 Georgia,
+    serif;
+  letter-spacing: -0.055em;
+  text-shadow: 2px 4px #34263c;
+}
+.quest-title em {
+  color: #ffd28b;
+}
+.quest-console {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 6%;
+  padding: clamp(20px, 4vw, 44px);
+  border-top: 3px solid #bd936d;
+}
+.quest-console h2 {
+  font:
+    bold clamp(25px, 3vw, 37px)/1.12 Georgia,
+    serif;
+  color: #fff1d9;
+}
+.quest-console p {
+  margin: 10px 0;
+  line-height: 1.55;
+  color: #d6cbd2;
+}
+.quest-console pre {
+  background: #171721;
+  border-left: 3px solid #a091b9;
+  color: #ffdda5;
+  padding: 10px 16px;
+  font: 14px/1.6 monospace;
+}
+.quest-console code span {
+  color: #a2d8be;
+}
+.quest-console code b {
+  color: #dfb3e6;
+}
+.quest-controls label {
+  display: block;
+  margin-bottom: 8px;
+  color: #ffdda5;
+  font: bold 14px monospace;
+}
+.quest-input {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.quest-input input {
+  flex: 1 1 9em;
+  min-width: 0;
+  background: #14151f;
+  color: white;
+  border: 1px solid #83798b;
+  padding: 11px;
+  font: 15px monospace;
+}
+.quest-action {
+  display: inline-block;
+  padding: 11px 18px;
+  background: #ffd18a;
+  color: #302330;
+  font-weight: 800;
+  box-shadow: 0 3px #93654e;
+}
+.quest-action:hover {
+  background: #ffe2a9;
+}
+.quest-link {
+  color: #d7c7e6;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 0.9rem;
+}
+.quest-controls :focus-visible {
+  outline: 3px solid #a8ffde;
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .quest-console {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+}

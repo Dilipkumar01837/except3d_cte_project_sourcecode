@@ -126,9 +126,9 @@ export function DashboardPage() {
 
   return (
     <PlayerPageShell
-      eyebrow="Command center"
-      title="Mission control"
-      subtitle={`Run your next challenge, ${displayName}. Your active world and progress are ready.`}
+      eyebrow="Player camp"
+      title={`Welcome back, ${displayName}`}
+      subtitle="Choose a mission, explore a world, or challenge another player."
       actions={
         <>
           <ActionLink to="/challenges">Play missions</ActionLink>
@@ -190,7 +190,13 @@ export function DashboardPage() {
         {/* Current world card — biome-styled */}
         <div
           className="relative flex flex-col justify-between overflow-hidden rounded-lg border p-6 transition"
-          style={{ background: world.gradient, borderColor: world.accent + '40' }}
+          style={{
+            background:
+              profile?.currentWorld === 'PYTHON_FOREST'
+                ? 'linear-gradient(90deg, #16232bee, #16232b55), url(/forest-gate.png) center / cover'
+                : world.gradient,
+            borderColor: world.accent + '40',
+          }}
         >
           {/* large icon watermark */}
           <span
