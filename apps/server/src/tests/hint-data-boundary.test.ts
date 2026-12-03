@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 
+const { findFirst } = vi.hoisted(() => ({ findFirst: vi.fn().mockResolvedValue(null) }));
 vi.mock('../shared/lib/prisma.js', () => ({
-  prisma: { challenge: { findFirst: vi.fn().mockResolvedValue(null) } },
+  prisma: { challenge: { findFirst } },
 }));
 
-import { prisma } from '../shared/lib/prisma.js';
 import { getAiHint } from '../modules/challenges/challenge.controller.js';
 import { requestHint } from '../modules/hints/hints.controller.js';
 import type { Request, Response } from 'express';
@@ -20,13 +20,9 @@ describe('adaptive hint data boundary', () => {
       } as unknown as Request;
       const res = { status: vi.fn().mockReturnThis(), json: vi.fn() } as unknown as Response;
       await handler(req, res);
-      expect(prisma.challenge.findFirst).toHaveBeenCalledWith(
-        expect.objectContaining({
-          select: expect.objectContaining({
-            testCases: expect.objectContaining({ where: { isHidden: false }, take: 8 }),
-          }),
-        }),
-      );
+      expect(findFirst.mock.calls.at(-1)?.[0]).toMatchObject({
+        select: { testCases: { where: { isHidden: false }, take: 8 } },
+      });
     },
   );
 });

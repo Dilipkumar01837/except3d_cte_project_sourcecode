@@ -307,6 +307,7 @@ export function EscapeRoom({ world, level, justCleared, onRefresh }: EscapeRoomP
             }
           >
             <EscapeRoom3D
+              worldSlug={world.slug}
               key={level.id}
               directions={pressed}
               paused={modalOpen}

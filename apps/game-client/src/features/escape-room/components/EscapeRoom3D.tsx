@@ -147,6 +147,8 @@ const GUIDE_HINTS: Record<string, string> = {
 // ─── World slug → chamber type ────────────────────────────────────────────────
 
 function selectChamber(hint: string): 'forest' | 'cyber' | 'ice' | 'lava' | 'space' {
+  if (hint.includes('clockwork')) return 'cyber';
+  if (hint.includes('java-lake')) return 'ice';
   if (hint.includes('javascript') || hint.includes('js')) return 'cyber';
   if (hint.includes('typescript') || hint.includes('ts')) return 'ice';
   if (hint.includes('rust') || hint.includes('c++') || hint.includes('cpp')) return 'lava';
@@ -166,6 +168,7 @@ const PLAYER_SHIRTS: Record<string, string> = {
 
 export function EscapeRoom3D({
   level,
+  worldSlug,
   completed,
   directions,
   paused,
@@ -177,6 +180,7 @@ export function EscapeRoom3D({
   directions: React.RefObject<Set<'left' | 'right' | 'up' | 'down'>>;
   paused: boolean;
   level: WorldLevel;
+  worldSlug: string;
   completed: boolean;
   onChallenge: () => void;
   onClue: () => void;
@@ -188,9 +192,9 @@ export function EscapeRoom3D({
   const [nearby, setNearby] = useState<NearbyObj>(null);
 
   const chamberType = useMemo(() => {
-    const hint = level.description + ' ' + level.title;
+    const hint = worldSlug;
     return selectChamber(hint.toLowerCase());
-  }, [level.description, level.title]);
+  }, [worldSlug]);
 
   const scene = useRef<SceneState>({
     playerPosition: { x: 0, y: 0, z: 3.5 },

@@ -50,3 +50,13 @@ Focused verification completed: 2 test files passed, 9 tests passed, 0 failed.
 - Guest onboarding, map expansion, 100 validated problems and remaining original phases are still pending.
 
 Duel repair: the lobby now listens for social:match-found and opens the matched arena, with socket cleanup on unmount. Removed a redundant lobby reload after arena navigation. Client TypeScript passed. Live two-player verification pending.
+
+## World expansion in progress
+
+- Fixed 3D biome selection to use world.slug instead of guessing from level prose. Client typecheck passed.
+- Added Python Clockwork Isles to the idempotent world seed, with stack, Fibonacci-function and interval-merging challenges in three sequential locations.
+- Seed has not been run against a database. Existing reference solutions have not been revalidated in this change.
+- Multiple explorable areas per level, additional characters, distinct world mechanics and browser verification remain unfinished.
+- Next inspect CHAMBER_ENVS and HumanPlayer movement bounds, introduce world-specific connected area layouts with reachable transitions, NPC dialogues and server-validated obstacle state. Add mapping and reachability tests before publishing.
+
+Release checks: all 14 lint/typecheck/build tasks passed for server, game client and admin plus dependencies. Ten focused hint tests passed. Six existing frontend Fast Refresh warnings. Production deployment authorized by user. World seed execution and live multiplayer end-to-end verification remain pending.

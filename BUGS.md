@@ -55,3 +55,5 @@ Audit date: 2 December 2026. File references identify the affected implementatio
 | U04 | High     | apps/server/src/modules/auth/auth.service.ts               | Concurrent refresh requests can consume the same token                    | Open, transactional rotation and tests pending         |
 
 | U05 | High | apps/game-client/src/features/duels/components/DuelLobbyPage.tsx | First Quick Match player waited forever because no match-found listener existed | Listener added, TypeScript passed, live two-player test pending |
+
+| U06 | Medium | apps/game-client/src/features/escape-room/components/EscapeRoom3D.tsx | Scene guessed biome from level prose and frequently defaulted to forest | Uses actual world slug, client TypeScript passed |

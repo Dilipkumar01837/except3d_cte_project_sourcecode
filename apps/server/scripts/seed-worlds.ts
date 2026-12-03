@@ -62,6 +62,46 @@ interface WorldSeed {
 
 const worlds: WorldSeed[] = [
   {
+    slug: 'python-clockwork',
+    name: 'Python Clockwork Isles',
+    description:
+      'An intermediate Python expedition through the signal tower, automaton workshop and interval observatory.',
+    difficulty: 2,
+    requiredXp: 300,
+    estimatedMinutes: 45,
+    keys: [],
+    locks: [],
+    levels: [
+      {
+        number: 1,
+        title: 'Signal Tower',
+        description:
+          'Restore nested signals using a stack. The tower operator guards the route to the workshop.',
+        difficulty: 2,
+        xpReward: 100,
+        challengeSlug: 'python-balanced-brackets',
+      },
+      {
+        number: 2,
+        title: 'Automaton Workshop',
+        description:
+          'Program the clockwork courier with a Fibonacci function to restore the observatory lift.',
+        difficulty: 2,
+        xpReward: 125,
+        challengeSlug: 'python-complete-fibonacci',
+      },
+      {
+        number: 3,
+        title: 'Interval Observatory',
+        description: 'Merge overlapping observation windows to synchronize the island machinery.',
+        difficulty: 3,
+        xpReward: 175,
+        challengeSlug: 'python-merge-intervals',
+      },
+    ],
+  },
+
+  {
     slug: 'python-forest',
     name: 'Python Forest',
     description:
