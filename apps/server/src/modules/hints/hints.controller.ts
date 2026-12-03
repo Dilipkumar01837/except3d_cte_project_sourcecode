@@ -47,7 +47,12 @@ export async function requestHint(req: Request, res: Response): Promise<void> {
       title: true,
       statement: true,
       difficulty: true,
-      testCases: { select: { input: true, expectedOutput: true }, orderBy: { sortOrder: 'asc' } },
+      testCases: {
+        where: { isHidden: false },
+        select: { input: true, expectedOutput: true },
+        orderBy: { sortOrder: 'asc' },
+        take: 8,
+      },
     },
   });
   if (!challenge) {

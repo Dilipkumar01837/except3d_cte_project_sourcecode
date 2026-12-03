@@ -44,3 +44,12 @@ Audit date: 2 December 2026. File references identify the affected implementatio
 ## Production links
 
 [Main site](https://codetoescape.in/) | [Admin login](https://codetoescape.in/admin/login) | [Backend readiness](https://codetoescape.in/api/v1/health/readiness) | [Render service](https://dashboard.render.com/web/srv-dbov0t15efls73f3cs00) | [Neon database console](https://console.neon.tech/)
+
+## Production upgrade branch findings
+
+| ID  | Severity | File                                                       | Description                                                               | Status                                                 |
+| --- | -------- | ---------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------ |
+| U01 | High     | apps/server/src/modules/hints/hints.controller.ts          | Adaptive context loaded hidden test inputs and answers                    | Restricted to public examples, query regression passed |
+| U02 | High     | apps/server/src/modules/challenges/challenge.controller.ts | Alternate hint endpoint loaded hidden tests                               | Restricted to public examples, query regression passed |
+| U03 | High     | apps/server/src/modules/challenges/ai-hint.service.ts      | Stored runtime diagnostics could echo hidden inputs into provider context | Removed stored diagnostic fields from hint query       |
+| U04 | High     | apps/server/src/modules/auth/auth.service.ts               | Concurrent refresh requests can consume the same token                    | Open, transactional rotation and tests pending         |

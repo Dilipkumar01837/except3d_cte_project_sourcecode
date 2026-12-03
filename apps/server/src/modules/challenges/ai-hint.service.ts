@@ -153,7 +153,8 @@ export async function generateAdaptiveHint(input: {
   const lastSubmission = await prisma.submission.findFirst({
     where: { userId: input.userId, challengeId: input.challenge.id, status: { not: 'ACCEPTED' } },
     orderBy: { createdAt: 'desc' },
-    select: { status: true, compilerOutput: true, runtimeOutput: true },
+    // Execution logs can echo hidden inputs. Only the verdict crosses into hints.
+    select: { status: true },
   });
   const skillLevels = (profile?.skillLevels ?? {}) as Record<string, unknown>;
   const languageSkill = Number(skillLevels[input.language] ?? 1);
@@ -178,18 +179,7 @@ export async function generateAdaptiveHint(input: {
     preferredLearningStyle: profile?.preferredLearningStyle ?? null,
   };
   const lastAttempt =
-    lastSubmission &&
-    [
-      `Last attempt: ${lastSubmission.status}`,
-      lastSubmission.compilerOutput
-        ? `Compiler error:\n${lastSubmission.compilerOutput.slice(0, 600)}`
-        : '',
-      lastSubmission.runtimeOutput
-        ? `Runtime output:\n${lastSubmission.runtimeOutput.slice(0, 600)}`
-        : '',
-    ]
-      .filter(Boolean)
-      .join('\n\n');
+    lastSubmission && [`Last attempt: ${lastSubmission.status}`].filter(Boolean).join('\n\n');
   let hint: string;
   try {
     hint = await generateAiHint({

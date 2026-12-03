@@ -1,0 +1,50 @@
+# Production game upgrade progress
+
+Branch: feature/production-game-upgrade. Production merge and deployment require approval.
+
+## Completed
+
+- Read the full 16-phase request, README introduction, package scripts and previous BUGS.md.
+- Preserved unrelated docker-compose.yml and researchpaper.md changes.
+- Found adaptive hint requests loading hidden test inputs and expected answers into stored context.
+- Restricted the hint query to eight public examples. Added a controller query regression test.
+
+## Verification
+
+- Focused hint tests started. First attempt blocked by sandbox access to esbuild config. Retried with escalation.
+- Full builds, lint, database checks and production verification pending.
+- Previous BUGS.md results are historical, not verification of this upgrade.
+
+## Remaining work in priority order
+
+1. Finish focused tests and run server typecheck. Audit every hint caller and context export for hidden data exposure.
+2. Audit auth/session, judge isolation, reward idempotency and progression. Run existing regression suites using isolated test data.
+3. Check Render configuration, frontend cold-start behavior, loading states and readiness endpoints.
+4. Implement three validated guest missions and authenticated migration without trusting local rewards.
+5. Expand ten worlds and 100 unique validated challenges with idempotent seeds.
+6. Complete gameplay obstacles, bosses, inventory, checkpoints and controls.
+7. Complete practice, progressive companion hints and editor flows.
+8. Complete multiplayer, advanced progression, admin, policies and feedback.
+9. Run complete security, build, browser and performance checks and document remaining deployment limitations.
+10. Commit focused changes to the feature branch. Request approval only after preparing a tested release.
+
+## Continuation
+
+Inspect git status, then run from apps/server:
+node_modules/.bin/vitest.cmd run src/tests/hint-data-boundary.test.ts src/tests/adaptive-hints.test.ts
+node_modules/.bin/tsc.cmd -p tsconfig.json --noEmit
+Record actual results here, continue the P0 audit, and update BUGS.md.
+No database schema changes or production operations have been performed in this upgrade.
+
+Focused verification completed: 2 test files passed, 9 tests passed, 0 failed.
+
+## P0 continuation update
+
+- Server TypeScript verification passed before and after hint changes.
+- Fixed the second AI hint endpoint to query only eight public examples.
+- Removed stored submission compiler/runtime logs from adaptive AI context because they can echo hidden inputs.
+- Regression tests cover both hint endpoint queries. Latest focused result is 2 files, 10 tests passed, 0 failed.
+- Reviewed worker atomic claim, advisory transaction lock for reward deduplication, runner contract validation and isolated Python subprocess configuration.
+- Identified pending authentication race in auth.service.ts refreshTokens: read/revoke/issue is not transactional. Next implement atomic rotation with concurrent refresh regression tests.
+- P0 audit is still incomplete. No claim of full security validation.
+- Guest onboarding, map expansion, 100 validated problems and remaining original phases are still pending.
