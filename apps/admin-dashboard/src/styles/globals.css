@@ -6,7 +6,7 @@ body {
   margin: 0;
   min-height: 100vh;
   font-family: Inter, system-ui, sans-serif;
-  background-color: #101b16;
+  background-color: #201d29;
   color: #f8fafc;
 }
 
@@ -26,5 +26,5 @@ main h2 { letter-spacing:-.025em; }
 thead th { font:600 .7rem/1.5 ui-monospace,monospace; letter-spacing:.075em; }
 tbody tr:hover { background-color:#a1dfb507; }
 main table { font-variant-numeric:tabular-nums; }
-:focus-visible { outline:2px solid #9aeabc; outline-offset:3px; }
-::selection { background:#baf8d4; color:#101b16; }
+:focus-visible { outline:2px solid #ccc4e0; outline-offset:3px; }
+::selection { background:#e0daed; color:#201d29; }

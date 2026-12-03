@@ -26,7 +26,7 @@ export function PlayerPageShell({
   children,
 }: PlayerPageShellProps) {
   return (
-    <div className="relative min-h-[calc(100vh-3rem)] overflow-hidden bg-ink-base text-slate-100">
+    <div className="relative min-h-[calc(100vh-3rem)] overflow-hidden text-slate-100">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="landing-grid absolute inset-0 opacity-25" />
       </div>

@@ -109,7 +109,7 @@ export function AppLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-ink-base text-slate-100">
+    <div className="player-scenery min-h-screen bg-ink-base text-slate-100">
       {/* Skip-to-content link for keyboard users */}
       <a
         href="#main-content"

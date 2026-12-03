@@ -10,7 +10,7 @@ body {
   margin: 0;
   min-height: 100vh;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  background: #101b16;
+  background: #201d29;
   color: #f4f4f5;
 }
 
@@ -21,18 +21,25 @@ body {
 }
 
 button, a, input, textarea, select { transition: border-color 160ms ease-out, background-color 160ms ease-out, color 160ms ease-out, transform 160ms ease-out; }
-:focus-visible { outline: 2px solid #c3ef76; outline-offset: 2px; }
+:focus-visible { outline: 2px solid #c5b3d9; outline-offset: 2px; }
 
 #root {
   min-height: 100vh;
 }
 
-.hero-emphasis { font: italic 1.04em/.99 Georgia, serif; color:#d5fb92; letter-spacing:-.055em; }
+.hero-emphasis { font: italic 1.04em/.99 Georgia, serif; color:#d6c9e4; letter-spacing:-.055em; }
 .escape-art { position:relative; height:clamp(7rem,14vw,11rem); overflow:hidden; isolation:isolate; margin:-.25rem -.25rem 1rem; border-radius:.65rem; background:radial-gradient(ellipse at 63% 45%,#597353,#324b3a 48%,#23382c); }
 .escape-art::before { content:''; position:absolute; inset:-75%; transform:rotate(-28deg) skewX(28deg); background-image:linear-gradient(#d3efb528 1px,transparent 1px),linear-gradient(90deg,#d3efb528 1px,transparent 1px); background-size:36px 36px; }
 .escape-art i { position:absolute; left:50%; bottom:48%; width:70px; height:66px; transform:skewY(-22deg); border:7px solid #def9b4; border-right-color:#96c188; background:#173d30; box-shadow:7px 3px #70966d,inset 5px 0 #35593f; }
 .escape-art b { position:absolute; left:calc(50% - 5px); bottom:40%; width:78px; height:12px; transform:skewY(-22deg); background:#d6edaa; box-shadow:-10px 10px #a1c083,-20px 20px #c4df9e,-30px 30px #99b77f,-40px 40px #bbd598,-50px 50px #93af79,-60px 60px #aec68f; }
 .mission-window { box-shadow:0 20px 60px #06110a55; }
 h1,h2 { letter-spacing:-.035em; }
-::selection { background:#c3ef76; color:#152219; }
+::selection { background:#c5b3d9; color:#231e2b; }
 @media(prefers-reduced-motion:reduce) { button,a,input,textarea,select { transition:none; } }
+
+.player-scenery, .player-scenery #main-content > .min-h-screen, body:has(input[autocomplete="current-password"]) {
+  background-color: #252131;
+  background-image: linear-gradient(180deg, rgba(35,30,48,.74), rgba(35,30,48,.93)), url('/forest-gate.png');
+  background-position: center top;
+  background-size: cover;
+}

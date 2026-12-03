@@ -16,7 +16,7 @@
   gap: 10px;
   padding: 12px 4%;
   background: #292735;
-  color: #ffdfa3;
+  color: #d6c9e4;
   font: 700 clamp(10px, 1.5vw, 13px)/1.5 monospace;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -103,13 +103,13 @@
 .quest-action {
   display: inline-block;
   padding: 11px 18px;
-  background: #ffd18a;
+  background: #c5b3d9;
   color: #302330;
   font-weight: 800;
-  box-shadow: 0 3px #93654e;
+  box-shadow: 0 3px #756583;
 }
 .quest-action:hover {
-  background: #ffe2a9;
+  background: #d6c9e4;
 }
 .quest-link {
   color: #d7c7e6;
@@ -118,7 +118,7 @@
   font-size: 0.9rem;
 }
 .quest-controls :focus-visible {
-  outline: 3px solid #a8ffde;
+  outline: 3px solid #dccde8;
   outline-offset: 3px;
 }
 @media (max-width: 700px) {
