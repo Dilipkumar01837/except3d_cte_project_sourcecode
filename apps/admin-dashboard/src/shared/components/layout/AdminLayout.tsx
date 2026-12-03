@@ -29,12 +29,14 @@ export function AdminLayout() {
   return (
     <div className="flex min-h-screen bg-slate-950 text-slate-100">
       {/* Sidebar — desktop */}
-      <aside className="hidden w-56 flex-col border-r border-slate-800 bg-slate-900 md:flex">
-        <div className="flex h-14 items-center gap-2 border-b border-slate-800 px-4">
-          <span className="font-black text-cyan-400">&lt;/&gt;</span>
+      <aside className="hidden w-60 flex-col border-r border-slate-800 bg-slate-900 md:flex">
+        <div className="flex h-20 items-center gap-3 border-b border-slate-800 px-4">
+          <span className="rounded-lg bg-cyan-300 px-2 py-1 font-mono font-black text-slate-950">
+            &lt;/&gt;
+          </span>
           <span className="text-sm font-bold text-white">CTE Admin</span>
         </div>
-        <nav className="flex-1 space-y-0.5 p-2 pt-3">
+        <nav className="flex-1 space-y-1 p-3 pt-5">
           {NAV_LINKS.map((link) => (
             <NavLink
               key={link.to}
@@ -42,7 +44,7 @@ export function AdminLayout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition ${
                   isActive
-                    ? 'bg-cyan-400/10 text-cyan-300 font-medium'
+                    ? 'bg-cyan-200 text-slate-950 font-semibold'
                     : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
                 }`
               }
@@ -154,7 +156,7 @@ export function AdminLayout() {
       )}
 
       {/* Main content */}
-      <main className="flex-1 overflow-auto pt-14 md:pt-0">
+      <main className="min-w-0 flex-1 overflow-auto pt-14 md:pt-0">
         <Outlet />
       </main>
     </div>

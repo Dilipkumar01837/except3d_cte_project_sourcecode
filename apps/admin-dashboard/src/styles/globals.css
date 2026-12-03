@@ -6,7 +6,7 @@ body {
   margin: 0;
   min-height: 100vh;
   font-family: Inter, system-ui, sans-serif;
-  background-color: #0f172a;
+  background-color: #101b16;
   color: #f8fafc;
 }
 
@@ -19,3 +19,12 @@ body {
     @apply block mb-1.5 text-xs font-medium text-slate-400;
   }
 }
+
+:root { color-scheme:dark; }
+main h1 { font-size:clamp(1.65rem,3vw,2.5rem); line-height:1.12; letter-spacing:-.045em; }
+main h2 { letter-spacing:-.025em; }
+thead th { font:600 .7rem/1.5 ui-monospace,monospace; letter-spacing:.075em; }
+tbody tr:hover { background-color:#a1dfb507; }
+main table { font-variant-numeric:tabular-nums; }
+:focus-visible { outline:2px solid #9aeabc; outline-offset:3px; }
+::selection { background:#baf8d4; color:#101b16; }

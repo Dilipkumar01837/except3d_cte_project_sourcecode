@@ -42,19 +42,16 @@ export function HomePage() {
           aria-hidden="true"
           className="absolute right-0 top-32 -z-10 h-96 w-96 rounded-full bg-amber-400/10 blur-3xl"
         />
-        <div className="mx-auto grid min-h-[calc(100vh-4.5rem)] max-w-7xl items-center gap-14 px-6 py-20 lg:grid-cols-[1.05fr_.95fr] lg:px-8">
+        <div className="mx-auto grid min-h-[70vh] max-w-7xl items-center gap-14 px-6 py-20 lg:grid-cols-[1.05fr_.95fr] lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55 }}
           >
-            <p className="mb-5 inline-flex rounded-md border border-amber-400/30 bg-amber-400/10 px-3 py-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-amber-300">
-              The coding adventure awaits
-            </p>
             <h1 className="max-w-3xl text-5xl font-black leading-[.95] tracking-tight sm:text-6xl lg:text-7xl">
               Learn code.
               <br />
-              <span className="text-amber-300">Escape worlds.</span>
+              <span className="hero-emphasis">Escape worlds.</span>
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-8 text-slate-300">
               {APP_NAME} turns programming practice into an adventure. Write logic, outsmart
@@ -74,20 +71,6 @@ export function HomePage() {
                 See how it works
               </a>
             </div>
-            <dl className="mt-12 flex gap-8 border-t border-white/10 pt-7 sm:gap-12">
-              <div>
-                <dt className="text-2xl font-bold text-white">5</dt>
-                <dd className="text-sm text-slate-400">worlds to master</dd>
-              </div>
-              <div>
-                <dt className="text-2xl font-bold text-white">100+</dt>
-                <dd className="text-sm text-slate-400">coding missions</dd>
-              </div>
-              <div>
-                <dt className="text-2xl font-bold text-white">∞</dt>
-                <dd className="text-sm text-slate-400">ways to learn</dd>
-              </div>
-            </dl>
           </motion.div>
           <motion.div
             className="relative"
@@ -99,7 +82,11 @@ export function HomePage() {
               className="absolute -inset-3 rounded-lg bg-amber-400/10 blur-xl"
               aria-hidden="true"
             />
-            <div className="relative rounded-lg border border-ink-strong bg-ink-surface p-4 sm:p-6">
+            <div className="mission-window relative rounded-2xl border border-ink-strong bg-ink-surface p-4 sm:p-6">
+              <div className="escape-art" aria-hidden="true">
+                <i />
+                <b />
+              </div>
               <div className="mb-5 flex items-center justify-between">
                 <span className="font-mono text-xs text-slate-400">mission_01.py</span>
                 <span className="rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-semibold text-emerald-300">
