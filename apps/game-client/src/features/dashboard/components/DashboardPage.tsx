@@ -126,9 +126,7 @@ export function DashboardPage() {
 
   return (
     <PlayerPageShell
-      eyebrow="Player camp"
       title={`Welcome back, ${displayName}`}
-      subtitle="Choose a mission, explore a world, or challenge another player."
       actions={
         <>
           <ActionLink to="/challenges">Play missions</ActionLink>

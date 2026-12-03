@@ -28,12 +28,7 @@ export function FriendsPage() {
     setResults(await socialApi.search(query.trim()));
   };
   return (
-    <PlayerPageShell
-      eyebrow="Social"
-      title="Friends"
-      subtitle="Find fellow runners, accept requests, and compare progress."
-      maxWidth="4xl"
-    >
+    <PlayerPageShell title="Friends" maxWidth="4xl">
       {error && <p className="text-sm text-rose-300">{error}</p>}
       <section className="rounded-2xl border border-cyan-300/20 bg-cyan-300/[.05] p-5">
         <h2 className="font-bold text-white">Find players</h2>

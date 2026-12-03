@@ -40,12 +40,7 @@ export function LeaderboardPage() {
   }, [type]);
 
   return (
-    <PlayerPageShell
-      eyebrow="Global standings"
-      title="Climb the leaderboard"
-      subtitle="Track your progress against the fastest escape runners."
-      maxWidth="4xl"
-    >
+    <PlayerPageShell title="Climb the leaderboard" maxWidth="4xl">
       <div className="mb-6 flex gap-2 rounded-xl border border-white/10 bg-white/[.03] p-1">
         {(['global', 'weekly'] as const).map((option) => (
           <button

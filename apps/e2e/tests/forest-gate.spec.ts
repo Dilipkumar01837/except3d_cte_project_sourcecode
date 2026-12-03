@@ -11,7 +11,7 @@ for (const width of [390, 1280]) {
     await code.fill('6');
     await code.press('Enter');
     await expect(page.getByRole('heading', { name: 'Passage unlocked' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Start your adventure' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Create a player profile' })).toHaveAttribute(
       'href',
       '/register',
     );

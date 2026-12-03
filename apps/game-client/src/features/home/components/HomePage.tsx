@@ -41,8 +41,8 @@ export function HomePage() {
             <h2>{open ? 'Passage unlocked' : 'Crack the gate code'}</h2>
             <p>
               {open
-                ? 'The path through the forest is clear. Your next challenge awaits.'
-                : 'Two torches burn beside the gate. Each holds three sparks. Enter the number this Python spell prints.'}
+                ? 'Six sparks. The lock clicks and the stones slide apart.'
+                : 'Someone scratched three lines of Python into the arch. The lock takes one number. What does the last line print?'}
             </p>
             <pre>
               <code>
@@ -55,7 +55,7 @@ export function HomePage() {
           <section className="quest-controls">
             {open ? (
               <Link className="quest-action" to={destination}>
-                Start your adventure →
+                {signedIn ? 'Choose a world' : 'Create a player profile'}
               </Link>
             ) : (
               <form
@@ -103,7 +103,7 @@ export function HomePage() {
               </button>
             ) : (
               <Link className="quest-link" to={destination}>
-                Skip preview and start playing →
+                {signedIn ? 'Go to worlds' : 'Skip to registration'}
               </Link>
             )}
           </section>

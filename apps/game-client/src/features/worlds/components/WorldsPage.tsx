@@ -117,12 +117,7 @@ export function WorldsPage() {
   }, []);
 
   return (
-    <PlayerPageShell
-      eyebrow="Escape map"
-      title="Choose your next world"
-      subtitle="Unlock themed programming paths, then work through each level at your own pace."
-      maxWidth="7xl"
-    >
+    <PlayerPageShell title="Choose your next world" maxWidth="7xl">
       {error && <p className="mb-6 text-sm text-rose-300">{error}</p>}
       {!error && worlds.length === 0 && (
         <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center text-slate-400">

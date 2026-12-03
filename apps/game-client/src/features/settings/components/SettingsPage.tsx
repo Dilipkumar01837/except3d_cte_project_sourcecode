@@ -86,12 +86,7 @@ export function SettingsPage() {
   if (!user) return null;
 
   return (
-    <PlayerPageShell
-      eyebrow="Preferences"
-      title="Settings"
-      subtitle="Manage your account, session, and data on this device."
-      maxWidth="2xl"
-    >
+    <PlayerPageShell title="Settings" maxWidth="2xl">
       <GlassPanel className="p-6">
         <PanelHeading title="Account" description="Basic details tied to your escape profile." />
         <MetaRow label="Username" value={`@${user.username}`} />

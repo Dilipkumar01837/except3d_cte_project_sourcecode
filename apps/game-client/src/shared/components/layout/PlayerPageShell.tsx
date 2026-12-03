@@ -27,9 +27,6 @@ export function PlayerPageShell({
 }: PlayerPageShellProps) {
   return (
     <div className="relative min-h-[calc(100vh-3rem)] overflow-hidden text-slate-100">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="landing-grid absolute inset-0 opacity-25" />
-      </div>
       <div
         className={`relative mx-auto ${maxWidthClass[maxWidth]} space-y-6 px-5 py-8 sm:px-6 lg:px-8`}
       >
