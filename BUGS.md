@@ -53,3 +53,5 @@ Audit date: 2 December 2026. File references identify the affected implementatio
 | U02 | High     | apps/server/src/modules/challenges/challenge.controller.ts | Alternate hint endpoint loaded hidden tests                               | Restricted to public examples, query regression passed |
 | U03 | High     | apps/server/src/modules/challenges/ai-hint.service.ts      | Stored runtime diagnostics could echo hidden inputs into provider context | Removed stored diagnostic fields from hint query       |
 | U04 | High     | apps/server/src/modules/auth/auth.service.ts               | Concurrent refresh requests can consume the same token                    | Open, transactional rotation and tests pending         |
+
+| U05 | High | apps/game-client/src/features/duels/components/DuelLobbyPage.tsx | First Quick Match player waited forever because no match-found listener existed | Listener added, TypeScript passed, live two-player test pending |

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { io } from 'socket.io-client';
 import { Link, useNavigate } from 'react-router-dom';
 import { challengeApi, type ChallengeSummary } from '@/features/challenges/lib/challenge-api';
 import { PlayerPageShell } from '@/shared/components/layout/PlayerPageShell';
@@ -26,6 +27,23 @@ export function DuelLobbyPage() {
   };
 
   useEffect(() => {
+    const socket = io('/', {
+      auth: (authenticate) => {
+        authenticate({ token: localStorage.getItem('access_token') });
+      },
+    });
+    socket.on('social:match-found', (event: { duelId?: string }) => {
+      if (typeof event.duelId === 'string') {
+        setMatching(false);
+        void navigate(`/duels/${encodeURIComponent(event.duelId)}`);
+      }
+    });
+    return () => {
+      socket.disconnect();
+    };
+  }, [navigate]);
+
+  useEffect(() => {
     void load().catch(() => {
       setError('Duel lobby is unavailable right now.');
     });
@@ -38,7 +56,6 @@ export function DuelLobbyPage() {
     try {
       const duel = await duelApi.create(challengeId);
       void navigate(`/duels/${duel.id}`);
-      await load();
     } catch {
       setError('Unable to create a duel.');
     } finally {
@@ -66,6 +83,7 @@ export function DuelLobbyPage() {
   const quickMatch = async () => {
     if (!challengeId || busy || matching) return;
     setMatching(true);
+    setError('');
     try {
       const result = await socialApi.quickMatch(challengeId);
       if (result.status === 'MATCHED' && result.duelId) void navigate(`/duels/${result.duelId}`);

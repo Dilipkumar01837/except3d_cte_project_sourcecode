@@ -48,3 +48,5 @@ Focused verification completed: 2 test files passed, 9 tests passed, 0 failed.
 - Identified pending authentication race in auth.service.ts refreshTokens: read/revoke/issue is not transactional. Next implement atomic rotation with concurrent refresh regression tests.
 - P0 audit is still incomplete. No claim of full security validation.
 - Guest onboarding, map expansion, 100 validated problems and remaining original phases are still pending.
+
+Duel repair: the lobby now listens for social:match-found and opens the matched arena, with socket cleanup on unmount. Removed a redundant lobby reload after arena navigation. Client TypeScript passed. Live two-player verification pending.
