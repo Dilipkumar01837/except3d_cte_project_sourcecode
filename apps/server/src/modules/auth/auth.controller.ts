@@ -176,10 +176,7 @@ export async function updateProfile(req: Request, res: Response): Promise<void> 
     return;
   }
 
-  const { displayName, bio, avatarUrl, collegeName, stream, mobileNumber } = req.body as {
-    collegeName?: string;
-    stream?: string;
-    mobileNumber?: string;
+  const { displayName, bio, avatarUrl } = req.body as {
     displayName?: string;
     bio?: string;
     avatarUrl?: string | null;
@@ -191,9 +188,6 @@ export async function updateProfile(req: Request, res: Response): Promise<void> 
     data: {
       ...(displayName !== undefined && { displayName }),
       ...(bio !== undefined && { bio }),
-      collegeName,
-      stream,
-      mobileNumber,
     },
   });
 

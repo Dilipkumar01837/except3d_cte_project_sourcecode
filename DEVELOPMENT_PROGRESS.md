@@ -71,3 +71,5 @@ Release checks: all 14 lint/typecheck/build tasks passed for server, game client
 - Python Clockwork database seed has not been applied. Further world/game development remains pending.
 
 Profile collection: added optional collegeName, stream and mobileNumber to registration, self-profile editing, Prisma Profile and admin user details. Added nullable-column migration 20261204060000_profile_education_contact. Five schema validation tests passed. Server/client/admin TypeScript checks passed. Migration and production release pending.
+
+Registration-only revision: education/contact inputs removed from profile editing and profile update validation. Admin read access retained. Five registration validation tests and all 14 release lint/typecheck/build tasks passed. User authorized deployment including additive migration.
