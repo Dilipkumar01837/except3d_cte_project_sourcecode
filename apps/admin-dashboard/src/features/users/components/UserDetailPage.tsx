@@ -119,6 +119,20 @@ export function UserDetailPage() {
       </div>
 
       {/* Stats */}
+      <dl className="grid gap-3 rounded-xl border border-white/10 p-4 sm:grid-cols-3">
+        <div>
+          <dt>College</dt>
+          <dd>{profile?.collegeName || 'Not provided'}</dd>
+        </div>
+        <div>
+          <dt>Stream</dt>
+          <dd>{profile?.stream || 'Not provided'}</dd>
+        </div>
+        <div>
+          <dt>Mobile number</dt>
+          <dd>{profile?.mobileNumber || 'Not provided'}</dd>
+        </div>
+      </dl>
       {profile && (
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
           <div className="rounded-lg border border-slate-700/50 bg-slate-900 p-3 text-center">

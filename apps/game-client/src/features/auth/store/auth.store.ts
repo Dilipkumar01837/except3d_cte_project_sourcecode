@@ -9,11 +9,17 @@ interface AuthActions {
     email: string;
     username: string;
     password: string;
+    collegeName?: string;
+    stream?: string;
+    mobileNumber?: string;
     displayName?: string;
   }) => Promise<void>;
   logout: () => Promise<void>;
   loadUser: () => Promise<void>;
   updateProfile: (data: {
+    collegeName?: string;
+    stream?: string;
+    mobileNumber?: string;
     displayName?: string;
     bio?: string;
     avatarUrl?: string | null;

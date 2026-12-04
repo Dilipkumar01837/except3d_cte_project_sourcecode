@@ -1,6 +1,9 @@
 export interface PlayerProfile {
   displayName: string;
   bio: string | null;
+  collegeName?: string | null;
+  stream?: string | null;
+  mobileNumber?: string | null;
   level: number;
   xp: number;
   coins: number;

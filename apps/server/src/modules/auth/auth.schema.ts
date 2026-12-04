@@ -13,6 +13,13 @@ export const registerSchema = z.object({
     .max(100, 'Password too long')
     .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
     .regex(/[0-9]/, 'Password must contain at least one number'),
+  collegeName: z.string().trim().max(150).optional(),
+  stream: z.string().trim().max(100).optional(),
+  mobileNumber: z
+    .string()
+    .trim()
+    .regex(/^(?:\+?[0-9][0-9 ()-]{5,23}[0-9])?$/, 'Enter a valid mobile number')
+    .optional(),
   displayName: z.string().min(2).max(50).optional(),
 });
 
@@ -36,6 +43,13 @@ export const resetPasswordSchema = z.object({
 });
 
 export const updateProfileSchema = z.object({
+  collegeName: z.string().trim().max(150).optional(),
+  stream: z.string().trim().max(100).optional(),
+  mobileNumber: z
+    .string()
+    .trim()
+    .regex(/^(?:\+?[0-9][0-9 ()-]{5,23}[0-9])?$/, 'Enter a valid mobile number')
+    .optional(),
   displayName: z.string().min(2).max(50).optional(),
   bio: z.string().max(300).optional(),
   avatarUrl: z.string().url().optional().nullable(),

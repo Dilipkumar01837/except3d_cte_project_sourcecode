@@ -8,6 +8,9 @@ import { FormButton } from '@/shared/components/ui/FormButton';
 import { apiClient } from '@/shared/lib/api-client';
 
 interface ProfileFormData {
+  collegeName: string;
+  stream: string;
+  mobileNumber: string;
   displayName: string;
   bio: string;
 }
@@ -38,12 +41,15 @@ export function ProfilePage() {
     defaultValues: {
       displayName: user?.profile?.displayName ?? '',
       bio: user?.profile?.bio ?? '',
+      collegeName: user?.profile?.collegeName ?? '',
+      stream: user?.profile?.stream ?? '',
+      mobileNumber: user?.profile?.mobileNumber ?? '',
     },
   });
 
   const onSubmit = (data: ProfileFormData) => {
     setSaved(false);
-    void updateProfile({ displayName: data.displayName, bio: data.bio })
+    void updateProfile(data)
       .then(() => {
         setSaved(true);
         const timer = setTimeout(() => {
@@ -120,6 +126,27 @@ export function ProfilePage() {
             {errors.bio && <p className="text-xs text-rose-300">{errors.bio.message}</p>}
           </div>
 
+          <Input
+            id="collegeName"
+            label="College name (optional)"
+            type="text"
+            maxLength={150}
+            {...register('collegeName')}
+          />
+          <Input
+            id="stream"
+            label="Stream (optional)"
+            type="text"
+            maxLength={100}
+            {...register('stream')}
+          />
+          <Input
+            id="mobileNumber"
+            label="Mobile number (optional)"
+            type="tel"
+            maxLength={25}
+            {...register('mobileNumber')}
+          />
           <FormButton type="submit" loading={isLoading}>
             Save changes
           </FormButton>

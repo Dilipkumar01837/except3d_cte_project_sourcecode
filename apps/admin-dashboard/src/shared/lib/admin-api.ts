@@ -10,6 +10,9 @@ export interface AdminUser {
   isActive: boolean;
   createdAt: string;
   profile: {
+    collegeName?: string | null;
+    stream?: string | null;
+    mobileNumber?: string | null;
     displayName: string;
     level: number;
     xp: number;

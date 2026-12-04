@@ -60,3 +60,14 @@ Duel repair: the lobby now listens for social:match-found and opens the matched 
 - Next inspect CHAMBER_ENVS and HumanPlayer movement bounds, introduce world-specific connected area layouts with reachable transitions, NPC dialogues and server-validated obstacle state. Add mapping and reachability tests before publishing.
 
 Release checks: all 14 lint/typecheck/build tasks passed for server, game client and admin plus dependencies. Ten focused hint tests passed. Six existing frontend Fast Refresh warnings. Production deployment authorized by user. World seed execution and live multiplayer end-to-end verification remain pending.
+
+## Deployment verification � 4 December 2026
+
+- GitHub main confirmed at 0b02dc4c15c9c2da3cc17da9f4b2cfadd11c0521.
+- Live homepage serves index-BO-VE1v5.js, matching the release build.
+- Health returns ok. Admin login, duel and world routes return HTTP 200.
+- Readiness returns 503 with PostgreSQL and Redis healthy, Docker runner unavailable. API reports built-in WebAssembly Python grading as fallback. Execution was not tested in this smoke check.
+- Deployment verification complete with the existing runner limitation. Authenticated two-player duel behavior remains unverified.
+- Python Clockwork database seed has not been applied. Further world/game development remains pending.
+
+Profile collection: added optional collegeName, stream and mobileNumber to registration, self-profile editing, Prisma Profile and admin user details. Added nullable-column migration 20261204060000_profile_education_contact. Five schema validation tests passed. Server/client/admin TypeScript checks passed. Migration and production release pending.

@@ -118,6 +118,9 @@ model User {
 model Profile {
   id            String     @id @default(uuid())
   userId        String     @unique
+  collegeName   String?
+  stream        String?
+  mobileNumber  String?
   displayName   String
   bio           String?
   level         Int        @default(1)

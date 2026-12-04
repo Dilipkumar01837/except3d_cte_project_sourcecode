@@ -9,6 +9,9 @@ interface RegisterFormData {
   email: string;
   username: string;
   password: string;
+  collegeName: string;
+  stream: string;
+  mobileNumber: string;
   displayName: string;
 }
 
@@ -25,6 +28,9 @@ export function RegisterPage() {
   const onSubmit = (data: RegisterFormData) => {
     clearError();
     void registerUser({
+      collegeName: data.collegeName,
+      stream: data.stream,
+      mobileNumber: data.mobileNumber,
       email: data.email,
       username: data.username,
       password: data.password,
@@ -116,6 +122,27 @@ export function RegisterPage() {
           })}
         />
 
+        <Input
+          id="collegeName"
+          label="College name (optional)"
+          type="text"
+          maxLength={150}
+          {...register('collegeName')}
+        />
+        <Input
+          id="stream"
+          label="Stream (optional)"
+          type="text"
+          maxLength={100}
+          {...register('stream')}
+        />
+        <Input
+          id="mobileNumber"
+          label="Mobile number (optional)"
+          type="tel"
+          maxLength={25}
+          {...register('mobileNumber')}
+        />
         <FormButton type="submit" loading={isLoading}>
           Create Account
         </FormButton>
