@@ -37,7 +37,13 @@ test.describe('RBAC — Player cannot access admin', () => {
     playerEmail = testEmail();
     playerUsername = testUsername();
     await request.post(API_URL + '/auth/register', {
-      data: { email: playerEmail, username: playerUsername, password: TEST_PASSWORD },
+      data: {
+        collegeName: 'Test College',
+        stream: 'CSE',
+        email: playerEmail,
+        username: playerUsername,
+        password: TEST_PASSWORD,
+      },
     });
   });
 
@@ -165,7 +171,13 @@ test.describe('API contract', () => {
     const email = testEmail();
     const username = testUsername();
     const res = await request.post(API_URL + '/auth/register', {
-      data: { email, username, password: TEST_PASSWORD },
+      data: {
+        collegeName: 'Test College',
+        stream: 'CSE',
+        email,
+        username,
+        password: TEST_PASSWORD,
+      },
     });
     expect(res.status()).toBe(201);
     const body = (await res.json()) as { success: boolean; data: { accessToken: string } };
@@ -178,10 +190,22 @@ test.describe('API contract', () => {
     const username1 = testUsername();
     const username2 = testUsername();
     await request.post(API_URL + '/auth/register', {
-      data: { email, username: username1, password: TEST_PASSWORD },
+      data: {
+        collegeName: 'Test College',
+        stream: 'CSE',
+        email,
+        username: username1,
+        password: TEST_PASSWORD,
+      },
     });
     const res = await request.post(API_URL + '/auth/register', {
-      data: { email, username: username2, password: TEST_PASSWORD },
+      data: {
+        collegeName: 'Test College',
+        stream: 'CSE',
+        email,
+        username: username2,
+        password: TEST_PASSWORD,
+      },
     });
     expect(res.status()).toBe(409);
   });
@@ -190,7 +214,13 @@ test.describe('API contract', () => {
     const email = testEmail();
     const username = testUsername();
     await request.post(API_URL + '/auth/register', {
-      data: { email, username, password: TEST_PASSWORD },
+      data: {
+        collegeName: 'Test College',
+        stream: 'CSE',
+        email,
+        username,
+        password: TEST_PASSWORD,
+      },
     });
     const res = await request.post(API_URL + '/auth/login', {
       data: { email, password: 'WrongPassword999!' },

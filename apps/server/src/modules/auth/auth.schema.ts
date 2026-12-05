@@ -13,8 +13,8 @@ export const registerSchema = z.object({
     .max(100, 'Password too long')
     .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
     .regex(/[0-9]/, 'Password must contain at least one number'),
-  collegeName: z.string().trim().max(150).optional(),
-  stream: z.string().trim().max(100).optional(),
+  collegeName: z.string().trim().min(1, 'College name is required').max(150),
+  stream: z.string().trim().min(1, 'Stream is required').max(100),
   mobileNumber: z
     .string()
     .trim()

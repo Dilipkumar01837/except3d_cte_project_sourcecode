@@ -36,9 +36,13 @@ const usernames = [
 const auth = (token: string) => `Bearer ${token}`;
 
 async function register(index: number): Promise<TokenUser> {
-  const res = await request(app)
-    .post('/api/v1/auth/register')
-    .send({ email: emails[index], username: usernames[index], password });
+  const res = await request(app).post('/api/v1/auth/register').send({
+    collegeName: 'Test College',
+    stream: 'CSE',
+    email: emails[index],
+    username: usernames[index],
+    password,
+  });
   expect(res.status).toBe(201);
   return body<TokenUser>(res).data;
 }
@@ -160,6 +164,8 @@ describe('Duel expiry', () => {
       request(app)
         .post('/api/v1/auth/register')
         .send({
+          collegeName: 'Test College',
+          stream: 'CSE',
           email: expiryEmails[0],
           username: `duel_exp_a_${String(stamp).slice(-8)}`,
           password,
@@ -167,6 +173,8 @@ describe('Duel expiry', () => {
       request(app)
         .post('/api/v1/auth/register')
         .send({
+          collegeName: 'Test College',
+          stream: 'CSE',
           email: expiryEmails[1],
           username: `duel_exp_b_${String(stamp).slice(-8)}`,
           password,

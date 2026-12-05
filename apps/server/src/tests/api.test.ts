@@ -37,9 +37,13 @@ let refreshCookie: string;
 
 describe('POST /api/v1/auth/register', () => {
   it('creates a new user and returns 201', async () => {
-    const res = await request(app)
-      .post('/api/v1/auth/register')
-      .send({ email: testEmail, username: testUsername, password: testPassword });
+    const res = await request(app).post('/api/v1/auth/register').send({
+      collegeName: 'Test College',
+      stream: 'CSE',
+      email: testEmail,
+      username: testUsername,
+      password: testPassword,
+    });
 
     expect(res.status).toBe(201);
 
@@ -55,6 +59,8 @@ describe('POST /api/v1/auth/register', () => {
     const res = await request(app)
       .post('/api/v1/auth/register')
       .send({
+        collegeName: 'Test College',
+        stream: 'CSE',
         email: testEmail,
         username: `alt_${testUsername.slice(-10)}`,
         password: testPassword,
@@ -65,7 +71,13 @@ describe('POST /api/v1/auth/register', () => {
   it('rejects weak password with 422', async () => {
     const res = await request(app)
       .post('/api/v1/auth/register')
-      .send({ email: `new_${testEmail}`, username: `new_${testUsername}`, password: 'weak' });
+      .send({
+        collegeName: 'Test College',
+        stream: 'CSE',
+        email: `new_${testEmail}`,
+        username: `new_${testUsername}`,
+        password: 'weak',
+      });
     expect(res.status).toBe(422);
     expect(body(res).success).toBe(false);
   });
@@ -276,9 +288,13 @@ describe('Error envelope structure', () => {
   });
 
   it('returns success:false with VALIDATION_ERROR code on invalid schema', async () => {
-    const res = await request(app)
-      .post('/api/v1/auth/register')
-      .send({ email: 'not-an-email', username: 'x', password: 'weak' });
+    const res = await request(app).post('/api/v1/auth/register').send({
+      collegeName: 'Test College',
+      stream: 'CSE',
+      email: 'not-an-email',
+      username: 'x',
+      password: 'weak',
+    });
     expect(res.status).toBe(422);
     const b = body(res);
     expect(b.success).toBe(false);
@@ -299,23 +315,35 @@ describe('Environment secret validation', () => {
 // Input fuzz tests (BUG regression: Phase 22)
 describe('Input fuzz — auth/register', () => {
   it('rejects empty email', async () => {
-    const res = await request(app)
-      .post('/api/v1/auth/register')
-      .send({ email: '', username: 'valid_user', password: 'Test123456!' });
+    const res = await request(app).post('/api/v1/auth/register').send({
+      collegeName: 'Test College',
+      stream: 'CSE',
+      email: '',
+      username: 'valid_user',
+      password: 'Test123456!',
+    });
     expect(res.status).toBe(422);
   });
 
   it('rejects username with spaces', async () => {
-    const res = await request(app)
-      .post('/api/v1/auth/register')
-      .send({ email: 'test@example.com', username: 'invalid user', password: 'Test123456!' });
+    const res = await request(app).post('/api/v1/auth/register').send({
+      collegeName: 'Test College',
+      stream: 'CSE',
+      email: 'test@example.com',
+      username: 'invalid user',
+      password: 'Test123456!',
+    });
     expect(res.status).toBe(422);
   });
 
   it('rejects username too short', async () => {
-    const res = await request(app)
-      .post('/api/v1/auth/register')
-      .send({ email: 'test@example.com', username: 'ab', password: 'Test123456!' });
+    const res = await request(app).post('/api/v1/auth/register').send({
+      collegeName: 'Test College',
+      stream: 'CSE',
+      email: 'test@example.com',
+      username: 'ab',
+      password: 'Test123456!',
+    });
     expect(res.status).toBe(422);
   });
 
@@ -323,6 +351,8 @@ describe('Input fuzz — auth/register', () => {
     const res = await request(app)
       .post('/api/v1/auth/register')
       .send({
+        collegeName: 'Test College',
+        stream: 'CSE',
         email: 'test@example.com',
         username: 'valid_user123',
         password: 'Test123456!',
@@ -332,16 +362,24 @@ describe('Input fuzz — auth/register', () => {
   });
 
   it('rejects password without uppercase', async () => {
-    const res = await request(app)
-      .post('/api/v1/auth/register')
-      .send({ email: 'test@example.com', username: 'valid_user123', password: 'alllowercase1' });
+    const res = await request(app).post('/api/v1/auth/register').send({
+      collegeName: 'Test College',
+      stream: 'CSE',
+      email: 'test@example.com',
+      username: 'valid_user123',
+      password: 'alllowercase1',
+    });
     expect(res.status).toBe(422);
   });
 
   it('rejects password without number', async () => {
-    const res = await request(app)
-      .post('/api/v1/auth/register')
-      .send({ email: 'test@example.com', username: 'valid_user123', password: 'AllUpperNoNumber' });
+    const res = await request(app).post('/api/v1/auth/register').send({
+      collegeName: 'Test College',
+      stream: 'CSE',
+      email: 'test@example.com',
+      username: 'valid_user123',
+      password: 'AllUpperNoNumber',
+    });
     expect(res.status).toBe(422);
   });
 });
@@ -353,9 +391,13 @@ describe('RBAC fuzz — PLAYER blocked from all admin endpoints', () => {
   const playerUsername = `rbac_${String(Date.now()).slice(-5)}`;
 
   it('creates a player account', async () => {
-    const res = await request(app)
-      .post('/api/v1/auth/register')
-      .send({ email: playerEmail, username: playerUsername, password: 'Test123456!' });
+    const res = await request(app).post('/api/v1/auth/register').send({
+      collegeName: 'Test College',
+      stream: 'CSE',
+      email: playerEmail,
+      username: playerUsername,
+      password: 'Test123456!',
+    });
     expect(res.status).toBe(201);
     playerToken = body<{ accessToken: string }>(res).data.accessToken;
   });
@@ -396,9 +438,13 @@ describe('Player routes', () => {
   const pUsername = `player2_${String(Date.now()).slice(-5)}`;
 
   it('registers a player', async () => {
-    const res = await request(app)
-      .post('/api/v1/auth/register')
-      .send({ email: pEmail, username: pUsername, password: 'Test123456!' });
+    const res = await request(app).post('/api/v1/auth/register').send({
+      collegeName: 'Test College',
+      stream: 'CSE',
+      email: pEmail,
+      username: pUsername,
+      password: 'Test123456!',
+    });
     expect(res.status).toBe(201);
     playerToken = body<{ accessToken: string }>(res).data.accessToken;
   });
@@ -467,9 +513,13 @@ describe('PATCH /api/v1/auth/profile', () => {
   const profUsername = `prof_${String(Date.now()).slice(-5)}`;
 
   it('registers user', async () => {
-    const res = await request(app)
-      .post('/api/v1/auth/register')
-      .send({ email: profEmail, username: profUsername, password: 'Test123456!' });
+    const res = await request(app).post('/api/v1/auth/register').send({
+      collegeName: 'Test College',
+      stream: 'CSE',
+      email: profEmail,
+      username: profUsername,
+      password: 'Test123456!',
+    });
     expect(res.status).toBe(201);
     profileToken = body<{ accessToken: string }>(res).data.accessToken;
   });
@@ -514,9 +564,13 @@ describe('POST /api/v1/challenges/:slug/submissions edge cases', () => {
   const subUsername = `sub_${String(Date.now()).slice(-5)}`;
 
   it('registers user for submission tests', async () => {
-    const res = await request(app)
-      .post('/api/v1/auth/register')
-      .send({ email: subEmail, username: subUsername, password: 'Test123456!' });
+    const res = await request(app).post('/api/v1/auth/register').send({
+      collegeName: 'Test College',
+      stream: 'CSE',
+      email: subEmail,
+      username: subUsername,
+      password: 'Test123456!',
+    });
     expect(res.status).toBe(201);
     submissionToken = body<{ accessToken: string }>(res).data.accessToken;
   });
@@ -569,9 +623,13 @@ describe('Password reset — full flow', () => {
   const resetUsername = `reset_${String(Date.now()).slice(-5)}`;
 
   it('registers user to test reset flow', async () => {
-    const res = await request(app)
-      .post('/api/v1/auth/register')
-      .send({ email: resetEmail, username: resetUsername, password: 'Test123456!' });
+    const res = await request(app).post('/api/v1/auth/register').send({
+      collegeName: 'Test College',
+      stream: 'CSE',
+      email: resetEmail,
+      username: resetUsername,
+      password: 'Test123456!',
+    });
     expect(res.status).toBe(201);
   });
 

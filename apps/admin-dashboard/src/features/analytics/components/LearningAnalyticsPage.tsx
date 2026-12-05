@@ -1,3 +1,4 @@
+import { ActivityReport } from '@/features/analytics/components/ActivityReport';
 import { useCallback, useEffect, useState } from 'react';
 import { adminApi, type LearningAnalytics } from '@/shared/lib/admin-api';
 
@@ -69,6 +70,7 @@ export function LearningAnalyticsPage() {
   };
   return (
     <div className="space-y-6 p-6">
+      <ActivityReport />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-white">Learning Analytics</h1>

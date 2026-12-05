@@ -38,6 +38,8 @@ export async function registerAndLogin(
   password = TEST_PASSWORD,
 ): Promise<void> {
   await page.goto('/register');
+  await page.getByLabel('College name', { exact: true }).fill('Test College');
+  await page.getByLabel('Stream', { exact: true }).fill('CSE');
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
@@ -138,7 +140,7 @@ export async function createPlayerViaApi(
   password = TEST_PASSWORD,
 ): Promise<ApiPlayer> {
   const res = await request.post(`${API_URL}/auth/register`, {
-    data: { email, username, password },
+    data: { collegeName: 'Test College', stream: 'CSE', email, username, password },
   });
   const body = (await res.json()) as {
     data: { accessToken: string; user: { id: string; username: string } };

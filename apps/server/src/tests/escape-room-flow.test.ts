@@ -138,7 +138,7 @@ describe('Escape-room flow — server-authoritative gating', () => {
 
     const registered = await request(app)
       .post('/api/v1/auth/register')
-      .send({ email, username, password });
+      .send({ collegeName: 'Test College', stream: 'CSE', email, username, password });
     expect(registered.status).toBe(201);
     const data = body<TokenUser>(registered).data;
     playerId = data.user.id;

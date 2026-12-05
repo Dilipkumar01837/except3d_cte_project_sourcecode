@@ -25,6 +25,8 @@ async function register(index: number): Promise<TokenUser> {
   const res = await request(app)
     .post('/api/v1/auth/register')
     .send({
+      collegeName: 'Test College',
+      stream: 'CSE',
       email: emails[index],
       username: `tel_${String(index)}_${String(stamp).slice(-8)}`,
       password,
@@ -152,6 +154,8 @@ describe('Consent-gated telemetry', () => {
     const temp = await request(app)
       .post('/api/v1/auth/register')
       .send({
+        collegeName: 'Test College',
+        stream: 'CSE',
         email: `telemetry_temp_${String(stamp)}@example.com`,
         username: `tel_temp_${String(stamp).slice(-8)}`,
         password,

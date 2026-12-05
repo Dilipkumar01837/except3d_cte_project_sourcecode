@@ -124,17 +124,27 @@ export function RegisterPage() {
 
         <Input
           id="collegeName"
-          label="College name (optional)"
+          label="College name"
+          required
+          error={errors.collegeName?.message}
           type="text"
           maxLength={150}
-          {...register('collegeName')}
+          {...register('collegeName', {
+            required: 'College name is required',
+            validate: (value) => value.trim().length > 0 || 'College name is required',
+          })}
         />
         <Input
           id="stream"
-          label="Stream (optional)"
+          label="Stream"
+          required
+          error={errors.stream?.message}
           type="text"
           maxLength={100}
-          {...register('stream')}
+          {...register('stream', {
+            required: 'Stream is required',
+            validate: (value) => value.trim().length > 0 || 'Stream is required',
+          })}
         />
         <Input
           id="mobileNumber"

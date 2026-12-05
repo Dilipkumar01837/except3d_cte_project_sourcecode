@@ -97,6 +97,8 @@ test.describe('Registration', () => {
     const email = testEmail();
     const username = testUsername();
     await page.goto('/register');
+    await page.getByLabel('College name', { exact: true }).fill('Test College');
+    await page.getByLabel('Stream', { exact: true }).fill('CSE');
     await page.getByLabel('Username').fill(username);
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Password').fill(TEST_PASSWORD);
@@ -110,7 +112,11 @@ test.describe('Registration', () => {
   test('shows validation errors for empty fields', async ({ page }) => {
     await page.goto('/register');
     await page.getByRole('button', { name: /create account/i }).click();
-    await expect(page.getByText(/username is required/i)).toBeVisible();
+    expect(
+      await page
+        .getByLabel('College name', { exact: true })
+        .evaluate((input) => (input as HTMLInputElement).validity.valueMissing),
+    ).toBe(true);
   });
 
   test('shows error for duplicate email', async ({ page }) => {
@@ -119,6 +125,8 @@ test.describe('Registration', () => {
     const username2 = testUsername();
     // First registration
     await page.goto('/register');
+    await page.getByLabel('College name', { exact: true }).fill('Test College');
+    await page.getByLabel('Stream', { exact: true }).fill('CSE');
     await page.getByLabel('Username').fill(username1);
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Password').fill(TEST_PASSWORD);
@@ -129,6 +137,8 @@ test.describe('Registration', () => {
     await page.goto('/');
     // Second registration with same email
     await page.goto('/register');
+    await page.getByLabel('College name', { exact: true }).fill('Test College');
+    await page.getByLabel('Stream', { exact: true }).fill('CSE');
     await page.getByLabel('Username').fill(username2);
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Password').fill(TEST_PASSWORD);
@@ -149,7 +159,13 @@ test.describe('Login', () => {
     email = testEmail();
     username = testUsername();
     await request.post(API_URL + '/auth/register', {
-      data: { email, username, password: TEST_PASSWORD },
+      data: {
+        collegeName: 'Test College',
+        stream: 'CSE',
+        email,
+        username,
+        password: TEST_PASSWORD,
+      },
     });
   });
 
@@ -196,7 +212,13 @@ test.describe('Dashboard', () => {
     email = testEmail();
     username = testUsername();
     await request.post(API_URL + '/auth/register', {
-      data: { email, username, password: TEST_PASSWORD },
+      data: {
+        collegeName: 'Test College',
+        stream: 'CSE',
+        email,
+        username,
+        password: TEST_PASSWORD,
+      },
     });
   });
 
@@ -249,7 +271,13 @@ test.describe('Challenges list', () => {
     email = testEmail();
     username = testUsername();
     await request.post(API_URL + '/auth/register', {
-      data: { email, username, password: TEST_PASSWORD },
+      data: {
+        collegeName: 'Test College',
+        stream: 'CSE',
+        email,
+        username,
+        password: TEST_PASSWORD,
+      },
     });
   });
 
@@ -277,7 +305,13 @@ test.describe('Profile page', () => {
     email = testEmail();
     username = testUsername();
     await request.post(API_URL + '/auth/register', {
-      data: { email, username, password: TEST_PASSWORD },
+      data: {
+        collegeName: 'Test College',
+        stream: 'CSE',
+        email,
+        username,
+        password: TEST_PASSWORD,
+      },
     });
   });
 

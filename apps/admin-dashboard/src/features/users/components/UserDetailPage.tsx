@@ -1,3 +1,4 @@
+import { ActivityReport } from '@/features/analytics/components/ActivityReport';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { adminApi, type AdminUser } from '@/shared/lib/admin-api';
@@ -133,6 +134,7 @@ export function UserDetailPage() {
           <dd>{profile?.mobileNumber || 'Not provided'}</dd>
         </div>
       </dl>
+      <ActivityReport userId={id} />
       {profile && (
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
           <div className="rounded-lg border border-slate-700/50 bg-slate-900 p-3 text-center">

@@ -73,3 +73,15 @@ Release checks: all 14 lint/typecheck/build tasks passed for server, game client
 Profile collection: added optional collegeName, stream and mobileNumber to registration, self-profile editing, Prisma Profile and admin user details. Added nullable-column migration 20261204060000_profile_education_contact. Five schema validation tests passed. Server/client/admin TypeScript checks passed. Migration and production release pending.
 
 Registration-only revision: education/contact inputs removed from profile editing and profile update validation. Admin read access retained. Five registration validation tests and all 14 release lint/typecheck/build tasks passed. User authorized deployment including additive migration.
+
+## Registration and activity reporting update
+
+- College name and stream are required and trimmed on registration. Mobile remains optional. Existing accounts remain compatible.
+- Admin activity reports added to Analytics and each user detail page, with UTC date filters and pagination.
+- CSV exports include activity events or account details for all users, including users without telemetry.
+- Feature visit and focused-visible page time tracking uses existing opt-in telemetry. Historical missing events cannot be reconstructed. Time measurements are approximate and client-reported.
+- Activity access uses existing ADMIN/SUPER_ADMIN middleware. CSV cells neutralize spreadsheet formulas and escape quotes/newlines.
+- Focused verification: 18 tests passed across required profile fields, report filtering/date validation and CSV escaping.
+- Full release checks in progress in logs/activity-verified.txt. No database migration required.
+
+Activity release verification: 14 of 14 lint/typecheck/build tasks passed. Eighteen focused tests passed. Six existing React Fast Refresh warnings. Live authenticated admin interaction and real activity ingestion remain to be checked.

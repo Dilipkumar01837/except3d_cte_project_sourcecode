@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { APP_NAME } from '@code-to-escape/shared';
 import { useAuthStore } from '@/features/auth/store/auth.store';
-import { initTelemetry, resetTelemetry } from '@/shared/lib/telemetry';
+import { initTelemetry, resetTelemetry, trackEvent, flushTelemetry } from '@/shared/lib/telemetry';
 import { listenForForegroundPush } from '@/shared/lib/push-notifications';
 
 const publicLinks = [
@@ -57,10 +57,47 @@ export function AppLayout() {
   const [commandOpen, setCommandOpen] = useState(false);
   const [confirmingLogout, setConfirmingLogout] = useState(false);
   const { isAuthenticated, user, logout } = useAuthStore();
+  const userId = user?.id;
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (!userId || !isAuthenticated) return;
+    let cancelled = false;
+    let previous = performance.now();
+    void initTelemetry(userId).then(() => {
+      if (!cancelled) trackEvent('feature_visit', { path: pathname });
+    });
+    const tick = () => {
+      const now = performance.now();
+      const seconds = Math.min(30, Math.max(0, (now - previous) / 1000));
+      previous = now;
+      if (document.visibilityState === 'visible' && document.hasFocus()) {
+        trackEvent('feature_time', {
+          path: pathname,
+          seconds: Math.round(seconds),
+          measuredAt: new Date().toISOString(),
+        });
+      }
+    };
+    const resetClock = () => {
+      previous = performance.now();
+    };
+    document.addEventListener('visibilitychange', resetClock);
+    window.addEventListener('focus', resetClock);
+    window.addEventListener('blur', resetClock);
+    const timer = window.setInterval(tick, 15000);
+    return () => {
+      cancelled = true;
+      tick();
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', resetClock);
+      window.removeEventListener('focus', resetClock);
+      window.removeEventListener('blur', resetClock);
+      void flushTelemetry();
+    };
+  }, [pathname, userId, isAuthenticated]);
   const links = isAuthenticated ? privateLinks : publicLinks;
   const initials = (user?.profile?.displayName ?? user?.username ?? 'P').slice(0, 1).toUpperCase();
-  const userId = user?.id;
 
   useEffect(() => {
     if (isAuthenticated && userId) {

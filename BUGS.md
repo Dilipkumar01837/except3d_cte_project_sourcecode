@@ -57,3 +57,6 @@ Audit date: 2 December 2026. File references identify the affected implementatio
 | U05 | High | apps/game-client/src/features/duels/components/DuelLobbyPage.tsx | First Quick Match player waited forever because no match-found listener existed | Listener added, TypeScript passed, live two-player test pending |
 
 | U06 | Medium | apps/game-client/src/features/escape-room/components/EscapeRoom3D.tsx | Scene guessed biome from level prose and frequently defaulted to forest | Uses actual world slug, client TypeScript passed |
+
+| U07 | Medium | apps/server/src/modules/auth/auth.schema.ts | College and stream were optional at signup | Required, trimmed, validated by eight tests |
+| U08 | Medium | apps/server/src/modules/admin/activity.controller.ts | Admin lacked per-user feature activity and account CSV exports | Added role-protected reports and CSV downloads; focused tests pass |

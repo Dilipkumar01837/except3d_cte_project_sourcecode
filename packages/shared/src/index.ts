@@ -12,6 +12,8 @@ export const API_BASE_PATH = `/api/${API_VERSION}`;
  */
 export const TELEMETRY_EVENT_NAMES = [
   'session_start',
+  'feature_visit',
+  'feature_time',
   'world_enter',
   'level_start',
   'level_complete',

@@ -33,7 +33,9 @@ const secondEmail = `plr2_${String(stamp)}@example.com`;
 const secondUsername = `plr2_${String(stamp).slice(-6)}`;
 
 async function register(email: string, username: string): Promise<TokenUser> {
-  const res = await request(app).post('/api/v1/auth/register').send({ email, username, password });
+  const res = await request(app)
+    .post('/api/v1/auth/register')
+    .send({ collegeName: 'Test College', stream: 'CSE', email, username, password });
   expect(res.status).toBe(201);
   return body<TokenUser>(res).data;
 }

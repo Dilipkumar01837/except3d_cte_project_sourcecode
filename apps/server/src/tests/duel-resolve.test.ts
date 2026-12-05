@@ -23,6 +23,8 @@ async function register(index: number): Promise<TokenUser> {
   const res = await request(app)
     .post('/api/v1/auth/register')
     .send({
+      collegeName: 'Test College',
+      stream: 'CSE',
       email: emails[index],
       username: `duelres_${String(index)}_${String(stamp).slice(-8)}`,
       password,

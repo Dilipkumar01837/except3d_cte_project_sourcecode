@@ -1,3 +1,4 @@
+import { activityReport } from './activity.controller.js';
 import { Router, type IRouter } from 'express';
 import { authenticate } from '../../shared/middleware/authenticate.js';
 import { authorize } from '../../shared/middleware/authorize.js';
@@ -73,6 +74,7 @@ export const adminRouter: IRouter = Router();
 
 // All admin routes require authentication and ADMIN or SUPER_ADMIN role
 adminRouter.use(authenticate, authorize('ADMIN', 'SUPER_ADMIN'));
+adminRouter.get('/activity', asyncHandler(activityReport));
 
 // Overview
 adminRouter.get('/overview', asyncHandler(getOverview));
