@@ -4,6 +4,7 @@ import { useAuthStore } from '../store/auth.store';
 import { AuthCard } from '@/shared/components/ui/AuthCard';
 import { Input } from '@/shared/components/ui/Input';
 import { FormButton } from '@/shared/components/ui/FormButton';
+import { ThemeSwitcher } from '@/shared/components/ui/ThemeSwitcher';
 
 interface LoginFormData {
   email: string;
@@ -26,7 +27,9 @@ export function LoginPage() {
   };
 
   return (
-    <AuthCard title="Sign in" subtitle="Resume your next coding mission.">
+    <>
+      <div className="auth-theme"><ThemeSwitcher /></div>
+      <AuthCard title="Welcome back" subtitle="Your next mission is waiting.">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -58,7 +61,7 @@ export function LoginPage() {
           label="Password"
           type="password"
           autoComplete="current-password"
-          placeholder="••••••••"
+          placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
           error={errors.password?.message}
           {...register('password', { required: 'Password is required' })}
         />
@@ -80,6 +83,8 @@ export function LoginPage() {
           </Link>
         </p>
       </form>
-    </AuthCard>
+      </AuthCard>
+    </>
   );
 }
+

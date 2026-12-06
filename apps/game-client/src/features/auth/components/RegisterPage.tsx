@@ -4,6 +4,7 @@ import { useAuthStore } from '../store/auth.store';
 import { AuthCard } from '@/shared/components/ui/AuthCard';
 import { Input } from '@/shared/components/ui/Input';
 import { FormButton } from '@/shared/components/ui/FormButton';
+import { ThemeSwitcher } from '@/shared/components/ui/ThemeSwitcher';
 
 interface RegisterFormData {
   email: string;
@@ -39,7 +40,9 @@ export function RegisterPage() {
   };
 
   return (
-    <AuthCard title="Create Account" subtitle="Start your coding adventure today">
+    <>
+      <div className="auth-theme"><ThemeSwitcher /></div>
+      <AuthCard title="Create your player" subtitle="Build your profile and enter the game.">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -114,7 +117,7 @@ export function RegisterPage() {
           label="Password"
           type="password"
           autoComplete="new-password"
-          placeholder="••••••••"
+          placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
           error={errors.password?.message}
           {...register('password', {
             required: 'Password is required',
@@ -164,6 +167,8 @@ export function RegisterPage() {
           </Link>
         </p>
       </form>
-    </AuthCard>
+      </AuthCard>
+    </>
   );
 }
+

@@ -14,6 +14,57 @@ body {
   color: #f4f4f5;
 }
 
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='light'] body { background:#eee9df; color:#26211d; }
+:root[data-theme='light'] .player-scenery,
+:root[data-theme='light'] .player-scenery #main-content > .min-h-screen,
+:root[data-theme='light'] body:has(input[autocomplete='current-password']) {
+  background-color:#eee9df;
+  background-image:linear-gradient(180deg,rgba(246,241,231,.72),rgba(246,241,231,.88)),url('/forest-gate.png');
+  color:#28231d;
+}
+:root[data-theme='light'] .player-scenery header { background:rgba(248,244,236,.94); }
+:root[data-theme='light'] .player-scenery header a,
+:root[data-theme='light'] .player-scenery header nav a { color:#463a30; }
+:root[data-theme='light'] .auth-scene { background:#f0e9dc; color:#2b241e; }
+:root[data-theme='light'] .auth-panel { background:rgba(248,243,233,.88); }
+:root[data-theme='light'] .auth-card-3d { background:rgba(255,252,245,.87); border-color:#aa927355; box-shadow:0 35px 90px #6c58452b,inset 0 1px #fff; }
+:root[data-theme='light'] .auth-card-heading h1 { color:#30251e; }
+:root[data-theme='light'] .auth-card-heading p,.auth-footnote { color:#75685c; }
+.auth-scene { min-height:100vh; display:grid; grid-template-columns:minmax(0,1.08fr) minmax(390px,.92fr); background:#17151a; color:#f5f0e8; overflow:hidden; }
+.auth-art { position:relative; min-height:100vh; display:flex; align-items:flex-end; padding:clamp(2rem,7vw,6rem); background:linear-gradient(0deg,#09080dcc,transparent 68%),linear-gradient(90deg,#0a090988,transparent),url('/shadow-forest.webp') center/cover; isolation:isolate; }
+.auth-art::after { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(115deg,#100e16aa,transparent 52%); }
+.auth-art-copy p { margin:1rem 0; font-size:clamp(3.4rem,8vw,7.5rem); font-weight:950; letter-spacing:-.08em; line-height:.82; text-shadow:0 8px 30px #0009; }
+.auth-art-copy em { color:#d39b76; font-family:Georgia,serif; font-weight:500; }
+.auth-kicker { color:#d4ad82; font:600 .68rem/1.2 ui-monospace,monospace; letter-spacing:.2em; text-transform:uppercase; }
+.auth-art-caption { color:#e1d8ce; font-size:.88rem; letter-spacing:.04em; }
+.auth-panel { position:relative; display:flex; min-height:100vh; flex-direction:column; justify-content:center; padding:clamp(1.25rem,5vw,4.5rem); background:#19171c; }
+.auth-brand { margin:0 auto 1.75rem; width:min(100%,460px); font-weight:850; letter-spacing:-.035em; }
+.auth-brand-mark { color:#d39b76; font-family:ui-monospace,monospace; }
+.auth-card-3d { width:min(100%,460px); margin:0 auto; padding:clamp(1.4rem,4vw,2.35rem); border:1px solid #c69b7650; border-radius:1rem; background:linear-gradient(145deg,#29252ccc,#1a181ddd); box-shadow:0 35px 90px #0008,inset 0 1px #ffffff14,12px 12px 0 -8px #845d4140; backdrop-filter:blur(16px); transform:perspective(1100px) rotateY(-1.5deg); }
+.auth-card-heading { margin-bottom:1.5rem; }
+.auth-card-heading h1 { margin:.65rem 0 0; color:#fff8ef; font-size:2rem; font-weight:900; letter-spacing:-.05em; }
+.auth-card-heading p { margin:.35rem 0 0; color:#aaa09a; font-size:.92rem; }
+.auth-panel .auth-card-3d form { gap:.9rem; }
+.auth-panel input { background:#111014c9; border-color:#d7b39138; }
+.auth-panel button[type=submit] { background:linear-gradient(120deg,#ad684e,#d49768); color:#1c1411; box-shadow:0 8px 26px #ad684e38; }
+.auth-theme { position:fixed; z-index:80; top:1rem; right:1rem; }
+.auth-footnote { width:min(100%,460px); margin:1.5rem auto 0; color:#817a77; font-size:.75rem; text-align:center; }
+@media(max-width:800px) { .auth-scene { grid-template-columns:1fr; } .auth-art { min-height:30vh; padding:2rem; } .auth-art-copy p { font-size:clamp(2.6rem,12vw,4rem); } .auth-art-caption { display:none; } .auth-panel { min-height:auto; padding:2rem 1rem 3rem; } .auth-brand { margin-bottom:1rem; } .auth-card-3d { transform:none; } }
+
+.theme-toggle { position:relative; z-index:70; display:inline-flex; align-items:center; gap:.5rem; border:1px solid #c5b3d955; border-radius:999px; background:#201d29d9; color:#eee8f3; padding:.42rem .7rem; font-size:.75rem; }
+.theme-toggle span:first-child { color:#e7bd76; font-size:1.1rem; }
+:root[data-theme='light'] .theme-toggle { background:#fff9eddd; color:#332a23; border-color:#8b735a55; }
+.theme-transition { position:fixed; z-index:100; inset:0; display:grid; place-items:center; pointer-events:none; overflow:hidden; }
+.theme-transition-dark { background:radial-gradient(ellipse at 78% 12%,#372027 0,#0d0c12 45%,#050508 100%); }
+.theme-transition-light { background:radial-gradient(circle at 78% 12%,#fff9d9 0,#f0dfb2 18%,#f6efe1 60%,#fffaf0 100%); }
+.shadow-creature { position:absolute; width:min(65vw,720px); height:min(80vh,720px); right:-12vw; top:-20vh; opacity:.88; filter:drop-shadow(0 0 36px #a73f3f66); background:radial-gradient(ellipse at 35% 40%,#4b3037 0 8%,transparent 9%),radial-gradient(ellipse at 60% 30%,#18151b 0 30%,transparent 31%),radial-gradient(ellipse at 60% 72%,#09090d 0 45%,transparent 46%); transform:rotate(-18deg); }
+.shadow-creature::before,.shadow-creature::after { content:''; position:absolute; background:#111015; border-radius:70% 15% 70% 20%; }
+.shadow-creature::before { width:40%; height:24%; right:18%; top:24%; transform:rotate(-24deg); box-shadow:inset -20px -8px 0 #302128; }
+.shadow-creature::after { width:34%; height:16%; right:3%; top:46%; transform:rotate(18deg); clip-path:polygon(0 20%,100% 0,72% 100%,38% 58%); }
+.light-orb { position:absolute; right:18%; top:10%; display:grid; place-items:center; width:6rem; height:6rem; border-radius:50%; color:#fff8db; font-size:2.5rem; background:#fff4bf; box-shadow:0 0 40px 20px #fff4bfaa,0 0 180px 80px #fff4bf88; animation:bulb-glow .8s ease-out both; }
+@keyframes bulb-glow { from { transform:scale(.15); opacity:.5; } to { transform:scale(1); opacity:1; } }
+
 .landing-grid {
   background-image: linear-gradient(rgba(161, 161, 170, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(161, 161, 170, 0.07) 1px, transparent 1px);
   background-size: 32px 32px;
@@ -36,6 +87,7 @@ button, a, input, textarea, select { transition: border-color 160ms ease-out, ba
 h1,h2 { letter-spacing:-.035em; }
 ::selection { background:#c5b3d9; color:#231e2b; }
 @media(prefers-reduced-motion:reduce) { button,a,input,textarea,select { transition:none; } }
+@media(prefers-reduced-motion:reduce) { .theme-transition,.light-orb { animation:none; transition:none; } }
 
 .player-scenery, .player-scenery #main-content > .min-h-screen, body:has(input[autocomplete="current-password"]) {
   background-color: #252131;
@@ -43,3 +95,4 @@ h1,h2 { letter-spacing:-.035em; }
   background-position: center top;
   background-size: cover;
 }
+

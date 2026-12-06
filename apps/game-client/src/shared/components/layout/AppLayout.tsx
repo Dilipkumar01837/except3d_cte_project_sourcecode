@@ -5,6 +5,7 @@ import { APP_NAME } from '@code-to-escape/shared';
 import { useAuthStore } from '@/features/auth/store/auth.store';
 import { initTelemetry, resetTelemetry, trackEvent, flushTelemetry } from '@/shared/lib/telemetry';
 import { listenForForegroundPush } from '@/shared/lib/push-notifications';
+import { ThemeSwitcher } from '@/shared/components/ui/ThemeSwitcher';
 
 const publicLinks = [
   { to: '/', label: 'Home' },
@@ -160,6 +161,7 @@ export function AppLayout() {
             <span className="mr-2 font-mono text-amber-400">&gt;_</span>
             {APP_NAME}
           </Link>
+          <ThemeSwitcher />
           <nav aria-label="Primary navigation" className="hidden items-center gap-5 md:flex">
             {links.map((link) => (
               <NavigationLink key={link.to} {...link} />
@@ -178,7 +180,7 @@ export function AppLayout() {
                 >
                   Search{' '}
                   <kbd className="rounded border border-ink-strong px-1.5 py-0.5 font-mono text-[10px]">
-                    ⌘K
+                    âŒ˜K
                   </kbd>
                 </button>
                 <div className="relative">
@@ -209,7 +211,7 @@ export function AppLayout() {
                             {user?.profile?.displayName ?? user?.username}
                           </p>
                           <p className="mt-1 text-xs text-slate-400">
-                            Level {user?.profile?.level ?? 1} · {user?.profile?.xp ?? 0} XP
+                            Level {user?.profile?.level ?? 1} Â· {user?.profile?.xp ?? 0} XP
                           </p>
                         </div>
                         <Link
@@ -375,7 +377,7 @@ export function AppLayout() {
               className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs text-zinc-500 hover:bg-ink-elevated hover:text-zinc-200"
             >
               <span>Command palette</span>
-              <kbd className="font-mono">⌘K</kbd>
+              <kbd className="font-mono">âŒ˜K</kbd>
             </button>
           </div>
         </aside>
@@ -484,3 +486,4 @@ export function AppLayout() {
     </div>
   );
 }
+
