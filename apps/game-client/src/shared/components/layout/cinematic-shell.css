@@ -1,0 +1,42 @@
+.cinematic-site { --cinematic-red:#bd101c; --cinematic-hot:#ff303c; --cinematic-ink:#080808; --cinematic-panel:#171717; color:#ece9e2; background:#080808; font-family:Inter,ui-sans-serif,system-ui,sans-serif; }
+.cinematic-site header.sticky { height:auto; border-color:#492022; background:#0a0a0af5; box-shadow:0 5px 30px #0008; }
+.cinematic-site header.sticky>div { min-height:64px; height:auto; }
+.cinematic-site header.sticky a.font-black { font-family:Impact,'Arial Narrow',sans-serif; font-size:1.4rem; letter-spacing:.055em; }
+.cinematic-site header.sticky nav a { color:#c3bdb8; font-weight:700; text-transform:uppercase; font-size:.7rem; letter-spacing:.09em; }
+.cinematic-site header.sticky nav a:hover,.cinematic-site header.sticky nav a[aria-current='page'] { color:#ff303c; }
+.cinematic-site aside { top:64px; border-color:#3d2426; background:#111; }
+.cinematic-site aside nav a[aria-current='page'] { background:#4d1018; color:#fff; border-left:3px solid #ff303c; }
+.cinematic-site #main-content { background:#080808; }
+.cinematic-site #main-content>.relative,
+.cinematic-site #main-content>.min-h-screen { background-color:#080808; background-image:linear-gradient(#080808d9,#080808ef),url('/shadow-forest.webp'); background-size:cover; background-position:center top; }
+.cinematic-site #main-content header h1 { font-family:Impact,'Arial Narrow',sans-serif; text-transform:uppercase; font-size:clamp(2.5rem,5vw,4.6rem); line-height:.95; letter-spacing:.02em; }
+.cinematic-site #main-content [class*='rounded-2xl'],.cinematic-site #main-content [class*='rounded-xl'],.cinematic-site #main-content [class*='rounded-lg'] { border-radius:2px; }
+.cinematic-site #main-content [class*='bg-ink-surface'],.cinematic-site #main-content [class*='bg-ink-elevated'] { background:#171717; border-color:#513137; }
+.cinematic-site #main-content [class*='border-ink-border'] { border-color:#513137; }
+.cinematic-site #main-content [class*='text-amber-'],.cinematic-site #main-content [class*='text-cyan-'] { color:#ff5a63; }
+.cinematic-site #main-content [class*='bg-amber-'],.cinematic-site #main-content [class*='bg-cyan-'] { background:#bd101c; color:#fff; }
+.cinematic-site #main-content [class*='text-slate-400'],.cinematic-site #main-content [class*='text-zinc-400'] { color:#a8a5a2; }
+.cinematic-site #main-content button,.cinematic-site #main-content a { min-height:36px; }
+.cinematic-site #main-content button:focus-visible,.cinematic-site #main-content a:focus-visible { outline:2px solid #ff303c; outline-offset:3px; }
+.cinematic-site #main-content pre,.cinematic-site #main-content code { font-family:'JetBrains Mono',ui-monospace,monospace; }
+.cinematic-site #main-content [role='status'] { color:#c8c1b8; }
+.cinematic-site #main-content[data-section='dashboard'] [class*='grid-cols'] > [class*='border'],
+.cinematic-site #main-content[data-section='worlds'] [class*='grid-cols'] > a,
+.cinematic-site #main-content[data-section='leaderboard'] ol,
+.cinematic-site #main-content[data-section='duels'] [class*='border'],
+.cinematic-site #main-content[data-section='challenges'] [class*='border'] { box-shadow:inset 3px 0 #bd101c,0 18px 30px #0005; }
+.cinematic-site #main-content[data-section='worlds'] [class*='grid-cols'] > a:hover,
+.cinematic-site #main-content[data-section='challenges'] [class*='grid-cols'] > a:hover { transform:translateY(-4px); border-color:#ff303c; }
+.cinematic-site #main-content[data-section='worlds'] .cinematic-world-card { min-height:360px; border-color:#733138; box-shadow:inset 3px 0 #bd101c,0 25px 40px #0008; }
+.cinematic-site #main-content[data-section='worlds'] .cinematic-world-card:hover { background-position:55% center!important; border-color:#ff303c; }
+.cinematic-site #main-content[data-section='worlds'] .cinematic-world-card h2 { font-family:Impact,'Arial Narrow',sans-serif; font-size:2rem; text-transform:uppercase; letter-spacing:.02em; }
+.cinematic-site #main-content[data-section='challenges']>div>header { border-bottom:1px solid #78272d; }
+.cinematic-site #main-content[data-section='challenges']>div>header h1 { font-family:Impact,'Arial Narrow',sans-serif; text-transform:uppercase; font-size:2rem; }
+.cinematic-site #main-content[data-section='leaderboard'] ol li:first-child { background:linear-gradient(90deg,#50161c,#171717); }
+.cinematic-site #main-content[data-section='leaderboard'] ol li:nth-child(2) { background:#28171a; }
+.cinematic-site #main-content[data-section='duels'] button[type='submit'],
+.cinematic-site #main-content[data-section='challenges'] button[type='submit'] { background:#bd101c; color:#fff; font-weight:800; }
+.cinematic-site #main-content[data-section='challenges'] textarea,
+.cinematic-site #main-content[data-section='challenges'] pre { background:#080808; border-color:#683033; }
+@media(max-width:640px) { .cinematic-site #main-content { overflow-x:clip; }.cinematic-site #main-content header h1 { overflow-wrap:anywhere; } }
+@media(prefers-reduced-motion:reduce) { .cinematic-site * { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; } }

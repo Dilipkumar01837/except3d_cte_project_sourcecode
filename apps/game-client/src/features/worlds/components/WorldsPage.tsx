@@ -136,8 +136,13 @@ export function WorldsPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.06 }}
-              className={`relative overflow-hidden rounded-2xl border transition hover:scale-[1.015] ${unlocked ? biome.borderUnlocked : biome.borderLocked} ${unlocked ? '' : 'opacity-80'}`}
-              style={{ background: biome.gradient }}
+              className={`cinematic-world-card relative overflow-hidden rounded-2xl border transition hover:scale-[1.015] ${unlocked ? biome.borderUnlocked : biome.borderLocked} ${unlocked ? '' : 'opacity-80'}`}
+              style={{
+                background: biome.gradient,
+                backgroundImage: `linear-gradient(0deg, #080808 0%, #111111dd 52%, #08080855 100%), url(${world.imageUrl || '/shadow-forest.webp'})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }}
             >
               {/* Biome icon watermark */}
               <span
