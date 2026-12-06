@@ -5,7 +5,7 @@ import { PlayerPageShell } from '@/shared/components/layout/PlayerPageShell';
 import { useAuthStore } from '@/features/auth/store/auth.store';
 import { worldApi, type WorldSummary } from '../lib/world-api';
 
-// ─── Per-biome visual config ─────────────────────────────────────────────────
+// â”€â”€â”€ Per-biome visual config â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 interface BiomeStyle {
   gradient: string;
@@ -25,8 +25,8 @@ const BIOME_STYLES: Record<string, BiomeStyle> = {
     accent: '#34d399',
     badge: 'text-emerald-300',
     badgeBg: 'bg-emerald-950/80 border-emerald-400/30',
-    icon: '🌿',
-    lockIcon: '🔒',
+    icon: 'ðŸŒ¿',
+    lockIcon: 'ðŸ”’',
     progressColor: 'from-emerald-400 to-teal-300',
     borderUnlocked: 'border-emerald-400/30',
     borderLocked: 'border-emerald-900/30',
@@ -36,8 +36,8 @@ const BIOME_STYLES: Record<string, BiomeStyle> = {
     accent: '#a78bfa',
     badge: 'text-violet-300',
     badgeBg: 'bg-violet-950/80 border-violet-400/30',
-    icon: '⚡',
-    lockIcon: '🔒',
+    icon: 'âš¡',
+    lockIcon: 'ðŸ”’',
     progressColor: 'from-violet-400 to-cyan-300',
     borderUnlocked: 'border-violet-400/30',
     borderLocked: 'border-violet-900/30',
@@ -47,8 +47,8 @@ const BIOME_STYLES: Record<string, BiomeStyle> = {
     accent: '#93c5fd',
     badge: 'text-sky-300',
     badgeBg: 'bg-sky-950/80 border-sky-400/30',
-    icon: '❄️',
-    lockIcon: '🔒',
+    icon: 'â„ï¸',
+    lockIcon: 'ðŸ”’',
     progressColor: 'from-sky-400 to-blue-300',
     borderUnlocked: 'border-sky-400/30',
     borderLocked: 'border-sky-900/30',
@@ -58,8 +58,8 @@ const BIOME_STYLES: Record<string, BiomeStyle> = {
     accent: '#fb923c',
     badge: 'text-orange-300',
     badgeBg: 'bg-orange-950/80 border-orange-400/30',
-    icon: '🔥',
-    lockIcon: '🔒',
+    icon: 'ðŸ”¥',
+    lockIcon: 'ðŸ”’',
     progressColor: 'from-orange-400 to-red-400',
     borderUnlocked: 'border-orange-400/30',
     borderLocked: 'border-orange-900/30',
@@ -69,8 +69,8 @@ const BIOME_STYLES: Record<string, BiomeStyle> = {
     accent: '#818cf8',
     badge: 'text-indigo-300',
     badgeBg: 'bg-indigo-950/80 border-indigo-400/30',
-    icon: '🚀',
-    lockIcon: '🔒',
+    icon: 'ðŸš€',
+    lockIcon: 'ðŸ”’',
     progressColor: 'from-indigo-400 to-purple-300',
     borderUnlocked: 'border-indigo-400/30',
     borderLocked: 'border-indigo-900/30',
@@ -82,8 +82,8 @@ const DEFAULT_BIOME: BiomeStyle = {
   accent: '#94a3b8',
   badge: 'text-slate-300',
   badgeBg: 'bg-slate-800/80 border-slate-500/30',
-  icon: '◈',
-  lockIcon: '◌',
+  icon: 'â—ˆ',
+  lockIcon: 'â—Œ',
   progressColor: 'from-cyan-300 to-violet-400',
   borderUnlocked: 'border-cyan-300/25',
   borderLocked: 'border-white/10',
@@ -136,8 +136,13 @@ export function WorldsPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.06 }}
-              className={`relative overflow-hidden rounded-2xl border transition hover:scale-[1.015] ${unlocked ? biome.borderUnlocked : biome.borderLocked} ${unlocked ? '' : 'opacity-80'}`}
-              style={{ background: biome.gradient }}
+              className={`cinematic-world-card relative overflow-hidden rounded-2xl border transition hover:scale-[1.015] ${unlocked ? biome.borderUnlocked : biome.borderLocked} ${unlocked ? '' : 'opacity-80'}`}
+              style={{
+                background: biome.gradient,
+                backgroundImage: `linear-gradient(0deg, #080808 0%, #111111dd 52%, #08080855 100%), url(${world.imageUrl || '/shadow-forest.webp'})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }}
             >
               {/* Biome icon watermark */}
               <span
@@ -158,7 +163,7 @@ export function WorldsPage() {
                   <span
                     className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-bold ${biome.badgeBg} ${biome.badge}`}
                   >
-                    {unlocked ? biome.icon + ' Unlocked' : '🔒 Locked'}
+                    {unlocked ? biome.icon + ' Unlocked' : 'ðŸ”’ Locked'}
                   </span>
                 </div>
 
@@ -177,13 +182,13 @@ export function WorldsPage() {
                 {/* Stats row */}
                 <div className="mt-4 flex items-center justify-between text-xs text-slate-400">
                   <span className="flex items-center gap-1">
-                    📚 <span>{world._count.levels} levels</span>
+                    ðŸ“š <span>{world._count.levels} levels</span>
                   </span>
                   <span className="flex items-center gap-1">
-                    ⏱ <span>{world.estimatedMinutes} min</span>
+                    â± <span>{world.estimatedMinutes} min</span>
                   </span>
                   <span className="flex items-center gap-1">
-                    ✨ <span>{world.requiredXp} XP</span>
+                    âœ¨ <span>{world.requiredXp} XP</span>
                   </span>
                 </div>
 
@@ -199,7 +204,7 @@ export function WorldsPage() {
                     {progress > 0 ? `${String(progress)}% complete` : 'Not started'}
                   </span>
                   {progress === 100 && (
-                    <span className="text-emerald-400 font-bold">✓ Completed</span>
+                    <span className="text-emerald-400 font-bold">âœ“ Completed</span>
                   )}
                 </div>
 
@@ -211,7 +216,7 @@ export function WorldsPage() {
                       className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold text-black transition hover:opacity-90`}
                       style={{ background: biome.accent }}
                     >
-                      {progress > 0 ? 'Continue' : 'Enter world'} <span aria-hidden="true">→</span>
+                      {progress > 0 ? 'Continue' : 'Enter world'} <span aria-hidden="true">â†’</span>
                     </Link>
                   ) : (
                     <p className="text-xs text-slate-500">
@@ -231,3 +236,4 @@ export function WorldsPage() {
     </PlayerPageShell>
   );
 }
+

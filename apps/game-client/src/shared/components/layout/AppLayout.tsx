@@ -6,16 +6,18 @@ import { useAuthStore } from '@/features/auth/store/auth.store';
 import { initTelemetry, resetTelemetry, trackEvent, flushTelemetry } from '@/shared/lib/telemetry';
 import { listenForForegroundPush } from '@/shared/lib/push-notifications';
 import { ThemeSwitcher } from '@/shared/components/ui/ThemeSwitcher';
+import './cinematic-shell.css';
 
 const publicLinks = [
   { to: '/', label: 'Home' },
-  { to: '/explore', label: 'Explore' },
+  { to: '/explore', label: 'Missions' },
+  { to: '/#how-to-play', label: 'How to play' },
 ];
 const privateLinks = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/worlds', label: 'Worlds' },
   { to: '/leaderboard', label: 'Leaderboard' },
-  { to: '/duels', label: 'Duels' },
+  { to: '/duels', label: 'Multiplayer' },
   { to: '/explore', label: 'Explore' },
   { to: '/challenges', label: 'Challenges' },
   { to: '/friends', label: 'Friends' },
@@ -147,7 +149,7 @@ export function AppLayout() {
   };
 
   return (
-    <div className="player-scenery min-h-screen bg-ink-base text-slate-100">
+    <div className="player-scenery cinematic-site min-h-screen bg-ink-base text-slate-100">
       {/* Skip-to-content link for keyboard users */}
       <a
         href="#main-content"
@@ -382,7 +384,12 @@ export function AppLayout() {
           </div>
         </aside>
       )}
-      <main id="main-content" tabIndex={-1} className={isAuthenticated ? 'lg:pl-56' : ''}>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        data-section={pathname.split('/')[1] || 'home'}
+        className={isAuthenticated ? 'lg:pl-56' : ''}
+      >
         <Outlet />
       </main>
       <AnimatePresence>
