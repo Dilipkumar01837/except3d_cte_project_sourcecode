@@ -30,13 +30,16 @@ test.describe('Landing page', () => {
     await page.goto('/');
     await expect(page).toHaveTitle(/Code to Escape/i);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.getByRole('link', { name: /start your escape/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: /log in/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /begin your escape/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /log in|sign in/i })).toBeVisible();
   });
 
   test('landing captions meet the normal-text contrast threshold', async ({ page }) => {
     await page.goto('/');
-    for (const text of ['# Find the missing key', 'Built around the languages you will use']) {
+    for (const text of [
+      'Infiltrate digital worlds, solve programming challenges, defeat rogue AI systems and escape before the system shuts you down.',
+      'The worlds reveal themselves when you enter the system.',
+    ]) {
       const caption = page.getByText(text, { exact: true });
       await expect(caption).toBeVisible();
       const contrast = await caption.evaluate((element) => {
@@ -54,11 +57,7 @@ test.describe('Landing page', () => {
             const channel = byte / 255;
             return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
           };
-          return (
-            0.2126 * linear(rgb[0] ?? 0) +
-            0.7152 * linear(rgb[1] ?? 0) +
-            0.0722 * linear(rgb[2] ?? 0)
-          );
+          return 0.2126 * linear(rgb[0]) + 0.7152 * linear(rgb[1]) + 0.0722 * linear(rgb[2]);
         };
         const layers: string[] = [];
         for (let node: Element | null = element; node; node = node.parentElement) {
@@ -80,7 +79,7 @@ test.describe('Landing page', () => {
   test('navigation to register and login works', async ({ page }) => {
     await page.goto('/');
     await page
-      .getByRole('link', { name: /start your escape|create/i })
+      .getByRole('link', { name: /begin your escape|register/i })
       .first()
       .click();
     await expect(page).toHaveURL('/register');
@@ -97,8 +96,8 @@ test.describe('Registration', () => {
     const email = testEmail();
     const username = testUsername();
     await page.goto('/register');
-    await page.getByLabel('College name', { exact: true }).fill('Test College');
-    await page.getByLabel('Stream', { exact: true }).fill('CSE');
+    await page.getByLabel('Branch', { exact: true }).fill('CSE');
+    await page.getByLabel('Year of study', { exact: true }).selectOption('2');
     await page.getByLabel('Username').fill(username);
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Password').fill(TEST_PASSWORD);
@@ -114,7 +113,7 @@ test.describe('Registration', () => {
     await page.getByRole('button', { name: /create account/i }).click();
     expect(
       await page
-        .getByLabel('College name', { exact: true })
+        .getByLabel('Branch', { exact: true })
         .evaluate((input) => (input as HTMLInputElement).validity.valueMissing),
     ).toBe(true);
   });
@@ -125,8 +124,8 @@ test.describe('Registration', () => {
     const username2 = testUsername();
     // First registration
     await page.goto('/register');
-    await page.getByLabel('College name', { exact: true }).fill('Test College');
-    await page.getByLabel('Stream', { exact: true }).fill('CSE');
+    await page.getByLabel('Branch', { exact: true }).fill('CSE');
+    await page.getByLabel('Year of study', { exact: true }).selectOption('2');
     await page.getByLabel('Username').fill(username1);
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Password').fill(TEST_PASSWORD);
@@ -137,8 +136,8 @@ test.describe('Registration', () => {
     await page.goto('/');
     // Second registration with same email
     await page.goto('/register');
-    await page.getByLabel('College name', { exact: true }).fill('Test College');
-    await page.getByLabel('Stream', { exact: true }).fill('CSE');
+    await page.getByLabel('Branch', { exact: true }).fill('CSE');
+    await page.getByLabel('Year of study', { exact: true }).selectOption('2');
     await page.getByLabel('Username').fill(username2);
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Password').fill(TEST_PASSWORD);

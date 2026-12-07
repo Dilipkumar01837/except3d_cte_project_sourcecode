@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAdminAuthStore } from '@/features/auth/store/admin-auth.store';
+import { AdminThemeToggle } from '@/shared/components/ui/AdminThemeToggle';
 
 export function AdminLoginPage() {
   const [email, setEmail] = useState('');
@@ -20,7 +21,10 @@ export function AdminLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4">
+    <div className="admin-app relative flex min-h-screen items-center justify-center bg-slate-950 px-4">
+      <div className="absolute right-4 top-4">
+        <AdminThemeToggle />
+      </div>
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-400/10 border border-cyan-400/20">

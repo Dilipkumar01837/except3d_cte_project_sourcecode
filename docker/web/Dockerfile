@@ -4,14 +4,19 @@ RUN corepack enable
 
 FROM base AS deps
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
-COPY apps/game-client/package.json ./apps/game-client/
+COPY apps ./apps
 COPY packages ./packages
-RUN pnpm install --frozen-lockfile
+COPY database ./database
+RUN pnpm install --frozen-lockfile --prod=false
 
 FROM base AS build
-COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN pnpm --filter @code-to-escape/game-client build
+RUN pnpm install --frozen-lockfile --prod=false
+RUN pnpm --filter @code-to-escape/shared build
+RUN pnpm --filter @code-to-escape/types build
+RUN pnpm --filter @code-to-escape/ui build
+RUN pnpm --filter @code-to-escape/utils build
+RUN NODE_OPTIONS=--max-old-space-size=4096 pnpm --filter @code-to-escape/game-client build
 
 FROM nginx:alpine AS runner
 COPY --from=build /app/apps/game-client/dist /usr/share/nginx/html

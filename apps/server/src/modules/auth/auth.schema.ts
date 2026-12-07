@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const registerSchema = z.object({
+const registerCredentialsSchema = z.object({
   email: z.string().email('Invalid email address'),
   username: z
     .string()
@@ -13,15 +13,30 @@ export const registerSchema = z.object({
     .max(100, 'Password too long')
     .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
     .regex(/[0-9]/, 'Password must contain at least one number'),
-  collegeName: z.string().trim().min(1, 'College name is required').max(150),
-  stream: z.string().trim().min(1, 'Stream is required').max(100),
+});
+
+const registerOptionalProfileFields = {
   mobileNumber: z
     .string()
     .trim()
     .regex(/^(?:\+?[0-9][0-9 ()-]{5,23}[0-9])?$/, 'Enter a valid mobile number')
     .optional(),
   displayName: z.string().min(2).max(50).optional(),
+};
+
+const studentRegistrationSchema = registerCredentialsSchema.extend({
+  branch: z.string().trim().min(1, 'Branch is required').max(100),
+  year: z.number().int().min(1).max(4),
+  ...registerOptionalProfileFields,
 });
+
+const legacyRegistrationSchema = registerCredentialsSchema.extend({
+  collegeName: z.string().trim().min(1, 'College name is required').max(150),
+  stream: z.string().trim().min(1, 'Stream is required').max(100),
+  ...registerOptionalProfileFields,
+});
+
+export const registerSchema = z.union([studentRegistrationSchema, legacyRegistrationSchema]);
 
 export const loginSchema = z.object({
   email: z.string().email('Invalid email address'),

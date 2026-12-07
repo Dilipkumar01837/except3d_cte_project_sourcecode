@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cte_dev_password}
       POSTGRES_DB: code_to_escape
     ports:
-      - '127.0.0.1:5432:5432'
+      - '127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -82,6 +82,7 @@ services:
       DATABASE_URL: postgresql://cte:${POSTGRES_PASSWORD:-cte_dev_password}@postgres:5432/code_to_escape
       REDIS_URL: redis://redis:6379
       CODE_RUNNER_URL: http://code-runner:3002
+      CODE_RUNNER_TOKEN: ${CODE_RUNNER_TOKEN:-code-to-escape-dev-runner-token}
       APP_URL: ${APP_URL:-http://localhost:8080}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
       # Behind the reverse proxy we must trust exactly one hop so rate limiting
@@ -112,6 +113,7 @@ services:
       DATABASE_URL: postgresql://cte:${POSTGRES_PASSWORD:-cte_dev_password}@postgres:5432/code_to_escape
       REDIS_URL: redis://redis:6379
       CODE_RUNNER_URL: http://code-runner:3002
+      CODE_RUNNER_TOKEN: ${CODE_RUNNER_TOKEN:-code-to-escape-dev-runner-token}
     depends_on:
       postgres:
         condition: service_healthy

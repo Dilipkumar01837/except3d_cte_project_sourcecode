@@ -167,3 +167,45 @@ export function buildWelcomeEmail(
 </html>`,
   };
 }
+
+export function buildFriendInviteEmail(
+  username: string,
+  registerUrl: string,
+): Pick<EmailMessage, 'subject' | 'html' | 'text'> {
+  const safeUsername = username.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    };
+    return entities[character] ?? character;
+  });
+  const safeUrl = registerUrl.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    };
+    return entities[character] ?? character;
+  });
+
+  return {
+    subject: 'A friend invited you to Code to Escape',
+    text: `@${username} invited you to join Code to Escape and play together.\n\nCreate your account: ${registerUrl}`,
+    html: `
+<!DOCTYPE html>
+<html>
+<body style="font-family:system-ui,sans-serif;background:#0f172a;color:#f1f5f9;padding:32px">
+  <div style="max-width:480px;margin:0 auto;background:#1e293b;border-radius:12px;padding:32px;border:1px solid #334155">
+    <h1 style="color:#38bdf8;margin-top:0">You have a friend invite</h1>
+    <p><strong>@${safeUsername}</strong> invited you to join Code to Escape and play together.</p>
+    <a href="${safeUrl}" style="display:inline-block;background:#0ea5e9;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;margin:16px 0">Create an account</a>
+  </div>
+</body>
+</html>`,
+  };
+}

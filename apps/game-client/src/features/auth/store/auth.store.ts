@@ -9,8 +9,8 @@ interface AuthActions {
     email: string;
     username: string;
     password: string;
-    collegeName?: string;
-    stream?: string;
+    branch: string;
+    year: number;
     mobileNumber?: string;
     displayName?: string;
   }) => Promise<void>;

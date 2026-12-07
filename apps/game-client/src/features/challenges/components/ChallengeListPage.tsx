@@ -55,8 +55,8 @@ function ChallengeCard({ challenge, index }: { challenge: ChallengeSummary; inde
           <p className="mt-1 text-slate-500">estimate</p>
         </div>
         <div>
-          <p className="font-bold text-cyan-200">0%</p>
-          <p className="mt-1 text-slate-500">complete</p>
+          <p className="font-bold text-cyan-200">—</p>
+          <p className="mt-1 text-slate-500">progress</p>
         </div>
       </div>
       <Link
@@ -76,14 +76,21 @@ export function ChallengeListPage() {
   const [difficulty, setDifficulty] = useState<(typeof difficulties)[number]>('ALL');
   const [language, setLanguage] = useState('ALL');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [visibleCount, setVisibleCount] = useState(12);
+  const [retryKey, setRetryKey] = useState(0);
   useEffect(() => {
+    setLoading(true);
+    setError('');
     void challengeApi
       .list()
       .then(setChallenges)
       .catch(() => {
         setError('Challenges are unavailable right now.');
-      });
-  }, []);
+      })
+      .finally(() => setLoading(false));
+  }, [retryKey]);
+  useEffect(() => setVisibleCount(12), [query, difficulty, language]);
   const languages = useMemo(
     () => [
       'ALL',
@@ -164,13 +171,30 @@ export function ChallengeListPage() {
             </button>
           ))}
         </div>
-        {error ? (
-          <p
+        {loading ? (
+          <div
+            role="status"
+            aria-label="Loading missions"
+            className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3"
+          >
+            {Array.from({ length: 6 }, (_, index) => (
+              <div key={index} className="h-52 animate-pulse border border-white/10 bg-white/5" />
+            ))}
+          </div>
+        ) : error ? (
+          <div
             role="alert"
             className="mt-8 rounded-xl border border-rose-400/30 bg-rose-400/10 p-4 text-rose-100"
           >
             {error}
-          </p>
+            <button
+              type="button"
+              className="ml-4 underline"
+              onClick={() => setRetryKey((key) => key + 1)}
+            >
+              Retry
+            </button>
+          </div>
         ) : (
           <>
             <div className="mt-12 flex items-end justify-between">
@@ -180,7 +204,9 @@ export function ChallengeListPage() {
                 </p>
                 <h2 className="mt-2 text-2xl font-bold">Start a new escape route</h2>
               </div>
-              <p className="text-sm text-slate-500">{filtered.length} missions found</p>
+              <p className="text-sm text-slate-500">
+                {filtered.length} {filtered.length === 1 ? 'mission' : 'missions'} found
+              </p>
             </div>
             <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {featured.map((challenge, index) => (
@@ -193,10 +219,19 @@ export function ChallengeListPage() {
               </p>
               <h2 className="mt-2 text-2xl font-bold">Keep exploring</h2>
               <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {filtered.slice(3).map((challenge, index) => (
+                {filtered.slice(3, visibleCount).map((challenge, index) => (
                   <ChallengeCard key={challenge.id} challenge={challenge} index={index} />
                 ))}
               </div>
+              {visibleCount < filtered.length && (
+                <button
+                  type="button"
+                  className="mt-8 border border-rose-400 px-5 py-3 text-sm font-bold text-rose-200"
+                  onClick={() => setVisibleCount((count) => count + 12)}
+                >
+                  Load more missions
+                </button>
+              )}
               {filtered.length === 0 && (
                 <div className="mt-6 rounded-2xl border border-dashed border-white/15 p-10 text-center text-slate-400">
                   No challenges match these filters. Try a different search.

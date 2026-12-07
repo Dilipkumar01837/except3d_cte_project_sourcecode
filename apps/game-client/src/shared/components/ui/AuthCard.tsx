@@ -9,24 +9,34 @@ interface AuthCardProps {
 
 export function AuthCard({ title, subtitle, children }: AuthCardProps) {
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink-base px-4 py-10">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="landing-grid absolute inset-0 opacity-30" />
-      </div>
-      <div className="relative w-full max-w-md">
-        <div className="mb-6 text-left">
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-amber-400">
-            <span className="text-amber-300">&gt;_</span> {APP_NAME}
+    <div className="auth-scene">
+      <div className="auth-art" aria-hidden="true">
+        <div className="auth-art-copy">
+          <span className="auth-kicker">A world unlocked by code</span>
+          <p>
+            Think.
+            <br />
+            Type.
+            <br />
+            <em>Escape.</em>
           </p>
+          <span className="auth-art-caption">Your next level is one solution away.</span>
         </div>
-        <div className="rounded-2xl border border-t-4 border-ink-border border-t-amber-400 bg-ink-surface p-8">
-          <div className="mb-6 text-left">
-            <h1 className="text-2xl font-black tracking-tight text-white">{title}</h1>
-            {subtitle && <p className="mt-2 text-sm leading-relaxed text-slate-400">{subtitle}</p>}
+      </div>
+      <section className="auth-panel">
+        <div className="auth-brand">
+          <span className="auth-brand-mark">&gt;_</span> {APP_NAME}
+        </div>
+        <div className="auth-card-3d">
+          <div className="auth-card-heading">
+            <span className="auth-kicker">PLAYER PORTAL / 01</span>
+            <h1>{title}</h1>
+            {subtitle && <p>{subtitle}</p>}
           </div>
           {children}
         </div>
-      </div>
+        <p className="auth-footnote">A small step for your code. A new world for you.</p>
+      </section>
     </div>
   );
 }

@@ -12,6 +12,14 @@ export interface SocialUser {
   } | null;
   online?: boolean;
 }
+export interface SocialMessage {
+  id: string;
+  senderId: string;
+  recipientId: string;
+  body: string;
+  createdAt: string;
+  readAt: string | null;
+}
 function data<T>(response: { data: { data: T } }): T {
   return response.data.data;
 }
@@ -31,10 +39,22 @@ export const socialApi = {
       .get('/social/requests')
       .then(data<{ requests: Array<{ id: string; sender: SocialUser }> }>)
       .then((result) => result.requests),
+  inviteByEmail: (email: string) => apiClient.post('/social/invites', { email }),
   sendRequest: (userId: string) => apiClient.post(`/social/requests/${userId}`),
   respond: (requestId: string, accept: boolean) =>
     apiClient.post(`/social/requests/${requestId}/${accept ? 'accept' : 'reject'}`),
   block: (userId: string) => apiClient.post(`/social/blocks/${userId}`),
+  messages: (userId: string) =>
+    apiClient
+      .get(`/social/messages/${userId}`)
+      .then(data<{ messages: SocialMessage[] }>)
+      .then((result) => result.messages),
+  sendMessage: (userId: string, body: string) =>
+    apiClient
+      .post(`/social/messages/${userId}`, { body })
+      .then(data<{ message: SocialMessage }>)
+      .then((result) => result.message),
+  markMessagesRead: (userId: string) => apiClient.post(`/social/messages/${userId}/read`),
   leaderboard: () =>
     apiClient
       .get('/social/leaderboard')

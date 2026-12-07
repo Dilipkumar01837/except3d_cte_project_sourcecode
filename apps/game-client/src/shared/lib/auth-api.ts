@@ -15,8 +15,8 @@ export const authApi = {
     email: string;
     username: string;
     password: string;
-    collegeName?: string;
-    stream?: string;
+    branch: string;
+    year: number;
     mobileNumber?: string;
     displayName?: string;
   }) => apiClient.post<ApiWrapper<AuthResponse>>('/auth/register', data).then((r) => r.data.data),

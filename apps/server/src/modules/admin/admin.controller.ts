@@ -190,9 +190,18 @@ export async function getSystemStatus(_req: Request, res: Response): Promise<voi
         label: 'Docker code runner',
         detail:
           !runnerOk && portablePythonEnabled()
-            ? 'Python submissions use the built-in WebAssembly grader.'
+            ? 'Optional; Python submissions use the built-in WebAssembly grader.'
             : 'Multi-language code execution',
       },
+      ...(portablePythonEnabled()
+        ? {
+            pythonGrader: {
+              ok: true,
+              label: 'Python WebAssembly grader',
+              detail: 'Built into the API; Docker is optional for Python.',
+            },
+          }
+        : {}),
     },
     stats: {
       userCount,

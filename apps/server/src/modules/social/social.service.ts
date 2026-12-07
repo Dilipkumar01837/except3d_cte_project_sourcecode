@@ -2,6 +2,8 @@ import { prisma } from '../../shared/lib/prisma.js';
 import { redis } from '../../shared/lib/redis.js';
 import { emitToUser } from '../../shared/lib/socket.js';
 import { notifyUser } from '../notifications/push.service.js';
+import { emailService, buildFriendInviteEmail } from '../../shared/lib/email.js';
+import { env } from '../../config/index.js';
 
 const publicUser = {
   id: true,
@@ -36,6 +38,47 @@ export async function searchUsers(userId: string, query: string) {
     select: publicUser,
   });
 }
+export async function inviteByEmail(senderId: string, email: string) {
+  const recipient = await prisma.user.findFirst({
+    where: { email: { equals: email, mode: 'insensitive' }, isActive: true },
+    select: { id: true },
+  });
+
+  if (recipient) {
+    if (recipient.id === senderId) return;
+    const blocked = await prisma.blockedUser.findFirst({
+      where: {
+        OR: [
+          { blockerId: senderId, blockedId: recipient.id },
+          { blockerId: recipient.id, blockedId: senderId },
+        ],
+      },
+    });
+    if (blocked) return;
+    const friendship = await prisma.friendship.findFirst({
+      where: {
+        OR: [
+          { userAId: senderId, userBId: recipient.id },
+          { userAId: recipient.id, userBId: senderId },
+        ],
+      },
+    });
+    if (!friendship) await sendRequest(senderId, recipient.id);
+    return;
+  }
+
+  const sender = await prisma.user.findUnique({
+    where: { id: senderId },
+    select: { username: true },
+  });
+  if (!sender) throw new Error('Inviting user was not found');
+  if (!emailService)
+    throw Object.assign(new Error('Email invitations are unavailable'), { statusCode: 503 });
+  await emailService.send({
+    to: email,
+    ...buildFriendInviteEmail(sender.username, `${env.appUrl}/register`),
+  });
+}
 export async function listFriends(userId: string) {
   const rows = await prisma.friendship.findMany({
     where: { OR: [{ userAId: userId }, { userBId: userId }] },
@@ -67,6 +110,15 @@ export async function sendRequest(senderId: string, receiverId: string) {
     },
   });
   if (blocked) return null;
+  const friendship = await prisma.friendship.findFirst({
+    where: {
+      OR: [
+        { userAId: senderId, userBId: receiverId },
+        { userAId: receiverId, userBId: senderId },
+      ],
+    },
+  });
+  if (friendship) return null;
   const request = await prisma.friendRequest.upsert({
     where: { senderId_receiverId: { senderId, receiverId } },
     create: { senderId, receiverId },
@@ -171,6 +223,7 @@ async function canMessage(senderId: string, recipientId: string) {
   });
   return Boolean(friend);
 }
+export { canMessage };
 export async function sendMessage(senderId: string, recipientId: string, body: string) {
   if (!(await canMessage(senderId, recipientId))) return null;
   const message = await prisma.message.create({
@@ -198,6 +251,7 @@ export async function sendMessage(senderId: string, recipientId: string, body: s
   return message;
 }
 export async function listMessages(userId: string, otherId: string, cursor?: string) {
+  if (!(await canMessage(userId, otherId))) return null;
   return prisma.message.findMany({
     where: {
       OR: [
@@ -211,10 +265,12 @@ export async function listMessages(userId: string, otherId: string, cursor?: str
   });
 }
 export async function markMessagesRead(userId: string, otherId: string) {
+  if (!(await canMessage(userId, otherId))) return false;
   await prisma.message.updateMany({
     where: { senderId: otherId, recipientId: userId, readAt: null },
     data: { readAt: new Date() },
   });
+  return true;
 }
 export async function getPublicProfile(username: string) {
   return prisma.user.findUnique({

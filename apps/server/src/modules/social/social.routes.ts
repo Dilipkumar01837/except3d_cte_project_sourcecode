@@ -1,10 +1,22 @@
 import { Router, type IRouter } from 'express';
+import { z } from 'zod';
 import { authenticate } from '../../shared/middleware/authenticate.js';
 import { asyncHandler } from '../../shared/middleware/error-handler.js';
 import { sendError, sendSuccess } from '../../shared/lib/response.js';
+import { validate } from '../../shared/middleware/validate.js';
+import { emailService } from '../../shared/lib/email.js';
+import { friendInviteRateLimit } from '../../shared/middleware/rate-limit.js';
 import * as social from './social.service.js';
 import { cancelMatch, enqueueMatch } from './matchmaking.service.js';
 
+const friendInviteSchema = z.object({
+  email: z
+    .string()
+    .email()
+    .max(254)
+    .transform((email) => email.trim().toLowerCase()),
+});
+const messageSchema = z.object({ body: z.string().trim().min(1).max(2_000) });
 const id = (req: { params: Record<string, string | string[] | undefined> }, key: string) =>
   typeof req.params[key] === 'string' ? req.params[key] : '';
 const current = (req: { user?: { sub?: string } }, res: Parameters<typeof sendError>[0]) => {
@@ -25,6 +37,29 @@ socialRouter.get(
       return;
     }
     sendSuccess(res, { users: await social.searchUsers(userId, q) });
+  }),
+);
+socialRouter.post(
+  '/invites',
+  friendInviteRateLimit,
+  validate(friendInviteSchema),
+  asyncHandler(async (req, res) => {
+    const userId = current(req, res);
+    if (!userId) return;
+    if (!emailService) {
+      sendError(res, 503, 'EMAIL_UNAVAILABLE', 'Email invitations are temporarily unavailable.');
+      return;
+    }
+    const { email } = friendInviteSchema.parse(req.body as unknown);
+    await social.inviteByEmail(userId, email);
+    sendSuccess(
+      res,
+      {
+        message:
+          'If possible, your friend request was sent. If the address is not registered, an invitation email was sent.',
+      },
+      202,
+    );
   }),
 );
 socialRouter.get(
@@ -109,14 +144,35 @@ socialRouter.get(
   '/messages/:userId',
   asyncHandler(async (req, res) => {
     const userId = current(req, res);
-    if (userId)
-      sendSuccess(res, {
-        messages: await social.listMessages(
-          userId,
-          id(req, 'userId'),
-          typeof req.query['cursor'] === 'string' ? req.query['cursor'] : undefined,
-        ),
-      });
+    if (!userId) return;
+    const messages = await social.listMessages(
+      userId,
+      id(req, 'userId'),
+      typeof req.query['cursor'] === 'string' ? req.query['cursor'] : undefined,
+    );
+    if (!messages) {
+      sendError(res, 403, 'FORBIDDEN', 'Messaging is available to friends only.');
+      return;
+    }
+    sendSuccess(res, { messages });
+  }),
+);
+socialRouter.post(
+  '/messages/:userId',
+  validate(messageSchema),
+  asyncHandler(async (req, res) => {
+    const userId = current(req, res);
+    if (!userId) return;
+    const message = await social.sendMessage(
+      userId,
+      id(req, 'userId'),
+      (req.body as z.infer<typeof messageSchema>).body,
+    );
+    if (!message) {
+      sendError(res, 403, 'FORBIDDEN', 'Messaging is available to friends only.');
+      return;
+    }
+    sendSuccess(res, { message }, 201);
   }),
 );
 socialRouter.post(
@@ -124,7 +180,11 @@ socialRouter.post(
   asyncHandler(async (req, res) => {
     const userId = current(req, res);
     if (userId) {
-      await social.markMessagesRead(userId, id(req, 'userId'));
+      const read = await social.markMessagesRead(userId, id(req, 'userId'));
+      if (!read) {
+        sendError(res, 403, 'FORBIDDEN', 'Messaging is available to friends only.');
+        return;
+      }
       sendSuccess(res, { read: true });
     }
   }),

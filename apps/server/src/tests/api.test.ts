@@ -38,8 +38,8 @@ let refreshCookie: string;
 describe('POST /api/v1/auth/register', () => {
   it('creates a new user and returns 201', async () => {
     const res = await request(app).post('/api/v1/auth/register').send({
-      collegeName: 'Test College',
-      stream: 'CSE',
+      branch: 'CSE',
+      year: 2,
       email: testEmail,
       username: testUsername,
       password: testPassword,
@@ -47,9 +47,17 @@ describe('POST /api/v1/auth/register', () => {
 
     expect(res.status).toBe(201);
 
-    const b = body<{ accessToken: string; user: { email: string; username: string } }>(res);
+    const b = body<{
+      accessToken: string;
+      user: {
+        email: string;
+        username: string;
+        profile: { stream: string; year: number };
+      };
+    }>(res);
     expect(b.data).toHaveProperty('accessToken');
     expect(b.data.user).toMatchObject({ email: testEmail, username: testUsername });
+    expect(b.data.user.profile).toMatchObject({ stream: 'CSE', year: 2 });
 
     accessToken = b.data.accessToken;
     refreshCookie = (res.headers as unknown as Record<string, string[]>)['set-cookie']?.[0] ?? '';

@@ -216,7 +216,20 @@ export function WorldsPage() {
                       className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold text-black transition hover:opacity-90`}
                       style={{ background: biome.accent }}
                     >
-                      {progress > 0 ? 'Continue' : 'Enter world'} <span aria-hidden="true">→</span>
+                      {progress > 0 ? 'Continue' : 'Enter world'}{' '}
+                      <svg
+                        aria-hidden="true"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M5 12h14m-6-6 6 6-6 6" />
+                      </svg>
                     </Link>
                   ) : (
                     <p className="text-xs text-slate-500">

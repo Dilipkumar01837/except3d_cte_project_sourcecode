@@ -3,6 +3,7 @@ export interface PlayerProfile {
   bio: string | null;
   collegeName?: string | null;
   stream?: string | null;
+  year: number | null;
   mobileNumber?: string | null;
   level: number;
   xp: number;

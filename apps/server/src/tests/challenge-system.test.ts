@@ -412,7 +412,7 @@ describe('Challenge system repair — admin CRUD + security + runs', () => {
     expect(resolvedReveal.resolvedAt).not.toBeNull();
   });
 
-  it('includes the last failed attempt in the AI hint prompt and sends no user identifiers', async () => {
+  it('includes the failed verdict but excludes execution output and user identifiers from the AI hint prompt', async () => {
     await prisma.submission.create({
       data: {
         userId: playerId,
@@ -451,8 +451,7 @@ describe('Challenge system repair — admin CRUD + security + runs', () => {
       expect(res.status).toBe(200);
       expect(body<{ hint: string }>(res).data.hint).toContain('flag variable');
       expect(sentBody).toContain('Last attempt: RUNTIME_ERROR');
-      expect(sentBody).toContain("NameError: name 'flag' is not defined");
-      // Privacy: the prompt must not carry account identifiers.
+      expect(sentBody).not.toContain("NameError: name 'flag' is not defined");
       expect(sentBody).not.toContain(playerEmail);
       expect(sentBody).not.toContain(playerUsername);
       expect(sentBody).not.toContain(playerId);

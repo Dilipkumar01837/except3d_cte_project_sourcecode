@@ -85,3 +85,9 @@ Registration-only revision: education/contact inputs removed from profile editin
 - Full release checks in progress in logs/activity-verified.txt. No database migration required.
 
 Activity release verification: 14 of 14 lint/typecheck/build tasks passed. Eighteen focused tests passed. Six existing React Fast Refresh warnings. Live authenticated admin interaction and real activity ingestion remain to be checked.
+
+Deployment d5dcc8d verified live on 5 December 2026 via index-Dcyt0W6g.js. Chromium confirmed required college/stream controls, backend rejection of missing education, and unauthenticated activity report HTTP 401. Authenticated production CSV verification blocked because the saved DPAPI credential could not be decrypted. Eighteen focused tests and 14 release tasks passed. Actual historical activity depends on existing telemetry consent and retained records.
+
+7 December 2026: Corrected optional Docker status reporting and replaced the theme/world control glyphs with SVG. Game client, admin dashboard and server TypeScript checks passed using local tsc binaries. Game client and admin dashboard production Vite builds passed. Targeted ESLint checks for all changed TS/TSX files passed. Live verification pending.
+
+Production hotfix deployed on 7 December 2026: GitHub main commit c87529fae21a47c23945a1e1e1bf686dcbe675f6 changed only the five status/icon files. Render deploy dep-dcb66fgae00c73eopabg reached live. The production /api/v1/health endpoint returned HTTP 200 with status ok. Authenticated admin page and browser rendering were not directly checked.

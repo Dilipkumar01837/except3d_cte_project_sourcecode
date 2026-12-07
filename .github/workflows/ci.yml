@@ -59,7 +59,7 @@ jobs:
           POSTGRES_USER: ci
           POSTGRES_PASSWORD: ci
           POSTGRES_DB: cte_ci
-        ports: ["5432:5432"]
+        ports: ['5432:5432']
         options: >-
           --health-cmd pg_isready
           --health-interval 5s
@@ -68,7 +68,7 @@ jobs:
 
       redis:
         image: redis:7-alpine
-        ports: ["6379:6379"]
+        ports: ['6379:6379']
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 5s
@@ -188,7 +188,7 @@ jobs:
           POSTGRES_USER: ci
           POSTGRES_PASSWORD: ci
           POSTGRES_DB: cte_ci
-        ports: ["5432:5432"]
+        ports: ['5432:5432']
         options: >-
           --health-cmd pg_isready
           --health-interval 5s
@@ -264,16 +264,20 @@ jobs:
           pnpm --filter @code-to-escape/server dev > /tmp/server.log 2>&1 &
           pnpm --filter @code-to-escape/server worker > /tmp/worker.log 2>&1 &
           pnpm --filter @code-to-escape/game-client dev > /tmp/client.log 2>&1 &
+          pnpm --filter @code-to-escape/admin-dashboard dev > /tmp/admin.log 2>&1 &
           for i in $(seq 1 60); do
-            if curl -fsS http://localhost:3000/api/v1/health >/dev/null && curl -fsS http://localhost:5173 >/dev/null; then
+            if curl -fsS http://localhost:3000/api/v1/health >/dev/null &&
+              curl -fsS http://localhost:5173 >/dev/null &&
+              curl -fsS http://localhost:5174/login >/dev/null; then
               break
             fi
             sleep 2
           done
           curl -fsS http://localhost:3000/api/v1/health >/dev/null &&
-            curl -fsS http://localhost:5173 >/dev/null || {
+            curl -fsS http://localhost:5173 >/dev/null &&
+            curl -fsS http://localhost:5174/login >/dev/null || {
               echo "stack did not become ready" >&2
-              cat /tmp/server.log /tmp/worker.log /tmp/client.log >&2
+              cat /tmp/server.log /tmp/worker.log /tmp/client.log /tmp/admin.log >&2
               exit 1
             }
           pnpm test:e2e
@@ -285,4 +289,3 @@ jobs:
           name: playwright-report
           path: apps/e2e/playwright-report
           retention-days: 7
-

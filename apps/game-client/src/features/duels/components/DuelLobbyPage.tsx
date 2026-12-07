@@ -14,6 +14,7 @@ export function DuelLobbyPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [matching, setMatching] = useState(false);
+  const [realtimeReady, setRealtimeReady] = useState(false);
   const navigate = useNavigate();
 
   const load = async () => {
@@ -31,6 +32,15 @@ export function DuelLobbyPage() {
       auth: (authenticate) => {
         authenticate({ token: localStorage.getItem('access_token') });
       },
+    });
+    socket.on('connect', () => {
+      setRealtimeReady(true);
+    });
+    socket.on('disconnect', () => {
+      setRealtimeReady(false);
+    });
+    socket.on('connect_error', () => {
+      setRealtimeReady(false);
     });
     socket.on('social:match-found', (event: { duelId?: string }) => {
       if (typeof event.duelId === 'string') {
@@ -86,10 +96,28 @@ export function DuelLobbyPage() {
     setError('');
     try {
       const result = await socialApi.quickMatch(challengeId);
-      if (result.status === 'MATCHED' && result.duelId) void navigate(`/duels/${result.duelId}`);
+      if (result.status === 'MATCHED') {
+        if (!result.duelId) {
+          setError('Matchmaking returned an invalid match. Please try again.');
+          setMatching(false);
+          return;
+        }
+        setMatching(false);
+        void navigate(`/duels/${encodeURIComponent(result.duelId)}`);
+      }
     } catch {
       setError('Unable to join matchmaking.');
       setMatching(false);
+    }
+  };
+
+  const cancelMatch = async () => {
+    setError('');
+    try {
+      await socialApi.cancelMatch();
+      setMatching(false);
+    } catch {
+      setError('Unable to cancel matchmaking. Please try again.');
     }
   };
 
@@ -130,22 +158,20 @@ export function DuelLobbyPage() {
           </button>
           <button
             type="button"
-            disabled={busy || matching || !challengeId}
+            disabled={busy || matching || !challengeId || !realtimeReady}
             onClick={() => {
               void quickMatch();
             }}
             className="rounded-lg border border-emerald-300/40 px-4 py-2 text-sm font-bold text-emerald-200 disabled:opacity-50"
           >
-            {matching ? 'Finding opponent...' : 'Quick match'}
+            {matching ? 'Finding opponent...' : realtimeReady ? 'Quick match' : 'Connecting...'}
           </button>
         </div>
         {matching && (
           <button
             type="button"
             onClick={() => {
-              void socialApi.cancelMatch().finally(() => {
-                setMatching(false);
-              });
+              void cancelMatch();
             }}
             className="mt-3 text-xs text-slate-400 underline"
           >

@@ -5,12 +5,11 @@
  * looked like a flaky suite instead of a missing prerequisite. This probes the
  * API and game client once and aborts with an actionable message.
  *
- * The admin dashboard is intentionally not probed: it is optional for the
- * committed suite (admin UI tests self-skip without credentials).
+ * The admin dashboard is included because the suite has an admin sign-in test.
  */
 
 import { request } from '@playwright/test';
-import { API_URL, GAME_CLIENT_URL } from './helpers';
+import { ADMIN_URL, API_URL, GAME_CLIENT_URL } from './helpers';
 
 export default async function globalSetup(): Promise<void> {
   const context = await request.newContext();
@@ -28,13 +27,14 @@ export default async function globalSetup(): Promise<void> {
 
   await probe('API', `${API_URL}/health`);
   await probe('Game client', GAME_CLIENT_URL);
+  await probe('Admin dashboard', `${ADMIN_URL}/login`);
 
   await context.dispose();
 
   if (problems.length > 0) {
     throw new Error(
       `E2E preflight failed:\n- ${problems.join('\n- ')}\n` +
-        'Start Postgres, Redis, the code runner, the server, the worker, and the game client ' +
+        'Start Postgres, Redis, the code runner, the server, the worker, the game client, and admin dashboard ' +
         'before running the suite (see apps/e2e/playwright.config.ts).',
     );
   }

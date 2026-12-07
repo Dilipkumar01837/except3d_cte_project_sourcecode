@@ -64,6 +64,14 @@ export const aiHintRateLimit = limiter({
   keyGenerator: (req) => req.user?.sub ?? req.ip ?? 'unknown',
 });
 
+export const friendInviteRateLimit = limiter({
+  name: 'friend-invite',
+  windowMs: 15 * 60 * 1000,
+  max: RELAXED ? 10_000 : 5,
+  message: 'Too many friend invites. Please try again later.',
+  keyGenerator: (req) => req.user?.sub ?? req.ip ?? 'unknown',
+});
+
 /**
  * Telemetry is batched client-side, so the limit is per account and generous
  * enough for normal flushing. Keyed by account for the same reason as AI hints.

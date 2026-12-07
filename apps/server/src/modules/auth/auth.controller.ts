@@ -46,6 +46,7 @@ interface FormattableUser {
   createdAt: Date;
   profile: {
     displayName: string;
+    year: number | null;
     level: number;
     xp: number;
     coins: number;

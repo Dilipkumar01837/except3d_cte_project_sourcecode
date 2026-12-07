@@ -17,19 +17,32 @@ interface SystemStatusData {
   uptime: number;
 }
 
-function ServiceCard({ name, ok, label }: { name: string; ok: boolean; label: string }) {
+function ServiceCard({
+  name,
+  ok,
+  label,
+  optional = false,
+}: {
+  name: string;
+  ok: boolean;
+  label: string;
+  optional?: boolean;
+}) {
+  const unavailable = !ok && !optional;
   return (
     <div
-      className={`rounded-xl border ${ok ? 'border-emerald-500/20' : 'border-red-500/20'} bg-slate-900 p-5`}
+      className={`rounded-xl border ${ok ? 'border-emerald-500/20' : unavailable ? 'border-red-500/20' : 'border-slate-600/50'} bg-slate-900 p-5`}
     >
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold text-white">{label}</p>
         <span
-          className={`h-2.5 w-2.5 rounded-full ${ok ? 'bg-emerald-400 animate-pulse' : 'bg-red-400'}`}
+          className={`h-2.5 w-2.5 rounded-full ${ok ? 'bg-emerald-400' : unavailable ? 'bg-red-400' : 'bg-slate-400'}`}
         />
       </div>
-      <p className={`mt-2 text-xs ${ok ? 'text-emerald-400' : 'text-red-400'}`}>
-        {ok ? 'Operational' : 'Unavailable'}
+      <p
+        className={`mt-2 text-xs ${ok ? 'text-emerald-400' : unavailable ? 'text-red-400' : 'text-slate-300'}`}
+      >
+        {ok ? 'Operational' : optional ? 'Optional / offline' : 'Unavailable'}
       </p>
       <p className="mt-1 text-xs text-slate-500">{name}</p>
     </div>
@@ -96,7 +109,7 @@ export function SystemPage() {
           className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-700 transition-colors"
           disabled={loading}
         >
-          {loading ? 'Refreshing…' : 'Refresh'}
+          {loading ? 'Refreshing...' : 'Refresh'}
         </button>
       </div>
 
@@ -106,7 +119,7 @@ export function SystemPage() {
         </div>
       )}
 
-      {loading && !status && <div className="text-sm text-slate-400">Loading…</div>}
+      {loading && !status && <div className="text-sm text-slate-400">Loading...</div>}
 
       {status && (
         <>
@@ -115,7 +128,13 @@ export function SystemPage() {
             <h2 className="mb-3 text-sm font-semibold text-slate-300">Services</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {Object.entries(status.services).map(([name, svc]) => (
-                <ServiceCard key={name} name={svc.detail ?? name} ok={svc.ok} label={svc.label} />
+                <ServiceCard
+                  key={name}
+                  name={svc.detail ?? name}
+                  ok={svc.ok}
+                  label={svc.label}
+                  optional={name === 'codeRunner' && 'pythonGrader' in status.services}
+                />
               ))}
             </div>
           </div>

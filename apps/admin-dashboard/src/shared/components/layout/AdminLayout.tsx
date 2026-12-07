@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAdminAuthStore } from '@/features/auth/store/admin-auth.store';
+import { AdminThemeToggle } from '@/shared/components/ui/AdminThemeToggle';
 
 const NAV_LINKS = [
   { to: '/dashboard', label: 'Overview', icon: '⬡' },
@@ -27,7 +28,7 @@ export function AdminLayout() {
   const initials = (user?.profile?.displayName ?? user?.username ?? 'A').slice(0, 1).toUpperCase();
 
   return (
-    <div className="flex min-h-screen bg-slate-950 text-slate-100">
+    <div className="admin-app flex min-h-screen bg-slate-950 text-slate-100">
       {/* Sidebar — desktop */}
       <aside className="hidden w-60 flex-col border-r border-slate-800 bg-slate-900 md:flex">
         <div className="flex h-20 items-center gap-3 border-b border-slate-800 px-4">
@@ -74,6 +75,9 @@ export function AdminLayout() {
               ✕
             </button>
           </div>
+          <div className="mt-2 px-2">
+            <AdminThemeToggle />
+          </div>
         </div>
       </aside>
 
@@ -94,6 +98,7 @@ export function AdminLayout() {
           </button>
           <span className="text-sm font-bold text-white">CTE Admin</span>
         </div>
+        <AdminThemeToggle />
         <div className="relative">
           <button
             type="button"
