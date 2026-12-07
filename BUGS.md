@@ -66,6 +66,7 @@ Audit date: 2 December 2026. File references identify the affected implementatio
 | U12 | Medium | apps/game-client/src/features/social/components/FriendChatPanel.tsx; apps/server/src/modules/social/social.routes.ts | Messaging existed on the server but had no player-facing UI, and message history was not restricted to friends. | Added chat for accepted friends and enforced friendship checks on message reads and sends. Authenticated live verification pending. |
 | U13 | Medium | apps/game-client/src/shared/components/ui/ThemeSwitcher.tsx; apps/game-client/src/styles/globals.css | Light theme recolored panels but left form labels and fields with poor contrast; overlapping theme transitions could race. | Improved light-theme contrast and made transitions interrupt-safe and reduced-motion aware. |
 | U14 | Medium | apps/game-client/src/features/duels/components/DuelLobbyPage.tsx | Quick Match could be started before its realtime listener connected, causing a match-found event to be missed; cancel errors were unhandled. | Quick Match waits for an authenticated socket connection and reports invalid responses and cancellation failures. |
+| U15 | High | apps/server/src/modules/auth/auth.schema.ts; apps/game-client/src/features/auth/components/RegisterPage.tsx | New branch/year registration omitted the previously required college name, leaving new accounts without it. | College name restored as required in client and server validation and saved on new profiles; regression test added. |
 
 ## Live follow-up — 7 December 2026
 

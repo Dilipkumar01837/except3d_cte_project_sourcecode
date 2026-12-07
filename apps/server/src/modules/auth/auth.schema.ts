@@ -25,6 +25,7 @@ const registerOptionalProfileFields = {
 };
 
 const studentRegistrationSchema = registerCredentialsSchema.extend({
+  collegeName: z.string().trim().min(1, 'College name is required').max(150),
   branch: z.string().trim().min(1, 'Branch is required').max(100),
   year: z.number().int().min(1).max(4),
   ...registerOptionalProfileFields,

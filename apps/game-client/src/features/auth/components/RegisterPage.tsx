@@ -10,6 +10,7 @@ interface RegisterFormData {
   email: string;
   username: string;
   password: string;
+  collegeName: string;
   branch: string;
   year: number;
   mobileNumber: string;
@@ -29,6 +30,7 @@ export function RegisterPage() {
   const onSubmit = (data: RegisterFormData) => {
     clearError();
     void registerUser({
+      collegeName: data.collegeName,
       branch: data.branch,
       year: data.year,
       mobileNumber: data.mobileNumber,
@@ -128,8 +130,21 @@ export function RegisterPage() {
           />
 
           <Input
+            id="collegeName"
+            label="College name"
+            required
+            error={errors.collegeName?.message}
+            type="text"
+            maxLength={150}
+            placeholder="Your college"
+            {...register('collegeName', {
+              required: 'College name is required',
+              validate: (value) => value.trim().length > 0 || 'College name is required',
+            })}
+          />
+          <Input
             id="branch"
-            label="Branch"
+            label="Stream / branch"
             required
             error={errors.branch?.message}
             type="text"

@@ -88,7 +88,7 @@ export async function registerUser(input: RegisterInput, ipAddress?: string, use
         create: {
           displayName: input.displayName ?? input.username,
           ...('branch' in input
-            ? { stream: input.branch, year: input.year }
+            ? { collegeName: input.collegeName, stream: input.branch, year: input.year }
             : { collegeName: input.collegeName, stream: input.stream }),
           mobileNumber: input.mobileNumber,
           level: 1,

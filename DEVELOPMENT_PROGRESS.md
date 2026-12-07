@@ -91,3 +91,5 @@ Deployment d5dcc8d verified live on 5 December 2026 via index-Dcyt0W6g.js. Chrom
 7 December 2026: Corrected optional Docker status reporting and replaced the theme/world control glyphs with SVG. Game client, admin dashboard and server TypeScript checks passed using local tsc binaries. Game client and admin dashboard production Vite builds passed. Targeted ESLint checks for all changed TS/TSX files passed. Live verification pending.
 
 Production hotfix deployed on 7 December 2026: GitHub main commit c87529fae21a47c23945a1e1e1bf686dcbe675f6 changed only the five status/icon files. Render deploy dep-dcb66fgae00c73eopabg reached live. The production /api/v1/health endpoint returned HTTP 200 with status ok. Authenticated admin page and browser rendering were not directly checked.
+
+Deployment branch review on 7 December 2026: found and fixed the new registration path omitting mandatory college name. Client and server TypeScript checks passed; targeted registration tests passed 12/12; client and server lint passed with six existing Fast Refresh warnings. Server, game client, and admin dashboard builds passed. Production deployment and live verification pending.

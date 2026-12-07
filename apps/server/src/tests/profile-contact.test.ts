@@ -16,12 +16,14 @@ describe('education and contact fields', () => {
     expect(
       registerSchema.parse({
         ...credentials,
+        collegeName: ' Test College ',
         branch: ' CSE ',
         year: 2,
         mobileNumber: ' +91 98765 43210 ',
       }),
     ).toMatchObject({
       branch: 'CSE',
+      collegeName: 'Test College',
       year: 2,
       mobileNumber: '+91 98765 43210',
     });
@@ -35,17 +37,18 @@ describe('education and contact fields', () => {
     { branch: 'CSE', year: 5 },
     { branch: 'CSE', year: 1.5 },
   ])('rejects invalid branch or year values', (education) => {
-    expect(registerSchema.safeParse({ ...credentials, ...education }).success).toBe(false);
+    expect(registerSchema.safeParse({ ...credentials, collegeName: 'College', ...education }).success).toBe(false);
   });
 
   it('allows an omitted mobile number', () => {
-    expect(registerSchema.safeParse({ ...credentials, branch: 'CSE', year: 1 }).success).toBe(true);
+    expect(registerSchema.safeParse({ ...credentials, collegeName: 'College', branch: 'CSE', year: 1 }).success).toBe(true);
   });
 
   it('rejects invalid phones and oversized branch names', () => {
     expect(
       registerSchema.safeParse({
         ...credentials,
+        collegeName: 'College',
         branch: 'CSE',
         year: 1,
         mobileNumber: 'call me',
@@ -54,10 +57,16 @@ describe('education and contact fields', () => {
     expect(
       registerSchema.safeParse({
         ...credentials,
+        collegeName: 'College',
         branch: 'a'.repeat(101),
         year: 1,
       }).success,
     ).toBe(false);
+  });
+
+  it('requires college name for the new registration form', () => {
+    expect(registerSchema.safeParse({ ...credentials, branch: 'CSE', year: 1 }).success).toBe(false);
+    expect(registerSchema.safeParse({ ...credentials, collegeName: '   ', branch: 'CSE', year: 1 }).success).toBe(false);
   });
 
   it('continues accepting existing registration clients', () => {

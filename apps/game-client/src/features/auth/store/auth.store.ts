@@ -9,6 +9,7 @@ interface AuthActions {
     email: string;
     username: string;
     password: string;
+    collegeName: string;
     branch: string;
     year: number;
     mobileNumber?: string;
