@@ -88,9 +88,13 @@ export function ChallengeListPage() {
       .catch(() => {
         setError('Challenges are unavailable right now.');
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        setLoading(false);
+      });
   }, [retryKey]);
-  useEffect(() => setVisibleCount(12), [query, difficulty, language]);
+  useEffect(() => {
+    setVisibleCount(12);
+  }, [query, difficulty, language]);
   const languages = useMemo(
     () => [
       'ALL',
@@ -190,7 +194,9 @@ export function ChallengeListPage() {
             <button
               type="button"
               className="ml-4 underline"
-              onClick={() => setRetryKey((key) => key + 1)}
+              onClick={() => {
+                setRetryKey((key) => key + 1);
+              }}
             >
               Retry
             </button>
@@ -227,7 +233,9 @@ export function ChallengeListPage() {
                 <button
                   type="button"
                   className="mt-8 border border-rose-400 px-5 py-3 text-sm font-bold text-rose-200"
-                  onClick={() => setVisibleCount((count) => count + 12)}
+                  onClick={() => {
+                    setVisibleCount((count) => count + 12);
+                  }}
                 >
                   Load more missions
                 </button>

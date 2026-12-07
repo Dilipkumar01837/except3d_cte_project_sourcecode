@@ -5,7 +5,7 @@ import { PlayerPageShell } from '@/shared/components/layout/PlayerPageShell';
 import { useAuthStore } from '@/features/auth/store/auth.store';
 import { worldApi, type WorldSummary } from '../lib/world-api';
 
-// ─── Per-biome visual config ─────────────────────────────────────────────────
+// ─── Per-biome visual config ─────────────────────────────────────────────────â”€â”€â”€â”€
 
 interface BiomeStyle {
   gradient: string;
