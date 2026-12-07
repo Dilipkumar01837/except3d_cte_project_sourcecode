@@ -53,7 +53,7 @@ body {
 @media(max-width:800px) { .auth-scene { grid-template-columns:1fr; } .auth-art { min-height:30vh; padding:2rem; } .auth-art-copy p { font-size:clamp(2.6rem,12vw,4rem); } .auth-art-caption { display:none; } .auth-panel { min-height:auto; padding:2rem 1rem 3rem; } .auth-brand { margin-bottom:1rem; } .auth-card-3d { transform:none; } }
 
 .theme-toggle { position:relative; z-index:70; display:inline-flex; align-items:center; gap:.5rem; border:1px solid #c5b3d955; border-radius:999px; background:#201d29d9; color:#eee8f3; padding:.42rem .7rem; font-size:.75rem; }
-.theme-toggle span:first-child { color:#e7bd76; font-size:1.1rem; }
+.theme-toggle svg { color:#e7bd76; flex:none; }
 :root[data-theme='light'] .theme-toggle { background:#fff9eddd; color:#332a23; border-color:#8b735a55; }
 .theme-transition { position:fixed; z-index:100; inset:0; display:grid; place-items:center; pointer-events:none; overflow:hidden; }
 .theme-transition-dark { background:radial-gradient(ellipse at 78% 12%,#372027 0,#0d0c12 45%,#050508 100%); }
