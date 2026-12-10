@@ -75,7 +75,10 @@ export function ResultRow({
   isHidden: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between rounded bg-slate-800 px-3 py-1.5 text-xs">
+    <div
+      data-verdict={passed ? 'pass' : 'fail'}
+      className="cte-result flex items-center justify-between rounded bg-slate-800 px-3 py-1.5 text-xs"
+    >
       <span className={isHidden ? 'text-amber-300/90' : 'text-slate-300'}>{label}</span>
       <span className={passed ? 'font-semibold text-emerald-400' : 'font-semibold text-rose-300'}>
         {passed ? 'PASSED' : 'FAILED'}

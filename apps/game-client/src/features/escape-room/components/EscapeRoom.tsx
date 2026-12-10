@@ -14,6 +14,7 @@ import { deriveRoomState } from '../lib/room-state';
 import { InteractionPrompt } from './InteractionPrompt';
 import { PuzzleTerminal } from './PuzzleTerminal';
 import { RoomCanvas } from './RoomCanvas';
+import { GameSoundToggle } from '@/shared/components/GameSoundToggle';
 import { RoomCompletionOverlay } from './RoomCompletionOverlay';
 import { RoomHUD } from './RoomHUD';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
@@ -307,7 +308,8 @@ export function EscapeRoom({ world, level, justCleared, onRefresh }: EscapeRoomP
       />
 
       <main className="mx-auto max-w-6xl px-4 py-5">
-        <div className="mb-3 flex justify-end">
+        <div className="mb-3 flex justify-end gap-2">
+          <GameSoundToggle />
           <button
             type="button"
             onClick={() => {

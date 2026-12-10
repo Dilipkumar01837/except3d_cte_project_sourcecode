@@ -1,0 +1,24 @@
+.cte-result[data-verdict='pass'] { --result-light: #63ba9f; }
+.cte-result[data-verdict='fail'] { --result-light: #e18478; }
+.cte-result { border-inline-start: 3px solid var(--result-light); }
+.cte-escape-gate {
+  position: relative; isolation: isolate; overflow: hidden; width: 4.25rem; height: 4.75rem;
+  margin: 0 auto; border: 2px solid #b19a73; border-radius: 2rem 2rem .15rem .15rem;
+  background: radial-gradient(ellipse at 50% 70%, #fff0c0, #bc865b 40%, #281910 86%);
+}
+.cte-escape-gate::before, .cte-escape-gate::after {
+  content: ''; position: absolute; inset-block: 0; width: 50%; border: 1px solid #86694c;
+  background: repeating-linear-gradient(90deg, #302322, #302322 7px, #4e3d32 8px);
+}
+.cte-escape-gate::before { left: 0; transform: translateX(-85%); }
+.cte-escape-gate::after { right: 0; transform: translateX(85%); }
+@media (prefers-reduced-motion: no-preference) {
+  .cte-result[data-verdict='pass'] { animation: cte-pass .45s ease-out; }
+  .cte-result[data-verdict='fail'] { animation: cte-fail .32s ease-out; }
+  .cte-escape-gate { animation: cte-unlock .85s ease-out; }
+  .cte-escape-gate::before, .cte-escape-gate::after { animation: cte-open .8s ease-out both; }
+}
+@keyframes cte-pass { from { box-shadow: inset .4rem 0 1rem #63ba9f52; } }
+@keyframes cte-fail { 30% { transform: translateX(-3px); } 65% { transform: translateX(2px); } }
+@keyframes cte-unlock { 50% { box-shadow: 0 0 1.5rem #ffe7ad8c; } }
+@keyframes cte-open { from { transform: translateX(0); } }

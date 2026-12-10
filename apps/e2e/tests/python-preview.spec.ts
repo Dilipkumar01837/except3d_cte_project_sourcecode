@@ -18,8 +18,12 @@ test('reloading retains a Python draft and Stop ends a browser preview', async (
   await registerAndLogin(page, testEmail(), testUsername());
   await page.route('**/challenges/*/runs', (route) => route.fulfill({ status: 503, body: '' }));
   await page.goto('/challenges/python-sum-two-numbers');
+  const sound = page.getByRole('button', { name: 'Game sound' });
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  await sound.click();
   await setEditorCode(page, 'while True: pass');
   await page.reload();
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.monaco-editor')).toContainText(/while\s*True:\s*pass/);
   await page.getByRole('button', { name: 'Run tests' }).click();
   await page.getByRole('button', { name: 'Stop preview' }).click();

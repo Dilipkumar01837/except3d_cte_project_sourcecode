@@ -1,4 +1,6 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect } from 'react';
+import { playGameSound } from '@/shared/lib/game-sound';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import type { RoomConfig } from '../lib/room-config';
 
@@ -22,6 +24,10 @@ export function RoomCompletionOverlay({
   keyTitle,
   onClose,
 }: RoomCompletionOverlayProps) {
+  const reduceMotion = useReducedMotion();
+  useEffect(() => {
+    if (open) playGameSound('unlock');
+  }, [open]);
   return (
     <AnimatePresence>
       {open ? (
@@ -37,16 +43,14 @@ export function RoomCompletionOverlay({
             aria-modal="true"
             aria-label="Room complete"
             className="w-full max-w-md rounded-2xl border border-emerald-300/40 bg-[#062018] p-8 text-center text-slate-100 shadow-2xl"
-            initial={{ scale: 0.9, y: 16 }}
+            initial={reduceMotion ? false : { scale: 0.9, y: 16 }}
             animate={{ scale: 1, y: 0 }}
-            exit={{ scale: 0.9, y: 16 }}
+            exit={reduceMotion ? { opacity: 0 } : { scale: 0.9, y: 16 }}
             onClick={(event) => {
               event.stopPropagation();
             }}
           >
-            <p className="text-5xl" aria-hidden="true">
-              🗝️
-            </p>
+            <div className="cte-escape-gate" aria-hidden="true" />
             <h2 className="mt-3 text-2xl font-black text-emerald-200">Room Complete</h2>
             <p className="mt-2 text-sm text-slate-300">
               {config.title} in {worldName} is cleared.

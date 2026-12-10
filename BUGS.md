@@ -73,3 +73,7 @@ Audit date: 2 December 2026. File references identify the affected implementatio
 - The production landing page loaded successfully. Opening `/friends` while signed out redirected to `/login`; no authenticated browser session was available, so search, invites and chat could not be exercised against production.
 - The production registration page still displayed College name and Stream. Switching to light theme reproduced low-contrast labels and dark inputs. The fixes in this follow-up are local and have not been deployed; Quick Match also needs an authenticated live test.
 - The social changes above pass TypeScript checks. Integration tests could not complete locally because the test database returned HTTP 500 and Redis was unavailable.
+
+## December 10 player audit
+
+[AUDIT.md](AUDIT.md) records A01–A09 with the original source locations, severity, reproduction steps and fix commit. A01 covers refresh rotation. A02 and A03 cover editor drafts and registration verification. A04–A09 cover public rendering, discovery, 2D movement and browser preview cancellation.

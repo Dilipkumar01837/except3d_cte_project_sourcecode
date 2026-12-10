@@ -1,3 +1,5 @@
+import { GameSoundToggle } from '@/shared/components/GameSoundToggle';
+import { playGameSound } from '@/shared/lib/game-sound';
 import { isAxiosError } from 'axios';
 /**
  * ChallengePlayerPage — main challenge-solving page.
@@ -367,6 +369,7 @@ export function ChallengePlayerPage() {
     setError('');
     setAiErrorHint(undefined);
     setAiErrorUnavailable(false);
+    setRun(undefined);
     const controller = new AbortController();
     activeRun.current = controller;
     try {
@@ -385,6 +388,8 @@ export function ChallengePlayerPage() {
       controller.signal.throwIfAborted();
       const nextDiagnostics = result.diagnostics ?? [];
       setRun(result);
+      if (result.results.length)
+        playGameSound(result.results.every((item) => item.passed) ? 'pass' : 'fail');
       setDiagnostics(nextDiagnostics);
       setSelectedDiagnostic(nextDiagnostics[0]);
     } catch {
@@ -665,6 +670,7 @@ export function ChallengePlayerPage() {
             >
               Reset
             </button>
+            <GameSoundToggle />
             <button
               disabled={busy}
               className="rounded bg-slate-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
