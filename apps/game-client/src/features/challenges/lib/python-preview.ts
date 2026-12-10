@@ -16,17 +16,31 @@ let interpreter: Promise<string> | undefined;
 
 // The frame has an opaque origin. Only the worker interprets the program, and
 // the parent owns the deadline. The frame and worker receive no session data.
-function example(program: string, source: string, input: string): Promise<Outcome> {
-  return new Promise((resolve) => {
+function example(
+  program: string,
+  source: string,
+  input: string,
+  signal?: AbortSignal,
+): Promise<Outcome> {
+  return new Promise((resolve, reject) => {
+    signal?.throwIfAborted();
     const frame = document.createElement('iframe');
     frame.hidden = true;
     frame.title = 'Python example runner';
     frame.sandbox.add('allow-scripts');
     const channel = new MessageChannel();
-    const finish = (outcome: Outcome) => {
+    const abort = () => {
+      cleanup();
+      reject(new DOMException('Preview stopped', 'AbortError'));
+    };
+    const cleanup = () => {
+      signal?.removeEventListener('abort', abort);
       clearTimeout(timer);
       channel.port1.close();
       frame.remove();
+    };
+    const finish = (outcome: Outcome) => {
+      cleanup();
       resolve(outcome);
     };
     const timer = window.setTimeout(() => {
@@ -53,11 +67,16 @@ function example(program: string, source: string, input: string): Promise<Outcom
     frame.onload = () => {
       frame.contentWindow?.postMessage({ program, source, input }, '*', [channel.port2]);
     };
+    signal?.addEventListener('abort', abort, { once: true });
     document.body.append(frame);
   });
 }
 
-export async function previewPython(source: string, tests: Example[]): Promise<RunResult> {
+export async function previewPython(
+  source: string,
+  tests: Example[],
+  signal?: AbortSignal,
+): Promise<RunResult> {
   if (!interpreter)
     interpreter = Promise.all([loadScript(runtime), loadScript(library)])
       .then((parts) => parts.join('\n') + '\n' + harness)
@@ -69,7 +88,7 @@ export async function previewPython(source: string, tests: Example[]): Promise<R
   const result: RunResult = { browserPreview: true, status: 'ACCEPTED', results: [] };
   if (!tests.length) throw new Error('No visible examples are available.');
   for (const test of tests) {
-    const outcome = await example(program, source, test.input);
+    const outcome = await example(program, source, test.input, signal);
     const normalize = (s: string) =>
       s
         .replace(/\r\n?/g, '\n')

@@ -38,7 +38,8 @@ export async function registerAndLogin(
   password = TEST_PASSWORD,
 ): Promise<void> {
   await page.goto('/register');
-  await page.getByLabel('Branch', { exact: true }).fill('CSE');
+  await page.getByLabel('College name', { exact: true }).fill('Test College');
+  await page.getByLabel('Stream / branch', { exact: true }).fill('CSE');
   await page.getByLabel('Year of study', { exact: true }).selectOption('2');
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Email').fill(email);

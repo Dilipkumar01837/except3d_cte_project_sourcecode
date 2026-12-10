@@ -1,3 +1,5 @@
+export { publicPage, publicPages, pageTitle, SITE_ORIGIN } from './public-pages.js';
+
 export const APP_NAME = 'Code to Escape';
 
 export const API_VERSION = 'v1';

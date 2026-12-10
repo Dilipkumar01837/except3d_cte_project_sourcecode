@@ -38,6 +38,7 @@ let refreshCookie: string;
 describe('POST /api/v1/auth/register', () => {
   it('creates a new user and returns 201', async () => {
     const res = await request(app).post('/api/v1/auth/register').send({
+      collegeName: 'Test College',
       branch: 'CSE',
       year: 2,
       email: testEmail,
@@ -57,7 +58,11 @@ describe('POST /api/v1/auth/register', () => {
     }>(res);
     expect(b.data).toHaveProperty('accessToken');
     expect(b.data.user).toMatchObject({ email: testEmail, username: testUsername });
-    expect(b.data.user.profile).toMatchObject({ stream: 'CSE', year: 2 });
+    expect(b.data.user.profile).toMatchObject({
+      collegeName: 'Test College',
+      stream: 'CSE',
+      year: 2,
+    });
 
     accessToken = b.data.accessToken;
     refreshCookie = (res.headers as unknown as Record<string, string[]>)['set-cookie']?.[0] ?? '';
@@ -147,6 +152,13 @@ describe('POST /api/v1/auth/refresh', () => {
     const res = await request(app).post('/api/v1/auth/refresh').set('Cookie', refreshCookie);
     expect(res.status).toBe(200);
     expect(body<{ accessToken: string }>(res).data).toHaveProperty('accessToken');
+    const replacement = (res.headers as Record<string, unknown>)['set-cookie'] as string[];
+    expect(replacement[0]).toBeTruthy();
+    expect(replacement[0]).not.toBe(refreshCookie);
+    await request(app)
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', replacement[0] ?? '')
+      .expect(200);
   });
 
   it('rejects refresh without cookie', async () => {

@@ -1,3 +1,4 @@
+import { movementStep } from './room-geometry';
 import { describe, expect, it } from 'vitest';
 import {
   clamp,
@@ -65,5 +66,16 @@ describe('room-geometry', () => {
     expect(collides({ x: 100, y: 100 }, half, [{ x: 216, y: 0, width: 20, height: 600 }])).toBe(
       false,
     );
+  });
+});
+
+describe('movement timing', () => {
+  it.each([60, 120, 144])('travels the same distance in one second at %i Hz', (hz) => {
+    const step = movementStep(1, 1, 1000 / hz);
+    expect(Math.hypot(step.x, step.y) * hz).toBeCloseTo(330);
+  });
+  it('caps a suspended frame and leaves an idle player still', () => {
+    expect(movementStep(1, 0, 10000).x).toBe(16.5);
+    expect(movementStep(0, 0, 16)).toEqual({ x: 0, y: 0 });
   });
 });

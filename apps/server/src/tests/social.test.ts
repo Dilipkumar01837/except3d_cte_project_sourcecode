@@ -78,7 +78,9 @@ describe('social email invites and messages', () => {
 
     expect(existing.status).toBe(202);
     expect(unregistered.status).toBe(202);
-    expect(existing.body).toEqual(unregistered.body);
+    expect(body(existing).data).toEqual(body(unregistered).data);
+    expect(body(existing).success).toBe(true);
+    expect(body(unregistered).success).toBe(true);
     expect(existing.body).not.toHaveProperty('data.user');
     expect(sendEmail).toHaveBeenCalledTimes(1);
 

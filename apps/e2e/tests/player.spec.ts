@@ -96,7 +96,8 @@ test.describe('Registration', () => {
     const email = testEmail();
     const username = testUsername();
     await page.goto('/register');
-    await page.getByLabel('Branch', { exact: true }).fill('CSE');
+    await page.getByLabel('College name', { exact: true }).fill('Test College');
+    await page.getByLabel('Stream / branch', { exact: true }).fill('CSE');
     await page.getByLabel('Year of study', { exact: true }).selectOption('2');
     await page.getByLabel('Username').fill(username);
     await page.getByLabel('Email').fill(email);
@@ -113,7 +114,7 @@ test.describe('Registration', () => {
     await page.getByRole('button', { name: /create account/i }).click();
     expect(
       await page
-        .getByLabel('Branch', { exact: true })
+        .getByLabel('Stream / branch', { exact: true })
         .evaluate((input) => (input as HTMLInputElement).validity.valueMissing),
     ).toBe(true);
   });
@@ -124,7 +125,8 @@ test.describe('Registration', () => {
     const username2 = testUsername();
     // First registration
     await page.goto('/register');
-    await page.getByLabel('Branch', { exact: true }).fill('CSE');
+    await page.getByLabel('College name', { exact: true }).fill('Test College');
+    await page.getByLabel('Stream / branch', { exact: true }).fill('CSE');
     await page.getByLabel('Year of study', { exact: true }).selectOption('2');
     await page.getByLabel('Username').fill(username1);
     await page.getByLabel('Email').fill(email);
@@ -136,7 +138,8 @@ test.describe('Registration', () => {
     await page.goto('/');
     // Second registration with same email
     await page.goto('/register');
-    await page.getByLabel('Branch', { exact: true }).fill('CSE');
+    await page.getByLabel('College name', { exact: true }).fill('Test College');
+    await page.getByLabel('Stream / branch', { exact: true }).fill('CSE');
     await page.getByLabel('Year of study', { exact: true }).selectOption('2');
     await page.getByLabel('Username').fill(username2);
     await page.getByLabel('Email').fill(email);

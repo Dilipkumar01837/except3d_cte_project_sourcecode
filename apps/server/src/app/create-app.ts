@@ -5,7 +5,7 @@ import express from 'express';
 import helmet from 'helmet';
 import { readFileSync } from 'node:fs';
 import { extname, resolve } from 'node:path';
-import { API_BASE_PATH } from '@code-to-escape/shared';
+import { API_BASE_PATH, SITE_ORIGIN, publicPages, pageTitle } from '@code-to-escape/shared';
 import { env } from '../config/index.js';
 import { healthRouter } from '../modules/health/index.js';
 import { authRouter } from '../modules/auth/index.js';
@@ -66,9 +66,46 @@ function mountFrontend(app: ReturnType<typeof express>, prefix: string, director
         '/friends',
         '/me',
       ];
-  const shell = readFileSync(resolve(root, 'index.html'), 'utf8')
+  const template = readFileSync(resolve(root, 'index.html'), 'utf8');
+  const shell = template
     .replace(/<!--landing-->[\s\S]*?<!--\/landing-->/, '')
     .replace(/<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>/g, '');
+  if (!isAdmin) {
+    for (const page of publicPages) {
+      const title = pageTitle(page);
+      const url = SITE_ORIGIN + page.path;
+      let html = template.replace(/<title>.*?<\/title>/, '<title>' + title + '</title>');
+      for (const [attribute, value] of [
+        ['name="description"', page.description],
+        ['property="og:description"', page.description],
+        ['name="twitter:description"', page.description],
+        ['property="og:title"', title],
+        ['name="twitter:title"', title],
+        ['property="og:url"', url],
+      ] as const) {
+        html = html.replace(
+          new RegExp(attribute + '\\s+content="[^"]*"'),
+          attribute + ' content="' + value + '"',
+        );
+      }
+      html = html.replace(/rel="canonical" href="[^"]*"/, 'rel="canonical" href="' + url + '"');
+      if (page.path !== '/') {
+        html = html.replace(
+          /<!--landing-->[\s\S]*?<!--\/landing-->/,
+          '<main><h1>' +
+            page.heading +
+            '</h1><p>' +
+            page.description +
+            '</p><a href="/">Code to Escape</a></main>',
+        );
+      }
+      frontend.get(page.path, (_req, res) => {
+        if (page.path === '/reset-password' || page.path === '/design-system')
+          res.set('X-Robots-Tag', 'noindex');
+        res.type('html').send(html);
+      });
+    }
+  }
   frontend.use(express.static(root));
   frontend.get(routes, (_req, res) => {
     res.set('X-Robots-Tag', 'noindex').type('html').send(shell);

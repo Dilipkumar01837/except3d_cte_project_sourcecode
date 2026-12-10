@@ -49,6 +49,8 @@ export function MonacoCodeEditor({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const editor = useRef<IEditor | null>(null);
+  const changeHandler = useRef(onChange);
+  changeHandler.current = onChange;
   const [fallback, setFallback] = useState(false);
 
   // Editor is intentionally created once on mount. Language changes are
@@ -73,7 +75,7 @@ export function MonacoCodeEditor({
           tabSize: 2,
         });
         instance.onDidChangeModelContent(() => {
-          onChange(instance.getValue());
+          changeHandler.current(instance.getValue());
         });
         editor.current = instance;
       })

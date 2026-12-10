@@ -34,6 +34,32 @@ describe('production HTML routing', () => {
     );
   });
 
+  it.each([
+    ['/', 'Code to Escape'],
+    ['/login', 'Sign in'],
+    ['/register', 'Create an account'],
+    ['/forgot-password', 'Recover your account'],
+    ['/explore', 'Explore missions'],
+  ])('serves the public page %s to people and crawlers', async (path, heading) => {
+    const response = await request(app).get(path).expect(200);
+    expect(response.text).toContain('<h1>' + heading + '</h1>');
+    expect(response.text).toContain('rel="canonical" href="https://codetoescape.in' + path + '"');
+    expect(response.text).toContain(
+      'property="og:url" content="https://codetoescape.in' + path + '"',
+    );
+    expect(response.text).toContain('summary_large_image');
+    expect(response.text).toContain('property="og:image"');
+    expect(response.text).toContain('name="twitter:image"');
+    expect(response.headers['x-robots-tag']).toBeUndefined();
+    expect(readFileSync(frontend('game-client') + 'public/sitemap.xml', 'utf8')).toContain(
+      '<loc>https://codetoescape.in' + path + '</loc>',
+    );
+    const image = readFileSync(frontend('game-client') + 'public/social-preview.jpg');
+    expect(image.readUInt16BE(0)).toBe(0xffd8);
+    if (path !== '/')
+      expect(response.text).toContain('<title>' + heading + ' — Code to Escape</title>');
+  });
+
   it('serves both route trees on refresh and returns HTML 404s for unknown pages', async () => {
     for (const [name, router, prefix] of [
       ['game-client', 'AppRouter', ''],

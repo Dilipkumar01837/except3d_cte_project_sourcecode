@@ -1,3 +1,4 @@
+import { movementStep } from '../lib/room-geometry';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { WorldDetail, WorldLevel } from '@/features/worlds/lib/world-api';
@@ -18,7 +19,6 @@ import { RoomHUD } from './RoomHUD';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
 import { EscapeRoom3D } from './EscapeRoom3D';
 
-const MOVE_SPEED = 5.5;
 type Direction = 'up' | 'down' | 'left' | 'right';
 type Modal = 'none' | 'clue' | 'terminal' | 'door' | 'complete';
 
@@ -89,6 +89,7 @@ export function EscapeRoom({ world, level, justCleared, onRefresh }: EscapeRoomP
   const pressed = useRef<Set<Direction>>(new Set());
   const rafRef = useRef<number | null>(null);
 
+  const previousFrame = useRef(0);
   const stopLoop = useCallback(() => {
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
@@ -96,39 +97,47 @@ export function EscapeRoom({ world, level, justCleared, onRefresh }: EscapeRoomP
     }
   }, []);
 
-  const step = useCallback(() => {
-    const keys = pressed.current;
-    let dx = 0;
-    let dy = 0;
-    if (keys.has('left')) dx -= MOVE_SPEED;
-    if (keys.has('right')) dx += MOVE_SPEED;
-    if (keys.has('up')) dy -= MOVE_SPEED;
-    if (keys.has('down')) dy += MOVE_SPEED;
+  const step = useCallback(
+    (now: number) => {
+      const elapsed = now - previousFrame.current;
+      previousFrame.current = now;
+      const keys = pressed.current;
+      let dx = 0;
+      let dy = 0;
+      if (keys.has('left')) dx -= 1;
+      if (keys.has('right')) dx += 1;
+      if (keys.has('up')) dy -= 1;
+      if (keys.has('down')) dy += 1;
 
-    if (dx === 0 && dy === 0) {
-      rafRef.current = null;
-      return;
-    }
+      if (dx === 0 && dy === 0) {
+        rafRef.current = null;
+        return;
+      }
 
-    const next = moveWithCollision(
-      playerRef.current,
-      { x: dx, y: dy },
-      ROOM_PLAYER_HALF,
-      config.bounds,
-      config.obstacles,
-    );
-    if (next.x !== playerRef.current.x || next.y !== playerRef.current.y) {
-      playerRef.current = next;
-      setPlayer(next);
-    }
-    rafRef.current = requestAnimationFrame(step);
-  }, [config]);
+      const next = moveWithCollision(
+        playerRef.current,
+        movementStep(dx, dy, elapsed),
+        ROOM_PLAYER_HALF,
+        config.bounds,
+        config.obstacles,
+      );
+      if (next.x !== playerRef.current.x || next.y !== playerRef.current.y) {
+        playerRef.current = next;
+        setPlayer(next);
+      }
+      rafRef.current = requestAnimationFrame(step);
+    },
+    [config],
+  );
 
   const setDirection = useCallback(
     (direction: Direction, isPressed: boolean) => {
       if (isPressed) {
         pressed.current.add(direction);
-        if (!threeEnabled && rafRef.current === null) rafRef.current = requestAnimationFrame(step);
+        if (!threeEnabled && rafRef.current === null) {
+          previousFrame.current = performance.now();
+          rafRef.current = requestAnimationFrame(step);
+        }
       } else {
         pressed.current.delete(direction);
       }
@@ -138,7 +147,12 @@ export function EscapeRoom({ world, level, justCleared, onRefresh }: EscapeRoomP
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (modalRef.current) return;
+      if (
+        modalRef.current ||
+        (event.target instanceof HTMLElement &&
+          (event.target.isContentEditable || event.target.closest('input, textarea, select')))
+      )
+        return;
       const direction = keyToDirection(event.key);
       if (!direction) return;
       event.preventDefault();
@@ -153,10 +167,18 @@ export function EscapeRoom({ world, level, justCleared, onRefresh }: EscapeRoomP
     };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    const onVisibility = () => {
+      if (document.hidden) {
+        onBlur();
+        stopLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('blur', onBlur);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('blur', onBlur);
       stopLoop();
     };

@@ -7,6 +7,7 @@ import { isAxiosError } from 'axios';
  * (statusTone, typeLabel, etc.) are in ChallengePlayerPage-widgets.tsx.
  */
 
+import { useAuthStore } from '@/features/auth/store/auth.store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { io } from 'socket.io-client';
@@ -58,6 +59,32 @@ export function ChallengePlayerPage() {
   const [challenge, setChallenge] = useState<Challenge>();
   const [language, setLanguage] = useState<Language>('PYTHON');
   const [code, setCode] = useState(defaultCode.PYTHON);
+  const playerId = useAuthStore((state) => state.user?.id);
+  const draftKey = useCallback(
+    (lang: Language) => 'cte:draft:' + (playerId ?? '') + ':' + slug + ':' + lang,
+    [playerId, slug],
+  );
+  const restoreDraft = useCallback(
+    (lang: Language, starter: string) => {
+      try {
+        return playerId ? (localStorage.getItem(draftKey(lang)) ?? starter) : starter;
+      } catch {
+        return starter;
+      }
+    },
+    [playerId, draftKey],
+  );
+  const editCode = (value: string) => {
+    setCode(value);
+    try {
+      if (playerId) localStorage.setItem(draftKey(language), value);
+    } catch {
+      /* Editing still works with storage disabled. */
+    }
+  };
+  const [previewController, setPreviewController] = useState<AbortController>();
+  const activeRun = useRef<AbortController | undefined>(undefined);
+  useEffect(() => () => activeRun.current?.abort(), [slug]);
   const completedSubmissionsRef = useRef<Set<string>>(new Set());
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [selected, setSelected] = useState<Submission>();
@@ -120,12 +147,15 @@ export function ChallengePlayerPage() {
     setSelectedDiagnostic(undefined);
     setAiErrorHint(undefined);
     setAiErrorUnavailable(false);
+    let active = true;
     void Promise.all([challengeApi.get(slug), challengeApi.submissions(slug)])
       .then(async ([item, history]) => {
+        if (!active) return;
         setChallenge(item);
         trackEvent('challenge_open', { slug });
         const initial = item.starterCode['PYTHON'] ?? defaultCode['PYTHON'];
-        setCode(initial);
+        setLanguage('PYTHON');
+        setCode(restoreDraft('PYTHON', initial));
         setSubmissions(history);
         setSelected(history[0]);
         // A first visit has no submissions yet; loadDetail treats undefined as
@@ -133,9 +163,12 @@ export function ChallengePlayerPage() {
         await loadDetail(history[0]);
       })
       .catch(() => {
-        setError('Challenge could not be loaded.');
+        if (active) setError('Challenge could not be loaded.');
       });
-  }, [slug, loadDetail]);
+    return () => {
+      active = false;
+    };
+  }, [slug, loadDetail, restoreDraft]);
 
   useEffect(() => {
     if (!selected || terminalStatuses.has(selected.status)) return;
@@ -334,6 +367,8 @@ export function ChallengePlayerPage() {
     setError('');
     setAiErrorHint(undefined);
     setAiErrorUnavailable(false);
+    const controller = new AbortController();
+    activeRun.current = controller;
     try {
       const result = await challengeApi.run(slug, language, code).catch(async (error: unknown) => {
         if (
@@ -343,8 +378,11 @@ export function ChallengePlayerPage() {
         )
           throw error;
         const { previewPython } = await import('../lib/python-preview');
-        return previewPython(code, visibleTests);
+        controller.signal.throwIfAborted();
+        setPreviewController(controller);
+        return previewPython(code, visibleTests, controller.signal);
       });
+      controller.signal.throwIfAborted();
       const nextDiagnostics = result.diagnostics ?? [];
       setRun(result);
       setDiagnostics(nextDiagnostics);
@@ -352,15 +390,20 @@ export function ChallengePlayerPage() {
     } catch {
       setDiagnostics([]);
       setSelectedDiagnostic(undefined);
-      setError('Unable to run against the example cases. The execution service may be offline.');
+      setError(
+        controller.signal.aborted
+          ? 'Preview stopped.'
+          : 'Unable to run against the example cases. The execution service may be offline.',
+      );
     } finally {
+      setPreviewController(undefined);
       setBusy(false);
     }
   };
 
   const chooseLanguage = (next: Language) => {
     setLanguage(next);
-    setCode(challenge?.starterCode[next] ?? defaultCode[next]);
+    setCode(restoreDraft(next, challenge?.starterCode[next] ?? defaultCode[next]));
     setRun(undefined);
     setDiagnostics([]);
     setSelectedDiagnostic(undefined);
@@ -613,7 +656,7 @@ export function ChallengePlayerPage() {
             <button
               className="rounded bg-slate-800 px-3 py-2 text-sm"
               onClick={() => {
-                setCode(challenge.starterCode[language] ?? defaultCode[language]);
+                editCode(challenge.starterCode[language] ?? defaultCode[language]);
                 setRun(undefined);
                 setDiagnostics([]);
                 setSelectedDiagnostic(undefined);
@@ -629,6 +672,17 @@ export function ChallengePlayerPage() {
             >
               {busy ? 'Working…' : 'Run tests'}
             </button>
+            {previewController && (
+              <button
+                type="button"
+                className="rounded bg-slate-700 px-4 py-2 text-sm"
+                onClick={() => {
+                  previewController.abort();
+                }}
+              >
+                Stop preview
+              </button>
+            )}
             <button
               disabled={busy}
               className="rounded bg-brand-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
@@ -659,11 +713,11 @@ export function ChallengePlayerPage() {
           )}
           <div className="min-h-[380px] flex-1">
             <MonacoCodeEditor
-              key={language}
+              key={draftKey(language)}
               value={code}
               language={language}
               fontSize={fontSize}
-              onChange={setCode}
+              onChange={editCode}
               diagnostics={diagnostics}
               revealDiagnostic={selectedDiagnostic}
             />

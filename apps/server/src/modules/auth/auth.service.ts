@@ -38,11 +38,12 @@ async function issueTokenPair(
   email: string,
   role: UserRole,
   family: string,
+  db: Pick<typeof prisma, 'refreshToken'> = prisma,
 ) {
   const rawRefreshToken = generateToken(40);
   const tokenHash = hashToken(rawRefreshToken);
 
-  await prisma.refreshToken.create({
+  await db.refreshToken.create({
     data: {
       userId,
       tokenHash,
@@ -236,23 +237,20 @@ export async function refreshTokens(rawRefreshToken: string) {
     throw Object.assign(new Error('Refresh token is invalid or expired'), { statusCode: 401 });
   }
 
-  // Rotate — revoke used token
-  await prisma.refreshToken.update({ where: { tokenHash }, data: { isRevoked: true } });
-
-  const user = await prisma.user.findUnique({ where: { id: payload.sub } });
-  if (!user || !user.isActive) {
-    throw Object.assign(new Error('User not found'), { statusCode: 401 });
-  }
-
-  const { accessToken, refreshToken: newRefreshToken } = await issueTokenPair(
-    user.id,
-    user.username,
-    user.email,
-    user.role,
-    stored.family,
-  );
-
-  return { accessToken, refreshToken: newRefreshToken };
+  return prisma.$transaction(async (tx) => {
+    const claimed = await tx.refreshToken.updateMany({
+      where: { tokenHash, isRevoked: false, expiresAt: { gt: new Date() } },
+      data: { isRevoked: true },
+    });
+    if (claimed.count !== 1) {
+      throw Object.assign(new Error('Refresh token is invalid or expired'), { statusCode: 401 });
+    }
+    const user = await tx.user.findUnique({ where: { id: payload.sub } });
+    if (!user?.isActive) {
+      throw Object.assign(new Error('User not found'), { statusCode: 401 });
+    }
+    return issueTokenPair(user.id, user.username, user.email, user.role, stored.family, tx);
+  });
 }
 
 // ─────────────────────────────────────────────────────────────────

@@ -84,3 +84,11 @@ export function distance(a: Vec2, b: Vec2): number {
 export function isWithin(player: Vec2, target: Vec2, radius: number): boolean {
   return distance(player, target) <= radius;
 }
+
+/** Preserve the original 60 Hz travel speed and cap catch-up after a stalled frame. */
+export function movementStep(dx: number, dy: number, elapsedMs: number): Vec2 {
+  const length = Math.hypot(dx, dy);
+  if (!length) return { x: 0, y: 0 };
+  const distance = (330 * Math.max(0, Math.min(50, elapsedMs))) / 1000;
+  return { x: (dx * distance) / length, y: (dy * distance) / length };
+}

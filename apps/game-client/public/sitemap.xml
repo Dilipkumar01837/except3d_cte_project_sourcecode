@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://codetoescape.in/</loc></url>
+  <url><loc>https://codetoescape.in/login</loc></url>
+  <url><loc>https://codetoescape.in/register</loc></url>
+  <url><loc>https://codetoescape.in/explore</loc></url>
+  <url><loc>https://codetoescape.in/forgot-password</loc></url>
 </urlset>
