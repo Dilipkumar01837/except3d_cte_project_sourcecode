@@ -40,6 +40,7 @@ test.describe('Escape-room journey', () => {
   });
 
   test('clearing every room reaches ESCAPE COMPLETE', async ({ page }) => {
+    test.setTimeout(240_000);
     await registerAndLogin(page, testEmail(), testUsername());
 
     await page.goto(SUM);

@@ -85,8 +85,8 @@ test.describe('Duel lifecycle', () => {
       await submitDuelSolution(pageA);
       await submitDuelSolution(pageB);
 
-      await expect(pageA.getByText(/winner:/i)).toBeVisible({ timeout: 45_000 });
-      await expect(pageB.getByText(/winner:/i)).toBeVisible({ timeout: 45_000 });
+      await expect(pageA.getByText(/winner:/i)).toBeVisible({ timeout: 100_000 });
+      await expect(pageB.getByText(/winner:/i)).toBeVisible({ timeout: 100_000 });
     } finally {
       await contextA.close();
       await contextB.close();

@@ -105,7 +105,14 @@ test('3D room restores the avatar, accepts touch and arrow input, and saves move
     .first()
     .click();
   const saved = page.waitForRequest(
-    (req) => req.url().includes('/scene/state') && req.method() === 'PUT',
+    (req) => {
+      if (!req.url().includes('/scene/state') || req.method() !== 'PUT') return false;
+      const body = req.postDataJSON() as { playerPosition?: { x: number; z: number } };
+      return Boolean(
+        body.playerPosition && body.playerPosition.x > 0 && body.playerPosition.z > -1.8,
+      );
+    },
+    { timeout: 60_000 },
   );
   const right = page.getByRole('button', { name: 'Move right' });
   await right.dispatchEvent('pointerdown');
