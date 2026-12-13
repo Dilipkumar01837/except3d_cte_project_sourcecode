@@ -1,3 +1,4 @@
+import { env } from '../../config/index.js';
 /**
  * Email Service
  *
@@ -12,7 +13,7 @@
  *   SMTP_SECURE    'true' for port 465 TLS, 'false' for STARTTLS (default: false)
  *   SMTP_USER      SMTP username
  *   SMTP_PASSWORD  SMTP password  ← NEVER log this
- *   EMAIL_FROM     Sender address (default: noreply@code-to-escape.app)
+ *   EMAIL_FROM     Sender address (default: noreply at the APP_URL hostname)
  *
  * A configured SMTP host and credentials enable delivery. Development and test
  * can preview messages on stdout. Production disables recovery until delivery
@@ -106,7 +107,7 @@ function createEmailProvider(): EmailProvider | null {
   if (smtpHost && user && password) {
     const port = Number.parseInt(process.env['SMTP_PORT'] ?? '587', 10);
     const secure = process.env['SMTP_SECURE'] === 'true';
-    const from = process.env['EMAIL_FROM'] ?? 'noreply@code-to-escape.app';
+    const from = process.env['EMAIL_FROM'] ?? `noreply@${new URL(env.appUrl).hostname}`;
     console.log(`[email] Using SmtpEmailProvider → ${smtpHost}:${String(port)}`);
     return new SmtpEmailProvider({ host: smtpHost, port, secure, user, password, from });
   }
@@ -152,7 +153,7 @@ export function buildWelcomeEmail(
 ): Pick<EmailMessage, 'subject' | 'html' | 'text'> {
   return {
     subject: 'Welcome to Code to Escape!',
-    text: `Welcome, ${username}!\n\nYour adventure begins now. Complete coding challenges, earn XP, and climb the leaderboard.\n\nStart playing: https://code-to-escape.app\n\nGood luck!`,
+    text: `Welcome, ${username}!\n\nYour adventure begins now. Complete coding challenges, earn XP, and climb the leaderboard.\n\nStart playing: ${env.appUrl}\n\nGood luck!`,
     html: `
 <!DOCTYPE html>
 <html>
@@ -160,7 +161,7 @@ export function buildWelcomeEmail(
   <div style="max-width:480px;margin:0 auto;background:#1e293b;border-radius:12px;padding:32px;border:1px solid #334155">
     <h1 style="color:#38bdf8;margin-top:0">Welcome, ${username}! 🎮</h1>
     <p>Your coding adventure begins now. Solve challenges, earn XP, and escape the worlds of Code to Escape.</p>
-    <a href="https://code-to-escape.app" style="display:inline-block;background:#0ea5e9;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;margin:16px 0">Start Playing</a>
+    <a href="${env.appUrl}" style="display:inline-block;background:#0ea5e9;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;margin:16px 0">Start Playing</a>
     <p style="color:#94a3b8;font-size:14px">Good luck on your journey!</p>
   </div>
 </body>
