@@ -1,3 +1,4 @@
+import { getAccessToken } from '@/shared/lib/session';
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import { Link, useNavigate } from 'react-router-dom';
@@ -30,7 +31,7 @@ export function DuelLobbyPage() {
   useEffect(() => {
     const socket = io('/', {
       auth: (authenticate) => {
-        authenticate({ token: localStorage.getItem('access_token') });
+        authenticate({ token: getAccessToken() });
       },
     });
     socket.on('connect', () => {

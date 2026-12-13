@@ -59,7 +59,8 @@ export function AppLayout() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [confirmingLogout, setConfirmingLogout] = useState(false);
-  const { isAuthenticated, user, logout } = useAuthStore();
+  const { status, user, logout } = useAuthStore();
+  const isAuthenticated = status === 'authed';
   const userId = user?.id;
   const navigate = useNavigate();
   const { pathname } = useLocation();

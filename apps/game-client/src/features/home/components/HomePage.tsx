@@ -28,7 +28,7 @@ const mechanics = [
 ] as const;
 
 export function HomePage() {
-  const signedIn = useAuthStore((state) => state.isAuthenticated);
+  const signedIn = useAuthStore((state) => state.status === 'authed');
   const destination = signedIn ? '/worlds' : '/register';
   const [answer, setAnswer] = useState('');
   const [feedback, setFeedback] = useState('');

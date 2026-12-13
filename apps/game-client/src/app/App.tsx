@@ -1,3 +1,4 @@
+import { useAuthStore } from '@/features/auth/store/auth.store';
 import { useEffect } from 'react';
 import { publicPage, pageTitle, SITE_ORIGIN } from '@code-to-escape/shared';
 import { BrowserRouter, useLocation } from 'react-router-dom';
@@ -36,6 +37,9 @@ function PageMetadata() {
 }
 
 export function App() {
+  useEffect(() => {
+    void useAuthStore.getState().loadUser();
+  }, []);
   return (
     <ErrorBoundary>
       <BrowserRouter>

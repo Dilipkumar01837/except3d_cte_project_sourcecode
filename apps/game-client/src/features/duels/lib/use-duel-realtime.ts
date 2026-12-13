@@ -1,3 +1,4 @@
+import { getAccessToken } from '@/shared/lib/session';
 import { io, type Socket } from 'socket.io-client';
 import { useEffect, useRef, useState } from 'react';
 import type { Language } from '@/features/challenges/lib/challenge-api';
@@ -50,11 +51,11 @@ export function useDuelRealtime(
   const [messages, setMessages] = useState<Array<{ userId: string; message: string }>>([]);
 
   useEffect(() => {
-    const token = localStorage.getItem('access_token');
+    const token = getAccessToken();
     if (!token || !duelId) return;
     const socket = io('/duel', {
       auth: (authenticate) => {
-        authenticate({ token: localStorage.getItem('access_token') });
+        authenticate({ token: getAccessToken() });
       },
     });
     socketRef.current = socket;

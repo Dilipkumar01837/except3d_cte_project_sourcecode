@@ -1,3 +1,4 @@
+import { getAccessToken } from '@/shared/lib/session';
 import { GameSoundToggle } from '@/shared/components/GameSoundToggle';
 import { playGameSound } from '@/shared/lib/game-sound';
 import { isAxiosError } from 'axios';
@@ -181,7 +182,7 @@ export function ChallengePlayerPage() {
   }, [refreshSubmissions, selected]);
 
   useEffect(() => {
-    const token = localStorage.getItem('access_token');
+    const token = getAccessToken();
     if (!token || !slug) return;
 
     const socket = io({ auth: { token } });

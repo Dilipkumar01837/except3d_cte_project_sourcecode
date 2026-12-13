@@ -1,3 +1,4 @@
+import { getAccessToken, clearSession } from '@/shared/lib/session';
 import { apiClient } from '@/shared/lib/api-client';
 import type { TelemetryEventName } from '@code-to-escape/shared';
 
@@ -33,7 +34,7 @@ export async function sendTelemetryEvents(
   sessionId: string,
   events: TelemetryEventInput[],
 ): Promise<void> {
-  const token = localStorage.getItem('access_token');
+  const token = getAccessToken();
   const response = await fetch('/api/v1/telemetry/events', {
     method: 'POST',
     headers: {
@@ -44,5 +45,6 @@ export async function sendTelemetryEvents(
     credentials: 'include',
     keepalive: true,
   });
+  if (response.status === 401) clearSession();
   if (!response.ok) throw new Error(`Telemetry rejected with status ${String(response.status)}`);
 }

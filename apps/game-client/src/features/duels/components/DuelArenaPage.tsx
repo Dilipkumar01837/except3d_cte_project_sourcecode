@@ -1,3 +1,4 @@
+import { getAccessToken } from '@/shared/lib/session';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MonacoCodeEditor } from '@/features/challenges/components/MonacoCodeEditor';
@@ -36,7 +37,7 @@ export function DuelArenaPage() {
 
   const userId = (() => {
     try {
-      const token = localStorage.getItem('access_token');
+      const token = getAccessToken();
       return token
         ? (JSON.parse(atob(token.split('.')[1] ?? '')) as { sub?: string }).sub
         : undefined;

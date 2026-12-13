@@ -64,7 +64,9 @@ export async function initTelemetry(userId: string): Promise<void> {
   if (initializedForUser === userId) return;
   initializedForUser = userId;
   try {
-    applyTelemetryConsent(await getTelemetryConsent());
+    const consent = await getTelemetryConsent();
+    if (initializedForUser !== userId) return;
+    applyTelemetryConsent(consent);
   } catch {
     // Consent could not be read; leave telemetry disabled and allow a retry.
     initializedForUser = null;
@@ -77,6 +79,8 @@ export async function initTelemetry(userId: string): Promise<void> {
 
 /** Stops collection immediately, e.g. on logout or when consent is withdrawn. */
 export function resetTelemetry(): void {
+  if (timer) clearInterval(timer);
+  timer = null;
   enabled = false;
   buffer = [];
   initializedForUser = null;

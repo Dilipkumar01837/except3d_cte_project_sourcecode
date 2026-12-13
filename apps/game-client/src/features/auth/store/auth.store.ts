@@ -1,9 +1,12 @@
+import { resetTelemetry } from '@/shared/lib/telemetry';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { authApi } from '@/shared/lib/auth-api';
 import type { AuthState, UserProfile } from '@/shared/types/auth';
 
 interface AuthActions {
+  status: 'checking' | 'authed' | 'anon';
+  clearSession: () => void;
   login: (email: string, password: string) => Promise<void>;
   register: (data: {
     email: string;
@@ -30,6 +33,7 @@ interface AuthActions {
 }
 
 type AuthStore = AuthState & AuthActions;
+let loadingUser: Promise<void> | undefined;
 
 function extractErrorMessage(err: unknown, fallback: string): string {
   if (typeof err !== 'object' || err === null) return fallback;
@@ -55,6 +59,17 @@ function extractErrorMessage(err: unknown, fallback: string): string {
 export const useAuthStore = create<AuthStore>()(
   persist(
     (set, get) => ({
+      status: 'anon',
+      clearSession: () => {
+        resetTelemetry();
+        set({
+          user: null,
+          accessToken: null,
+          isAuthenticated: false,
+          status: 'anon',
+          isLoading: false,
+        });
+      },
       user: null,
       accessToken: null,
       isAuthenticated: false,
@@ -69,8 +84,7 @@ export const useAuthStore = create<AuthStore>()(
         set({ isLoading: true, error: null });
         try {
           const { accessToken, user } = await authApi.login({ email, password });
-          localStorage.setItem('access_token', accessToken);
-          set({ user, accessToken, isAuthenticated: true, isLoading: false });
+          set({ user, accessToken, isAuthenticated: true, status: 'authed', isLoading: false });
         } catch (err: unknown) {
           set({ error: extractErrorMessage(err, 'Login failed'), isLoading: false });
           throw err;
@@ -81,8 +95,7 @@ export const useAuthStore = create<AuthStore>()(
         set({ isLoading: true, error: null });
         try {
           const { accessToken, user } = await authApi.register(data);
-          localStorage.setItem('access_token', accessToken);
-          set({ user, accessToken, isAuthenticated: true, isLoading: false });
+          set({ user, accessToken, isAuthenticated: true, status: 'authed', isLoading: false });
         } catch (err: unknown) {
           set({ error: extractErrorMessage(err, 'Registration failed'), isLoading: false });
           throw err;
@@ -93,25 +106,30 @@ export const useAuthStore = create<AuthStore>()(
         try {
           await authApi.logout();
         } finally {
-          localStorage.removeItem('access_token');
-          set({ user: null, accessToken: null, isAuthenticated: false });
+          get().clearSession();
         }
       },
 
-      loadUser: async () => {
-        const { accessToken, user } = get();
-        if (!accessToken) return;
-        // Only block the UI on the initial session hydrate — background refreshes
-        // must not flip isLoading or ProtectedRoute will unmount its children.
-        const isInitialLoad = !user;
-        if (isInitialLoad) set({ isLoading: true });
-        try {
-          const fetchedUser = await authApi.getMe();
-          set({ user: fetchedUser, isAuthenticated: true, isLoading: false });
-        } catch {
-          localStorage.removeItem('access_token');
-          set({ user: null, accessToken: null, isAuthenticated: false, isLoading: false });
-        }
+      loadUser: () => {
+        if (loadingUser) return loadingUser;
+        loadingUser = (async () => {
+          const { accessToken, user } = get();
+          if (!accessToken) return;
+          // Only block the UI on the initial session hydrate — background refreshes
+          // must not flip isLoading or ProtectedRoute will unmount its children.
+          const isInitialLoad = !user;
+          if (isInitialLoad) set({ isLoading: true });
+          try {
+            const fetchedUser = await authApi.getMe();
+            if (!get().accessToken) return;
+            set({ user: fetchedUser, isAuthenticated: true, status: 'authed', isLoading: false });
+          } catch {
+            get().clearSession();
+          }
+        })().finally(() => {
+          loadingUser = undefined;
+        });
+        return loadingUser;
       },
 
       updateProfile: async (data) => {
@@ -128,6 +146,17 @@ export const useAuthStore = create<AuthStore>()(
     }),
     {
       name: 'auth-store',
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<AuthState> | undefined;
+        const accessToken = typeof saved?.accessToken === 'string' ? saved.accessToken : null;
+        return {
+          ...current,
+          accessToken,
+          user: null,
+          isAuthenticated: false,
+          status: accessToken ? 'checking' : 'anon',
+        };
+      },
       partialize: (state) => ({
         accessToken: state.accessToken,
         user: state.user,

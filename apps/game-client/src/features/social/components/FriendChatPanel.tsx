@@ -1,3 +1,4 @@
+import { getAccessToken } from '@/shared/lib/session';
 import { useEffect, useState, type SyntheticEvent } from 'react';
 import { io } from 'socket.io-client';
 import { socialApi, type SocialMessage, type SocialUser } from '../lib/social-api';
@@ -26,7 +27,7 @@ export function FriendChatPanel({ friend, currentUserId, onClose }: FriendChatPa
     let active = true;
     const socket = io('/', {
       auth: (authenticate) => {
-        authenticate({ token: localStorage.getItem('access_token') });
+        authenticate({ token: getAccessToken() });
       },
     });
 

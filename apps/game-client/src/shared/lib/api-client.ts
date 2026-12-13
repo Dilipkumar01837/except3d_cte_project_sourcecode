@@ -1,3 +1,4 @@
+import { getAccessToken, setAccessToken, clearSession } from './session';
 import axios, { type InternalAxiosRequestConfig } from 'axios';
 
 export const apiClient = axios.create({
@@ -8,7 +9,7 @@ export const apiClient = axios.create({
 
 // Attach access token to every request
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('access_token');
+  const token = getAccessToken();
   if (token) {
     config.headers['Authorization'] = `Bearer ${token}`;
   }
@@ -48,6 +49,7 @@ apiClient.interceptors.response.use(
       !originalRequest._retry &&
       !isAuthEndpoint(originalRequest.url)
     ) {
+      originalRequest._retry = true;
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({
@@ -70,15 +72,14 @@ apiClient.interceptors.response.use(
           { withCredentials: true },
         );
         const newToken = data.data.accessToken;
-        localStorage.setItem('access_token', newToken);
+        setAccessToken(newToken);
         processQueue(null, newToken);
         originalRequest.headers['Authorization'] = `Bearer ${newToken}`;
         return await apiClient(originalRequest);
       } catch (refreshError) {
         const err = refreshError instanceof Error ? refreshError : new Error(String(refreshError));
         processQueue(err, null);
-        localStorage.removeItem('access_token');
-        window.location.href = '/login';
+        clearSession();
         return await Promise.reject(err);
       } finally {
         isRefreshing = false;
