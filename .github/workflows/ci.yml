@@ -235,6 +235,8 @@ jobs:
         run: pnpm db:seed
 
       - name: Build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
         run: pnpm build
 
       - name: Install Playwright browser
