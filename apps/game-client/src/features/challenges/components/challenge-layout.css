@@ -1,0 +1,19 @@
+
+.challenge-workspace { width: 100%; min-width: 0; container-type: inline-size; }
+.challenge-grid > section { min-width: 0; }
+.challenge-workspace header > div { flex-wrap: wrap; }
+.challenge-workspace header > div > div { min-width: 0; }
+.cinematic-site #main-content .challenge-workspace header h1 {
+  font-size: clamp(1.25rem, 2.5vw, 2rem); line-height: 1.2; overflow-wrap: anywhere;
+}
+.challenge-workspace article, .challenge-workspace aside { overflow-wrap: anywhere; }
+.challenge-workspace pre { max-width: 100%; overflow-x: auto; }
+.challenge-editor-surface { height: clamp(280px, 48dvh, 560px); }
+.challenge-workspace aside { top: 0; max-height: 100dvh; }
+@container (min-width: 980px) {
+  .challenge-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+}
+@media (max-width: 480px) {
+  .challenge-grid { padding: .5rem; gap: .75rem; }
+  .challenge-grid > section:first-child { padding: .875rem; }
+}

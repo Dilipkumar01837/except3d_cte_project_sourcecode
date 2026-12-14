@@ -1,3 +1,5 @@
+import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker';
+import TypeScriptWorker from 'monaco-editor/language/typescript/ts.worker.js?worker';
 import { useEffect, useRef, useState } from 'react';
 import type * as MonacoNamespace from 'monaco-editor';
 import type { ExecutionDiagnostic, Language } from '../lib/challenge-api';
@@ -22,6 +24,13 @@ let loader: Promise<typeof MonacoNamespace> | undefined;
 
 function loadMonaco(): Promise<typeof MonacoNamespace> {
   if (!loader) {
+    self.MonacoEnvironment = {
+      getWorker(_moduleId: string, label: string) {
+        return label === 'typescript' || label === 'javascript'
+          ? new TypeScriptWorker()
+          : new EditorWorker();
+      },
+    };
     loader = import('monaco-editor').catch((err: unknown) => {
       loader = undefined; // allow retry
       throw err;

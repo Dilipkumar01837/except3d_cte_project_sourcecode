@@ -165,12 +165,12 @@ export function AppLayout() {
             {APP_NAME}
           </Link>
           <ThemeSwitcher />
-          <nav aria-label="Primary navigation" className="hidden items-center gap-5 md:flex">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-5 xl:flex">
             {links.map((link) => (
               <NavigationLink key={link.to} {...link} />
             ))}
           </nav>
-          <div className="hidden items-center gap-3 md:flex">
+          <div className="hidden items-center gap-3 xl:flex">
             {isAuthenticated ? (
               <>
                 <button
@@ -279,7 +279,7 @@ export function AppLayout() {
             onClick={() => {
               setMenuOpen((open) => !open);
             }}
-            className="rounded-lg border border-white/10 p-2 md:hidden"
+            className="rounded-lg border border-white/10 p-2 xl:hidden"
           >
             <span className="block h-0.5 w-5 bg-slate-200" />
             <span className="mt-1 block h-0.5 w-5 bg-slate-200" />
@@ -292,7 +292,7 @@ export function AppLayout() {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              className="overflow-hidden border-t border-white/10 bg-slate-950 px-5 py-4 md:hidden"
+              className="overflow-hidden border-t border-white/10 bg-slate-950 px-5 py-4 xl:hidden"
             >
               <div className="flex flex-col gap-4">
                 {links.map((link) => (

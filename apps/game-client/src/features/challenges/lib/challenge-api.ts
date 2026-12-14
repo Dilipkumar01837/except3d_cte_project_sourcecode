@@ -182,13 +182,13 @@ export const challengeApi = {
     sourceCode: string,
     hintType?: AiHintResult['hintType'],
   ): Promise<AiHintResult> {
-    return dataOf<{ hint: AiHintResult }>(
+    return dataOf<AiHintResult>(
       await apiClient.post(`/challenges/${encodeURIComponent(slug)}/hints/ai`, {
         language,
         sourceCode,
         hintType,
       }),
-    ).hint;
+    );
   },
   async aiErrorHint(
     slug: string,

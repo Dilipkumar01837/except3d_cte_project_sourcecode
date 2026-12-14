@@ -1,3 +1,4 @@
+import './challenge-layout.css';
 import { getAccessToken } from '@/shared/lib/session';
 import { GameSoundToggle } from '@/shared/components/GameSoundToggle';
 import { playGameSound } from '@/shared/lib/game-sound';
@@ -464,7 +465,7 @@ export function ChallengePlayerPage() {
   // URL directly, show the door rather than the editor.
   if (room && !room.isCompleted && room.access !== 'OPEN') {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100">
+      <div className="challenge-workspace min-h-screen bg-slate-950 text-slate-100">
         <header className="border-b border-slate-800 px-4 py-3">
           <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4">
             <Link to={`/worlds/${room.worldId}`} className="text-sm text-brand-500">
@@ -500,7 +501,7 @@ export function ChallengePlayerPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="challenge-workspace min-h-screen bg-slate-950 text-slate-100">
       <header className="border-b border-slate-800 px-4 py-3">
         <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4">
           <div>
@@ -582,7 +583,7 @@ export function ChallengePlayerPage() {
         </div>
       )}
 
-      <main className="mx-auto grid max-w-[1600px] gap-4 p-4 xl:grid-cols-[minmax(360px,0.8fr)_minmax(520px,1.2fr)]">
+      <main className="challenge-grid mx-auto grid w-full max-w-[1600px] min-w-0 gap-4 p-4">
         <section className="space-y-5 overflow-auto rounded-xl border border-slate-800 bg-slate-900 p-5 xl:max-h-[calc(100vh-110px)]">
           {room && (
             <div className="rounded-lg border border-cyan-300/20 bg-cyan-300/[.05] p-3">
@@ -629,7 +630,7 @@ export function ChallengePlayerPage() {
             ))}
           </section>
         </section>
-        <section className="relative flex min-h-[680px] flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+        <section className="challenge-editor relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
           <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 p-3">
             <select
               aria-label="Language"
@@ -718,7 +719,7 @@ export function ChallengePlayerPage() {
               {typeGuidance(challenge.type)}
             </p>
           )}
-          <div className="min-h-[380px] flex-1">
+          <div className="challenge-editor-surface min-w-0">
             <MonacoCodeEditor
               key={draftKey(language)}
               value={code}
