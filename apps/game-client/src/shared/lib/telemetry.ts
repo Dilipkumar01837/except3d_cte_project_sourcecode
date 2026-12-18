@@ -13,7 +13,9 @@ let enabled = false;
 let buffer: TelemetryEventInput[] = [];
 let timer: ReturnType<typeof setInterval> | null = null;
 let initializedForUser: string | null = null;
-const sessionId = createSessionId();
+let sessionId = '';
+let generation = 0;
+let pending: Promise<void> | undefined;
 
 function createSessionId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -49,40 +51,47 @@ export async function flushTelemetry(): Promise<void> {
 
 /** Applies a consent decision fetched from the server (initial load or toggle). */
 export function applyTelemetryConsent(consent: TelemetryConsent): void {
-  const wasEnabled = enabled;
-  enabled = consent.optIn;
-  if (enabled && !wasEnabled) {
-    trackEvent('session_start');
-  }
-}
-
-/**
- * Loads consent for the signed-in player and starts periodic flushing. Safe to
- * call on every render; it only does work when the user changes.
- */
-export async function initTelemetry(userId: string): Promise<void> {
-  if (initializedForUser === userId) return;
-  initializedForUser = userId;
-  try {
-    const consent = await getTelemetryConsent();
-    if (initializedForUser !== userId) return;
-    applyTelemetryConsent(consent);
-  } catch {
-    // Consent could not be read; leave telemetry disabled and allow a retry.
-    initializedForUser = null;
+  generation++;
+  pending = undefined;
+  if (!consent.optIn) {
+    stopCollection();
     return;
   }
-  if (!timer) {
-    timer = setInterval(() => void flushTelemetry(), FLUSH_INTERVAL_MS);
-  }
+  if (enabled) return;
+  enabled = true;
+  sessionId = createSessionId();
+  trackEvent('session_start');
+  timer = setInterval(() => void flushTelemetry(), FLUSH_INTERVAL_MS);
 }
 
-/** Stops collection immediately, e.g. on logout or when consent is withdrawn. */
-export function resetTelemetry(): void {
+/** Concurrent route changes wait for the same consent decision. */
+export async function initTelemetry(userId: string): Promise<void> {
+  if (initializedForUser === userId) return pending;
+  resetTelemetry();
+  initializedForUser = userId;
+  const request = generation;
+  pending = getTelemetryConsent()
+    .then((consent) => {
+      if (request === generation) applyTelemetryConsent(consent);
+    })
+    .catch(() => {
+      if (request === generation) resetTelemetry();
+    });
+  return pending;
+}
+
+function stopCollection(): void {
   if (timer) clearInterval(timer);
   timer = null;
   enabled = false;
   buffer = [];
+  sessionId = '';
+}
+
+export function resetTelemetry(): void {
+  generation++;
+  pending = undefined;
+  stopCollection();
   initializedForUser = null;
 }
 

@@ -31,7 +31,9 @@ it('refreshes once and retries using the token in the store', async () => {
 });
 
 it('clears a failed session without navigating', async () => {
-  vi.spyOn(axios, 'post').mockRejectedValue(new Error('expired refresh'));
+  vi.spyOn(axios, 'post').mockRejectedValue(
+    Object.assign(new AxiosError('expired refresh'), { response: { status: 401 } }),
+  );
   apiClient.defaults.adapter = async (config) => {
     await Promise.resolve();
     throw new AxiosError('expired', 'ERR_BAD_REQUEST', config, undefined, {
@@ -49,4 +51,27 @@ it('clears a failed session without navigating', async () => {
     status: 'anon',
     isAuthenticated: false,
   });
+});
+
+it('shares refresh and keeps the session when the replay fails', async () => {
+  const refresh = vi
+    .spyOn(axios, 'post')
+    .mockResolvedValue({ data: { data: { accessToken: 'new' } } });
+  apiClient.defaults.adapter = async (config) => {
+    await Promise.resolve();
+    const status = config.headers.Authorization === 'Bearer old' ? 401 : 503;
+    throw new AxiosError('request failed', undefined, config, undefined, {
+      status,
+      statusText: 'failed',
+      headers: {},
+      config,
+      data: {},
+    });
+  };
+  const calls = [apiClient.get('/auth/me'), apiClient.get('/player/profile')];
+  await Promise.all(
+    calls.map((call) => expect(call).rejects.toMatchObject({ response: { status: 503 } })),
+  );
+  expect(refresh).toHaveBeenCalledTimes(1);
+  expect(useAuthStore.getState().accessToken).toBe('new');
 });

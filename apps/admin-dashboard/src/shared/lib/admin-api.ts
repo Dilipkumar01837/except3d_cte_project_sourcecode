@@ -315,7 +315,7 @@ export const adminApi = {
           recentSubmissionVolume: number;
           queuedCount: number;
         };
-        queue: { depth: number };
+        queue: { depth: number | null };
         env: { nodeEnv: string; port: number; version: string };
         uptime: number;
       }>,

@@ -1,3 +1,4 @@
+import { levelProgress } from '../level-progress';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '@/features/auth/store/auth.store';
@@ -113,8 +114,7 @@ export function DashboardPage() {
   if (!user) return null;
 
   const profile = user.profile;
-  const xpForNextLevel = profile ? profile.level * 100 : 100;
-  const xpProgress = profile ? Math.min(Math.round((profile.xp / xpForNextLevel) * 100), 100) : 0;
+  const { target, remaining, percent } = levelProgress(profile?.level ?? 1, profile?.xp ?? 0);
   const rank = profile?.rank ?? 'BEGINNER';
   const rankStyle = RANK_STYLES[rank] ?? RANK_STYLES['BEGINNER'] ?? 'border-slate-500/30';
   const world = WORLD_CONFIGS[profile?.currentWorld ?? ''] ?? {
@@ -141,10 +141,10 @@ export function DashboardPage() {
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="grid gap-6 lg:grid-cols-[1.4fr_1fr]"
+        className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]"
       >
         {/* Player card */}
-        <GlassPanel className="relative overflow-hidden p-6 sm:p-8">
+        <GlassPanel className="relative min-w-0 overflow-hidden p-4 sm:p-8">
           <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
             <div
               className="grid h-16 w-16 shrink-0 place-items-center rounded-xl text-xl font-black text-black"
@@ -154,7 +154,7 @@ export function DashboardPage() {
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="font-mono text-sm text-slate-400">@{user.username}</p>
+                <p className="break-all font-mono text-sm text-slate-400">@{user.username}</p>
                 <span
                   className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${rankStyle}`}
                 >
@@ -167,17 +167,26 @@ export function DashboardPage() {
               </p>
               {profile && (
                 <div className="mt-5">
-                  <div className="mb-2 flex justify-between text-xs font-medium text-slate-400">
+                  <div className="mb-2 flex flex-wrap gap-1 justify-between text-xs font-medium text-slate-300">
                     <span>Progress to level {profile.level + 1}</span>
                     <span className="text-slate-200">
-                      {profile.xp.toLocaleString()} / {xpForNextLevel.toLocaleString()} XP
+                      {profile.xp.toLocaleString()} / {target.toLocaleString()} XP
                     </span>
                   </div>
-                  <div className="h-2.5 overflow-hidden rounded-full bg-slate-950/80 ring-1 ring-white/10">
+                  <div
+                    role="progressbar"
+                    aria-label="Level progress"
+                    aria-valuenow={percent}
+                    className="h-2.5 overflow-hidden rounded-full bg-slate-950/80 ring-1 ring-white/10"
+                  >
                     <div
-                      className="h-full rounded-sm transition-all duration-700"
-                      style={{ width: `${String(xpProgress)}%`, background: world.accent }}
+                      className="h-full rounded-sm motion-safe:transition-[width] duration-700"
+                      style={{ width: `${String(percent)}%`, background: world.accent }}
                     />
+                  </div>
+                  <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs tabular-nums text-slate-300">
+                    <span>{remaining.toLocaleString()} XP to next level</span>
+                    <strong>{percent}%</strong>
                   </div>
                 </div>
               )}
@@ -233,7 +242,7 @@ export function DashboardPage() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.05 }}
-          className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+          className="grid grid-cols-2 gap-3 xl:grid-cols-4"
         >
           <StatTile label="Level" value={profile.level} accent="cyan" />
           <StatTile label="Total XP" value={profile.xp.toLocaleString()} accent="amber" />

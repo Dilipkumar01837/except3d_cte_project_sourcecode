@@ -67,6 +67,8 @@ export function AppLayout() {
   useEffect(() => {
     if (!userId || !isAuthenticated) return;
     let cancelled = false;
+    const focused = () => document.visibilityState === 'visible' && document.hasFocus();
+    let active = focused();
     let previous = performance.now();
     void initTelemetry(userId).then(() => {
       if (!cancelled) trackEvent('feature_visit', { path: pathname });
@@ -75,7 +77,7 @@ export function AppLayout() {
       const now = performance.now();
       const seconds = Math.min(30, Math.max(0, (now - previous) / 1000));
       previous = now;
-      if (document.visibilityState === 'visible' && document.hasFocus()) {
+      if (active && seconds >= 0.5) {
         trackEvent('feature_time', {
           path: pathname,
           seconds: Math.round(seconds),
@@ -84,7 +86,9 @@ export function AppLayout() {
       }
     };
     const resetClock = () => {
-      previous = performance.now();
+      tick();
+      active = focused();
+      if (!active) void flushTelemetry();
     };
     document.addEventListener('visibilitychange', resetClock);
     window.addEventListener('focus', resetClock);
@@ -104,11 +108,7 @@ export function AppLayout() {
   const initials = (user?.profile?.displayName ?? user?.username ?? 'P').slice(0, 1).toUpperCase();
 
   useEffect(() => {
-    if (isAuthenticated && userId) {
-      void initTelemetry(userId);
-    } else {
-      resetTelemetry();
-    }
+    if (!isAuthenticated || !userId) resetTelemetry();
   }, [isAuthenticated, userId]);
 
   useEffect(() => {

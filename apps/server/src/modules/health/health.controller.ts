@@ -31,15 +31,10 @@ export async function getReadiness(_req: Request, res: Response): Promise<void> 
 
   // Code runner (lightweight TCP check via fetch)
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => {
-      ctrl.abort();
-    }, 2_000);
     const runnerRes = await fetch(`${env.codeRunnerUrl}/health`, {
       headers: { Authorization: `Bearer ${env.codeRunnerToken}` },
-      signal: ctrl.signal,
+      signal: AbortSignal.timeout(2_000),
     });
-    clearTimeout(timer);
     checks['codeRunner'] = runnerRes.ok
       ? { status: 'ok' }
       : { status: 'degraded', message: `Runner returned ${String(runnerRes.status)}` };
@@ -51,7 +46,10 @@ export async function getReadiness(_req: Request, res: Response): Promise<void> 
     checks['codeRunner'].message =
       'Docker unavailable. Python uses the built-in WebAssembly grader.';
   }
-  const allOk = Object.values(checks).every((c) => c.status === 'ok');
+  const allOk = Object.entries(checks).every(
+    ([service, check]) =>
+      check.status === 'ok' || (service === 'codeRunner' && portablePythonEnabled()),
+  );
 
   res.status(allOk ? 200 : 503).json({
     status: allOk ? 'ready' : 'degraded',

@@ -49,6 +49,44 @@ describe('Consent-gated telemetry', () => {
     await prisma.user.deleteMany({ where: { email: { in: emails } } }).catch(() => undefined);
   });
 
+  it('returns bounded admin reports and excludes source code from the overview', async () => {
+    const overview = await request(app)
+      .get('/api/v1/admin/overview')
+      .set('Authorization', auth(admin.accessToken))
+      .expect(200);
+    const stats = body<{ recentSubmissions: Record<string, unknown>[] }>(overview).data;
+    for (const submission of stats.recentSubmissions) {
+      expect(Object.keys(submission).sort()).toEqual([
+        'challenge',
+        'createdAt',
+        'id',
+        'score',
+        'status',
+        'user',
+      ]);
+    }
+    const list = await request(app)
+      .get('/api/v1/admin/users?page=-2&limit=1.5')
+      .set('Authorization', auth(admin.accessToken))
+      .expect(200);
+    const detail = await request(app)
+      .get('/api/v1/admin/users/' + player.user.id)
+      .set('Authorization', auth(admin.accessToken))
+      .expect(200);
+    expect(list.body).toMatchObject({ data: { page: 1, limit: 20 } });
+    for (const response of [list, detail]) {
+      expect(response.text).not.toMatch(/passwordHash|emailVerifyToken|resetPassword|oauthId/);
+    }
+    await request(app)
+      .get('/api/v1/admin/activity?page=999999999999')
+      .set('Authorization', auth(admin.accessToken))
+      .expect(400);
+    await request(app)
+      .get('/api/v1/admin/system')
+      .set('Authorization', auth(admin.accessToken))
+      .expect(200);
+  });
+
   it('requires authentication', async () => {
     const res = await request(app)
       .post('/api/v1/telemetry/events')

@@ -17,16 +17,7 @@ apiClient.interceptors.request.use((config) => {
 });
 
 // Auto-refresh on 401
-let isRefreshing = false;
-let failedQueue: Array<{ resolve: (token: string) => void; reject: (err: Error) => void }> = [];
-
-function processQueue(error: Error | null, token: string | null) {
-  for (const prom of failedQueue) {
-    if (error) prom.reject(error);
-    else if (token) prom.resolve(token);
-  }
-  failedQueue = [];
-}
+let refreshing: Promise<string> | undefined;
 
 type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
@@ -50,40 +41,44 @@ apiClient.interceptors.response.use(
       !isAuthEndpoint(originalRequest.url)
     ) {
       originalRequest._retry = true;
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({
-            resolve: (token) => {
-              originalRequest.headers['Authorization'] = `Bearer ${token}`;
-              resolve(apiClient(originalRequest));
-            },
-            reject,
-          });
-        });
+      const previous = getAccessToken();
+      if (originalRequest.headers.Authorization !== (previous ? 'Bearer ' + previous : undefined)) {
+        throw error;
       }
-
-      originalRequest._retry = true;
-      isRefreshing = true;
-
-      try {
-        const { data } = await axios.post<{ data: { accessToken: string } }>(
+      // Only the refresh itself can invalidate a session. A failed replay is a normal API error.
+      refreshing ??= axios
+        .post<{ data: { accessToken: string } }>(
           '/api/v1/auth/refresh',
           {},
-          { withCredentials: true },
-        );
-        const newToken = data.data.accessToken;
-        setAccessToken(newToken);
-        processQueue(null, newToken);
-        originalRequest.headers['Authorization'] = `Bearer ${newToken}`;
-        return await apiClient(originalRequest);
-      } catch (refreshError) {
-        const err = refreshError instanceof Error ? refreshError : new Error(String(refreshError));
-        processQueue(err, null);
-        clearSession();
-        return await Promise.reject(err);
-      } finally {
-        isRefreshing = false;
-      }
+          {
+            withCredentials: true,
+            timeout: 30_000,
+          },
+        )
+        .then(({ data }) => {
+          if (getAccessToken() !== previous) throw new Error('Session changed');
+          const token = data.data.accessToken;
+          if (!token) throw new Error('Missing access token');
+          setAccessToken(token);
+          return token;
+        })
+        .catch((reason: unknown) => {
+          if (
+            axios.isAxiosError(reason) &&
+            reason.response?.status === 401 &&
+            getAccessToken() === previous
+          ) {
+            clearSession();
+          }
+          throw reason instanceof Error ? reason : new Error('Refresh failed');
+        })
+        .finally(() => {
+          refreshing = undefined;
+        });
+      const token = await refreshing;
+      if (getAccessToken() !== token) throw new Error('Session changed');
+      originalRequest.headers.Authorization = 'Bearer ' + token;
+      return apiClient(originalRequest);
     }
 
     return Promise.reject(error instanceof Error ? error : new Error(String(error)));

@@ -101,8 +101,10 @@ function actingRole(req: Request): UserRole {
 }
 
 function qNum(req: Request, key: string, def: number, max?: number): number {
-  const val = Number(req.query[key]) || def;
-  return max ? Math.min(val, max) : val;
+  const raw = qStr(req, key);
+  const val = Number(raw);
+  if (!Number.isSafeInteger(val) || val < 1) return def;
+  return Math.min(val, max ?? 20_000_000);
 }
 
 function qStr(req: Request, key: string): string | undefined {
@@ -136,11 +138,11 @@ export async function getSystemStatus(_req: Request, res: Response): Promise<voi
 
   // Redis health
   let redisOk = false;
-  let queueDepth = 0;
+  let queueDepth: number | null = null;
   try {
     await redis.ping();
-    redisOk = true;
     queueDepth = await redis.llen('cte:execution:queue');
+    redisOk = true;
   } catch {
     /* ignore */
   }
@@ -148,15 +150,10 @@ export async function getSystemStatus(_req: Request, res: Response): Promise<voi
   // Code runner health
   let runnerOk = false;
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => {
-      ctrl.abort();
-    }, 2_000);
     const r = await fetch(`${env.codeRunnerUrl}/health`, {
       headers: { Authorization: `Bearer ${env.codeRunnerToken}` },
-      signal: ctrl.signal,
+      signal: AbortSignal.timeout(2_000),
     });
-    clearTimeout(timer);
     runnerOk = r.ok;
   } catch {
     /* ignore */

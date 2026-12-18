@@ -52,6 +52,7 @@ export function createHttpServer() {
         select: { isActive: true, role: true },
       })
       .then((user) => {
+        if (!socket.connected) return;
         if (!user || !user.isActive) {
           socket.disconnect(true);
           return;

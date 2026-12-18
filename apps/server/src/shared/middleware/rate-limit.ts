@@ -40,8 +40,9 @@ export const authRateLimit = limiter({
 
 export const generalRateLimit = limiter({
   name: 'general',
-  windowMs: 15 * 60 * 1000,
-  max: RELAXED ? 10_000 : 100,
+  // Polling and opted-in activity batches must leave capacity for gameplay.
+  windowMs: 60 * 1000,
+  max: RELAXED ? 10_000 : 60,
   message: 'Too many requests, please try again later.',
 });
 

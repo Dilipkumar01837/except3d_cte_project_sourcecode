@@ -1,4 +1,4 @@
-import { getAccessToken, clearSession } from '@/shared/lib/session';
+import { getAccessToken } from '@/shared/lib/session';
 import { apiClient } from '@/shared/lib/api-client';
 import type { TelemetryEventName } from '@code-to-escape/shared';
 
@@ -45,6 +45,5 @@ export async function sendTelemetryEvents(
     credentials: 'include',
     keepalive: true,
   });
-  if (response.status === 401) clearSession();
   if (!response.ok) throw new Error(`Telemetry rejected with status ${String(response.status)}`);
 }

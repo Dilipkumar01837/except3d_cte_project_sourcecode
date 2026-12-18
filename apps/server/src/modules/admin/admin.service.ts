@@ -51,7 +51,7 @@ export async function getOverviewStats() {
     prisma.gameLevel.count(),
     prisma.achievement.count(),
     prisma.user.findMany({
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: 5,
       select: {
         id: true,
@@ -64,9 +64,13 @@ export async function getOverviewStats() {
       },
     }),
     prisma.submission.findMany({
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: 5,
-      include: {
+      select: {
+        id: true,
+        status: true,
+        score: true,
+        createdAt: true,
         user: { select: { username: true } },
         challenge: { select: { title: true, slug: true } },
       },
@@ -97,6 +101,20 @@ export async function getOverviewStats() {
 // Users
 // ─────────────────────────────────────────────────────────────────
 
+// Keep credentials, reset tokens and provider identifiers out of admin responses.
+const accountFields = {
+  id: true,
+  email: true,
+  username: true,
+  role: true,
+  isActive: true,
+  createdAt: true,
+  updatedAt: true,
+  emailVerified: true,
+  authProvider: true,
+  avatarUrl: true,
+} as const;
+
 export async function listUsers(page: number, limit: number, search?: string, role?: string) {
   const where = {
     ...(search
@@ -117,8 +135,11 @@ export async function listUsers(page: number, limit: number, search?: string, ro
       where,
       skip: (page - 1) * limit,
       take: limit,
-      orderBy: { createdAt: 'desc' },
-      include: { profile: { select: { displayName: true, level: true, xp: true, rank: true } } },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: {
+        ...accountFields,
+        profile: { select: { displayName: true, level: true, xp: true, rank: true } },
+      },
     }),
     prisma.user.count({ where }),
   ]);
@@ -129,9 +150,14 @@ export async function listUsers(page: number, limit: number, search?: string, ro
 export async function getUserById(id: string) {
   const user = await prisma.user.findUnique({
     where: { id },
-    include: {
+    select: {
+      ...accountFields,
       profile: true,
-      sessions: { where: { isActive: true }, take: 5, orderBy: { lastSeenAt: 'desc' } },
+      sessions: {
+        where: { isActive: true, expiresAt: { gt: new Date() } },
+        take: 5,
+        orderBy: { lastSeenAt: 'desc' },
+      },
       loginHistory: { take: 10, orderBy: { createdAt: 'desc' } },
     },
   });

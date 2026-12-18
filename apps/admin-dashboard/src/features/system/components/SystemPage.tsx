@@ -12,7 +12,7 @@ interface SystemStatusData {
     recentSubmissionVolume: number;
     queuedCount: number;
   };
-  queue: { depth: number };
+  queue: { depth: number | null };
   env: { nodeEnv: string; port: number; version: string };
   uptime: number;
 }
@@ -33,7 +33,7 @@ function ServiceCard({
     <div
       className={`rounded-xl border ${ok ? 'border-emerald-500/20' : unavailable ? 'border-red-500/20' : 'border-slate-600/50'} bg-slate-900 p-5`}
     >
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap gap-2 items-center justify-between">
         <p className="text-sm font-semibold text-white">{label}</p>
         <span
           className={`h-2.5 w-2.5 rounded-full ${ok ? 'bg-emerald-400' : unavailable ? 'bg-red-400' : 'bg-slate-400'}`}
@@ -83,25 +83,27 @@ export function SystemPage() {
         setLoading(false);
       })
       .catch(() => {
-        setError('Failed to load system status.');
+        setError('Refresh failed. Any figures shown are from the last successful check.');
         setLoading(false);
       });
   };
 
   useEffect(() => {
     refresh();
-    const interval = window.setInterval(refresh, 30_000);
+    const interval = window.setInterval(() => {
+      if (!document.hidden) refresh();
+    }, 30_000);
     return () => {
       window.clearInterval(interval);
     };
   }, []);
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="p-4 sm:p-6 space-y-6">
+      <div className="flex flex-wrap gap-2 items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-white">System Status</h1>
-          <p className="mt-1 text-sm text-slate-400">Live infrastructure and service health</p>
+          <p className="mt-1 text-sm text-slate-400">Service checks refresh every 30 seconds</p>
         </div>
         <button
           type="button"
@@ -126,7 +128,7 @@ export function SystemPage() {
           {/* Services */}
           <div>
             <h2 className="mb-3 text-sm font-semibold text-slate-300">Services</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {Object.entries(status.services).map(([name, svc]) => (
                 <ServiceCard
                   key={name}
@@ -163,7 +165,7 @@ export function SystemPage() {
                 label="In Queue / Running"
                 value={status.stats.queuedCount.toLocaleString()}
               />
-              <StatCard label="Queue Depth (Redis)" value={status.queue.depth} />
+              <StatCard label="Queue Depth (Redis)" value={status.queue.depth ?? 'Unknown'} />
               <StatCard label="Uptime" value={formatUptime(status.uptime)} />
             </div>
           </div>

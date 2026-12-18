@@ -132,3 +132,12 @@ Audit date: 2 December 2026. File references identify the affected implementatio
 Workspace lint and type checks passed. Session refresh success and failure regression tests passed (2/2). The full backend suite passed 236 tests with one local Docker request timeout, followed by a dedicated runner retry. Client and runner unit suites passed 20 tests each. Browser regression execution and the guided tutorial backlog remain pending. Production deployment was subsequently authorized by the user. APP_URL determines welcome-email destinations and the default sender domain; EMAIL_FROM can override the sender. No schema migration is introduced.
 
 Release follow-up: all eight production build tasks passed. The isolated Docker retry passed all 12 contract tests. Final player lint has zero errors and six existing Fast Refresh warnings. Browser session and console regressions remain unexecuted.
+
+## 19 December 2026 follow-up
+
+- High ? Admin account list and detail queries in `admin.service.ts` included credential fields. Both select explicit account fields. The overview also excludes submitted code. Activity and account pagination are bounded.
+- High ? The player and admin API interceptors treated a failed replay as a revoked session. Refresh is shared, time-limited and separated from replay. Background telemetry no longer signs out a player.
+- High ? Consented activity could cross an account switch or survive withdrawal. The client discards pending events and stale consent reads, rotates the session ID and records elapsed foreground time on blur. Delivery at page exit remains best effort.
+- Medium ? Dashboard XP now uses the execution worker's quadratic level boundaries. The admin overview supports refresh and reports its last update. Queue depth is unknown on Redis failure. Readiness distinguishes optional Docker from required infrastructure.
+- Coverage ? `route-access.test.ts` checks anonymous responses for 122 protected route declarations and both Docker fallback modes. `frontend-routing.test.ts` checks HTML deep links and unknown routes. These checks do not exercise every authenticated operation.
+- Operations ? Before release the custom domain returned HTTP 502 with Render's no-deploy header. The local Neon connection has three accounts. Verify the active service and database identity before any data maintenance. No records were migrated or copied during this audit.

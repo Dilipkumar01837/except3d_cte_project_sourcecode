@@ -22,7 +22,8 @@ export async function activityReport(req: Request, res: Response): Promise<void>
     !Number.isFinite(from.getTime()) ||
     !Number.isFinite(to.getTime()) ||
     from > to ||
-    !Number.isInteger(page) ||
+    !Number.isSafeInteger(page) ||
+    page > 2_000_000 ||
     page < 1
   ) {
     sendError(res, 400, 'VALIDATION_ERROR', 'Invalid date range or page');
