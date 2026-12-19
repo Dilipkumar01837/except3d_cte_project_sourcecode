@@ -599,3 +599,9 @@ Code to Escape is a web-only, responsive platform. The implemented scope include
 ## License
 
 Private — graduation project.
+
+## Re-enable multi-language grading
+
+With `PYTHON_WASM_GRADER=true`, Python remains available when the Docker runner is offline. To enable the other languages, deploy the image built from `docker/code-runner` as a separate service on a Docker-capable host with the sandbox images installed. Set the same private `CODE_RUNNER_TOKEN` on the runner and API. Set `CODE_RUNNER_URL` on the API and worker to the runner's base URL and give the worker the same token. Keep these settings out of browser builds.
+
+After the runner passes its health check, allow 30 seconds for the cached status to expire. Confirm that `GET /api/v1/challenges/languages` lists the expected languages in `data.available` and check `/api/v1/health/readiness`. Each challenge still requires its own supported language.
