@@ -30,7 +30,7 @@ export function ForestEnv({
     <>
       <color attach="background" args={['#030f09']} />
       <fog attach="fog" args={['#030f09', 14, 30]} />
-      <ambientLight intensity={0.35} color="#7fffd4" />
+      <hemisphereLight intensity={1.55} color="#fff3e1" groundColor="#7586ac" />
       <directionalLight
         castShadow
         position={[5, 10, 4]}
@@ -124,7 +124,7 @@ export function CyberEnv({
     <>
       <color attach="background" args={['#050010']} />
       <fog attach="fog" args={['#050010', 14, 30]} />
-      <ambientLight intensity={0.2} color="#7b2fff" />
+      <hemisphereLight intensity={1.55} color="#fff3e1" groundColor="#7586ac" />
       <directionalLight
         castShadow
         position={[-4, 8, 5]}
@@ -210,7 +210,7 @@ export function IceEnv({
     <>
       <color attach="background" args={['#020c1b']} />
       <fog attach="fog" args={['#020c1b', 12, 26]} />
-      <ambientLight intensity={0.5} color="#bfdbfe" />
+      <hemisphereLight intensity={1.55} color="#fff3e1" groundColor="#7586ac" />
       <directionalLight
         castShadow
         position={[3, 10, 5]}
@@ -299,7 +299,7 @@ export function LavaEnv({
     <>
       <color attach="background" args={['#120302']} />
       <fog attach="fog" args={['#120302', 10, 24]} />
-      <ambientLight intensity={0.25} color="#ff5500" />
+      <hemisphereLight intensity={1.55} color="#fff3e1" groundColor="#7586ac" />
       <directionalLight
         castShadow
         position={[2, 9, 4]}
@@ -390,7 +390,7 @@ export function SpaceEnv({
   return (
     <>
       <color attach="background" args={['#000208']} />
-      <ambientLight intensity={0.15} color="#60a5fa" />
+      <hemisphereLight intensity={1.55} color="#fff3e1" groundColor="#7586ac" />
       <directionalLight
         castShadow
         position={[0, 12, 3]}

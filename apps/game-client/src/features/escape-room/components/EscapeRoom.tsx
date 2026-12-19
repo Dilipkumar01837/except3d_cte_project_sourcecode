@@ -1,3 +1,4 @@
+import { MissionCircuit } from '@/shared/components/MissionCircuit';
 import { movementStep } from '../lib/room-geometry';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -308,6 +309,14 @@ export function EscapeRoom({ world, level, justCleared, onRefresh }: EscapeRoomP
       />
 
       <main className="mx-auto max-w-6xl px-4 py-5">
+        {level.challenge && (
+          <MissionCircuit
+            cleared={state.isCompleted}
+            key={level.id}
+            slug={level.challenge.slug}
+            onCode={startChallenge}
+          />
+        )}
         <div className="mb-3 flex justify-end gap-2">
           <GameSoundToggle />
           <button

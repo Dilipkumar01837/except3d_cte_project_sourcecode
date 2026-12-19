@@ -353,43 +353,11 @@ export function AppLayout() {
           )}
         </AnimatePresence>
       </header>
-      {isAuthenticated && (
-        <aside className="fixed bottom-0 left-0 top-12 z-30 hidden w-56 border-r border-ink-border bg-ink-surface px-3 py-4 lg:block">
-          <p className="px-3 pb-3 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">
-            Workspace
-          </p>
-          <nav aria-label="Workspace navigation" className="space-y-1">
-            {privateLinks.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                className={({ isActive }) =>
-                  `block rounded-md px-3 py-2 text-sm ${isActive ? 'bg-amber-400/10 text-amber-300' : 'text-zinc-400 hover:bg-ink-elevated hover:text-zinc-100'}`
-                }
-              >
-                {link.label}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="mt-8 border-t border-ink-border pt-4">
-            <button
-              type="button"
-              onClick={() => {
-                setCommandOpen(true);
-              }}
-              className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs text-zinc-500 hover:bg-ink-elevated hover:text-zinc-200"
-            >
-              <span>Command palette</span>
-              <kbd className="font-mono">⌘K</kbd>
-            </button>
-          </div>
-        </aside>
-      )}
       <main
         id="main-content"
         tabIndex={-1}
         data-section={pathname.split('/')[1] || 'home'}
-        className={isAuthenticated ? 'lg:pl-56' : ''}
+        className="min-w-0"
       >
         <Outlet />
       </main>

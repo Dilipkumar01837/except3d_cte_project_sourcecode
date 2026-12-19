@@ -101,6 +101,7 @@ function difficultyDots(level: number) {
 export function WorldsPage() {
   const { user } = useAuthStore();
   const [worlds, setWorlds] = useState<WorldSummary[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   const playerXp = user?.profile?.xp ?? 0;
@@ -113,13 +114,17 @@ export function WorldsPage() {
       })
       .catch(() => {
         setError('Worlds are unavailable right now.');
+      })
+      .finally(() => {
+        setLoading(false);
       });
   }, []);
 
   return (
     <PlayerPageShell title="Choose your next world" maxWidth="7xl">
       {error && <p className="mb-6 text-sm text-rose-300">{error}</p>}
-      {!error && worlds.length === 0 && (
+      {loading && <p role="status">Loading worlds...</p>}
+      {!loading && !error && worlds.length === 0 && (
         <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center text-slate-400">
           No published worlds are available yet.
         </div>
@@ -138,8 +143,7 @@ export function WorldsPage() {
               transition={{ delay: index * 0.06 }}
               className={`cinematic-world-card relative overflow-hidden rounded-2xl border transition hover:scale-[1.015] ${unlocked ? biome.borderUnlocked : biome.borderLocked} ${unlocked ? '' : 'opacity-80'}`}
               style={{
-                background: biome.gradient,
-                backgroundImage: `linear-gradient(0deg, #080808 0%, #111111dd 52%, #08080855 100%), url(${world.imageUrl || '/shadow-forest.webp'})`,
+                backgroundImage: `linear-gradient(0deg, #080808 0%, #111111dd 52%, #08080855 100%), ${world.imageUrl ? 'url(' + world.imageUrl + ')' : biome.gradient}`,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
               }}
@@ -153,7 +157,7 @@ export function WorldsPage() {
               </span>
 
               <div className="relative p-6">
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className={`text-xs font-bold uppercase tracking-[.18em] ${biome.badge}`}>
                       World {String(index + 1)}

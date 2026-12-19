@@ -1,3 +1,4 @@
+import { MissionCircuit } from '@/shared/components/MissionCircuit';
 import './challenge-layout.css';
 import { getAccessToken } from '@/shared/lib/session';
 import { GameSoundToggle } from '@/shared/components/GameSoundToggle';
@@ -585,6 +586,12 @@ export function ChallengePlayerPage() {
 
       <main className="challenge-grid mx-auto grid w-full max-w-[1600px] min-w-0 gap-4 p-4">
         <section className="space-y-5 overflow-auto rounded-xl border border-slate-800 bg-slate-900 p-5 xl:max-h-[calc(100vh-110px)]">
+          <MissionCircuit
+            results={run?.results.map((item) => item.passed)}
+            cleared={isAccepted}
+            key={slug}
+            slug={slug}
+          />
           {room && (
             <div className="rounded-lg border border-cyan-300/20 bg-cyan-300/[.05] p-3">
               <p className="text-[11px] font-bold tracking-[.18em] text-cyan-200 uppercase">
