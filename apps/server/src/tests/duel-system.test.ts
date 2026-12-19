@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { resetProbe } from '../modules/challenges/languages.js';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import { ProgrammingLanguage } from '@prisma/client';
 import { createApp } from '../app/create-app.js';
@@ -77,6 +78,29 @@ describe('Duel lobby and submissions', () => {
     if (challengeId)
       await prisma.challenge.delete({ where: { id: challengeId } }).catch(() => undefined);
     await prisma.user.deleteMany({ where: { email: { in: emails } } }).catch(() => undefined);
+  });
+
+  it('blocks direct and ranked creation when grading is offline', async () => {
+    resetProbe();
+    vi.stubEnv('PYTHON_WASM_GRADER', 'false');
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    try {
+      await request(app)
+        .post('/api/v1/duels')
+        .set('Authorization', auth(first.accessToken))
+        .send({ challengeId })
+        .expect(404);
+      await request(app)
+        .post('/api/v1/social/matchmaking')
+        .set('Authorization', auth(first.accessToken))
+        .send({ challengeId })
+        .expect(422);
+      expect(await prisma.duelMatch.count({ where: { challengeId } })).toBe(0);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+      resetProbe();
+    }
   });
 
   it('creates and lists an open duel', async () => {

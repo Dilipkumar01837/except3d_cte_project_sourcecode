@@ -1,3 +1,4 @@
+import { loadLanguages, reason } from '@/features/challenges/lib/languages';
 import { getAccessToken } from '@/shared/lib/session';
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
@@ -9,6 +10,7 @@ import { trackEvent } from '@/shared/lib/telemetry';
 import { socialApi } from '@/features/social/lib/social-api';
 
 export function DuelLobbyPage() {
+  const [available, setAvailable] = useState<Awaited<ReturnType<typeof loadLanguages>>>([]);
   const [challenges, setChallenges] = useState<ChallengeSummary[]>([]);
   const [duels, setDuels] = useState<Duel[]>([]);
   const [challengeId, setChallengeId] = useState('');
@@ -19,13 +21,22 @@ export function DuelLobbyPage() {
   const navigate = useNavigate();
 
   const load = async () => {
-    const [availableChallenges, openDuels] = await Promise.all([
+    const [availableChallenges, openDuels, languages] = await Promise.all([
       challengeApi.list(),
       duelApi.list(),
+      loadLanguages(),
     ]);
+    setAvailable(languages);
     setChallenges(availableChallenges);
     setDuels(openDuels);
-    setChallengeId((current) => current || availableChallenges[0]?.id || '');
+    setChallengeId(
+      (current) =>
+        availableChallenges.find(
+          (c) => c.id === current && !reason(c.supportedLanguages, languages),
+        )?.id ||
+        availableChallenges.find((c) => !reason(c.supportedLanguages, languages))?.id ||
+        '',
+    );
   };
 
   useEffect(() => {
@@ -142,8 +153,12 @@ export function DuelLobbyPage() {
             className="min-w-0 flex-1 rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-slate-200"
           >
             {challenges.map((challenge) => (
-              <option key={challenge.id} value={challenge.id}>
-                {challenge.title}
+              <option
+                disabled={Boolean(reason(challenge.supportedLanguages, available))}
+                key={challenge.id}
+                value={challenge.id}
+              >
+                {challenge.title} {reason(challenge.supportedLanguages, available)}
               </option>
             ))}
           </select>
@@ -197,12 +212,14 @@ export function DuelLobbyPage() {
                 className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[.035] p-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
-                  <p className="font-semibold text-white">{duel.challenge.title}</p>
+                  <p className="font-semibold text-white">
+                    {duel.challenge.title} {reason(duel.challenge.supportedLanguages, available)}
+                  </p>
                   <p className="mt-1 text-xs text-slate-400">Hosted by @{duel.creator.username}</p>
                 </div>
                 <button
                   type="button"
-                  disabled={busy}
+                  disabled={busy || Boolean(reason(duel.challenge.supportedLanguages, available))}
                   onClick={() => {
                     void join(duel.id);
                   }}

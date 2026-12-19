@@ -1,3 +1,4 @@
+import { getGradableLanguages } from '../challenges/languages.js';
 import type { Request, Response } from 'express';
 import type { HealthStatus } from '@code-to-escape/types';
 import { prisma } from '../../shared/lib/prisma.js';
@@ -29,23 +30,15 @@ export async function getReadiness(_req: Request, res: Response): Promise<void> 
     checks['redis'] = { status: 'degraded', message: 'Redis unreachable' };
   }
 
-  // Code runner (lightweight TCP check via fetch)
-  try {
-    const runnerRes = await fetch(`${env.codeRunnerUrl}/health`, {
-      headers: { Authorization: `Bearer ${env.codeRunnerToken}` },
-      signal: AbortSignal.timeout(2_000),
-    });
-    checks['codeRunner'] = runnerRes.ok
-      ? { status: 'ok' }
-      : { status: 'degraded', message: `Runner returned ${String(runnerRes.status)}` };
-  } catch {
-    checks['codeRunner'] = { status: 'degraded', message: 'Code runner unreachable' };
-  }
-
-  if (checks['codeRunner'].status === 'degraded' && portablePythonEnabled()) {
-    checks['codeRunner'].message =
-      'Docker unavailable. Python uses the built-in WebAssembly grader.';
-  }
+  const languages = await getGradableLanguages();
+  checks['codeRunner'] = languages.unavailable.length
+    ? {
+        status: 'degraded',
+        message:
+          languages.unavailable.map((item) => item.reason).join(' ') +
+          (portablePythonEnabled() ? ' Python uses the built-in WebAssembly grader.' : ''),
+      }
+    : { status: 'ok' };
   const allOk = Object.entries(checks).every(
     ([service, check]) =>
       check.status === 'ok' || (service === 'codeRunner' && portablePythonEnabled()),
@@ -54,6 +47,7 @@ export async function getReadiness(_req: Request, res: Response): Promise<void> 
   res.status(allOk ? 200 : 503).json({
     status: allOk ? 'ready' : 'degraded',
     checks,
+    languages,
     meta: { timestamp: new Date().toISOString(), env: env.nodeEnv },
   });
 }

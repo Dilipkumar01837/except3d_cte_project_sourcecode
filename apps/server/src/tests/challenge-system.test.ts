@@ -1,3 +1,4 @@
+import { resetProbe } from '../modules/challenges/languages.js';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../app/create-app.js';
@@ -100,7 +101,7 @@ describe('Challenge system repair — admin CRUD + security + runs', () => {
         difficulty: 'EASY',
         type: 'ALGORITHMS',
         tags: ['test'],
-        supportedLanguages: ['PYTHON'],
+        supportedLanguages: ['PYTHON', 'JAVA'],
         xpReward: 100,
         timeLimitMs: 2000,
         memoryLimitMb: 128,
@@ -576,6 +577,45 @@ describe('Challenge system repair — admin CRUD + security + runs', () => {
       .send({ language: 'PYTHON', sourceCode: 'print(1)' });
     expect(res.status).toBe(429);
     expect(body(res).error?.code).toBe('HINT_QUOTA_EXCEEDED');
+  });
+
+  it('rejects offline Java before writes and still runs Python through WASM', async () => {
+    const snapshot = async () =>
+      Promise.all([
+        prisma.submission.count({ where: { userId: playerId } }),
+        prisma.profile.findUnique({ where: { userId: playerId }, select: { xp: true } }),
+        prisma.userLearningProfile.findUnique({ where: { userId: playerId } }),
+      ]);
+    const before = await snapshot();
+    resetProbe();
+    vi.stubEnv('PYTHON_WASM_GRADER', 'true');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockRejectedValue(new Error('private-token https://internal.invalid')),
+    );
+    try {
+      for (const action of ['runs', 'submissions']) {
+        const res = await request(app)
+          .post('/api/v1/challenges/' + slug + '/' + action)
+          .set('Authorization', auth(playerToken))
+          .send({ language: 'JAVA', sourceCode: 'class Main {}' })
+          .expect(422);
+        expect(res.body).toMatchObject({
+          error: { code: 'LANGUAGE_UNAVAILABLE', available: ['PYTHON'] },
+        });
+        expect(res.text).not.toMatch(/internal|private-token/);
+      }
+      expect(await snapshot()).toEqual(before);
+      await request(app)
+        .post('/api/v1/challenges/' + slug + '/runs')
+        .set('Authorization', auth(playerToken))
+        .send({ language: 'PYTHON', sourceCode: 'print(1)' })
+        .expect(200);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+      resetProbe();
+    }
   });
 
   it('POST /:slug/runs executes only visible cases and does not persist', async () => {

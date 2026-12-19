@@ -1,3 +1,4 @@
+import { loadLanguages, reason } from '../lib/languages';
 import { motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -11,7 +12,15 @@ const difficultyStyle: Record<string, string> = {
   HARD: 'bg-rose-400/15 text-rose-200',
 };
 
-function ChallengeCard({ challenge, index }: { challenge: ChallengeSummary; index: number }) {
+function ChallengeCard({
+  challenge,
+  index,
+  offline,
+}: {
+  offline: string;
+  challenge: ChallengeSummary;
+  index: number;
+}) {
   const { isAuthenticated } = useAuthStore();
   const language = challenge.supportedLanguages[0]?.replace('_', ' ') ?? 'Multiple languages';
   const minutes = Math.max(5, Math.ceil(challenge.timeLimitMs / 60000) * 5);
@@ -59,18 +68,26 @@ function ChallengeCard({ challenge, index }: { challenge: ChallengeSummary; inde
           <p className="mt-1 text-slate-500">progress</p>
         </div>
       </div>
-      <Link
-        to={isAuthenticated ? `/challenges/${challenge.slug}` : '/login'}
-        className="mt-5 flex items-center justify-between text-sm font-bold text-cyan-200"
-      >
-        {isAuthenticated ? 'Start challenge' : 'Sign in to start'}{' '}
-        <span className="transition group-hover:translate-x-1">→</span>
-      </Link>
+      {offline ? (
+        <p className="text-sm">{offline}</p>
+      ) : (
+        <Link
+          to={isAuthenticated ? `/challenges/${challenge.slug}` : '/login'}
+          className="mt-5 flex items-center justify-between text-sm font-bold text-cyan-200"
+        >
+          {isAuthenticated ? 'Start challenge' : 'Sign in to start'}{' '}
+          <span className="transition group-hover:translate-x-1">→</span>
+        </Link>
+      )}
     </motion.article>
   );
 }
 
 export function ChallengeListPage() {
+  const [available, setAvailable] = useState<Awaited<ReturnType<typeof loadLanguages>>>([]);
+  useEffect(() => {
+    void loadLanguages().then(setAvailable);
+  }, []);
   const [challenges, setChallenges] = useState<ChallengeSummary[]>([]);
   const [query, setQuery] = useState('');
   const [difficulty, setDifficulty] = useState<(typeof difficulties)[number]>('ALL');
@@ -216,7 +233,12 @@ export function ChallengeListPage() {
             </div>
             <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {featured.map((challenge, index) => (
-                <ChallengeCard key={challenge.id} challenge={challenge} index={index} />
+                <ChallengeCard
+                  offline={reason(challenge.supportedLanguages, available)}
+                  key={challenge.id}
+                  challenge={challenge}
+                  index={index}
+                />
               ))}
             </div>
             <div className="mt-14">
@@ -226,7 +248,12 @@ export function ChallengeListPage() {
               <h2 className="mt-2 text-2xl font-bold">Keep exploring</h2>
               <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {filtered.slice(3, visibleCount).map((challenge, index) => (
-                  <ChallengeCard key={challenge.id} challenge={challenge} index={index} />
+                  <ChallengeCard
+                    offline={reason(challenge.supportedLanguages, available)}
+                    key={challenge.id}
+                    challenge={challenge}
+                    index={index}
+                  />
                 ))}
               </div>
               {visibleCount < filtered.length && (

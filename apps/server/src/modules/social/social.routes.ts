@@ -1,3 +1,4 @@
+import { canGradeDuel } from '../duels/duel.service.js';
 import { Router, type IRouter } from 'express';
 import { z } from 'zod';
 import { authenticate } from '../../shared/middleware/authenticate.js';
@@ -239,6 +240,15 @@ socialRouter.post(
     const challengeId = typeof body.challengeId === 'string' ? body.challengeId : '';
     if (!userId || !challengeId) {
       sendError(res, 422, 'VALIDATION_ERROR', 'challengeId is required');
+      return;
+    }
+    if (!(await canGradeDuel(challengeId))) {
+      sendError(
+        res,
+        422,
+        'LANGUAGE_UNAVAILABLE',
+        'Grading for this challenge is temporarily unavailable.',
+      );
       return;
     }
     sendSuccess(res, await enqueueMatch(userId, challengeId), 202);

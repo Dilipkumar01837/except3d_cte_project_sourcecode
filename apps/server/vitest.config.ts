@@ -6,6 +6,7 @@ export default defineConfig({
     environment: 'node',
     env: {
       NODE_ENV: 'test',
+      PYTHON_WASM_GRADER: 'true',
     },
     include: ['src/tests/**/*.test.ts'],
     // Tests run sequentially to avoid DB race conditions

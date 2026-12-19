@@ -1,3 +1,9 @@
+import {
+  loadLanguages,
+  initialLanguage,
+  languageOptions,
+  reason,
+} from '@/features/challenges/lib/languages';
 import { getAccessToken } from '@/shared/lib/session';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -26,6 +32,7 @@ export function DuelArenaPage() {
   const { duelId = '' } = useParams();
   const [duel, setDuel] = useState<Duel>();
   const [challenge, setChallenge] = useState<Challenge>();
+  const [available, setAvailable] = useState<Language[]>();
   const [language, setLanguage] = useState<Language>('PYTHON');
   const [code, setCode] = useState(defaultCode.PYTHON);
   const [submission, setSubmission] = useState<Submission>();
@@ -100,9 +107,16 @@ export function DuelArenaPage() {
       .then(async (item) => {
         setDuel(item);
         setWinnerId(item.winnerId ?? undefined);
-        const challengeItem = await challengeApi.get(item.challenge.slug);
+        const [challengeItem, languages] = await Promise.all([
+          challengeApi.get(item.challenge.slug),
+          loadLanguages(),
+        ]);
+        setAvailable(languages);
         setChallenge(challengeItem);
-        const nextLanguage = challengeItem.supportedLanguages[0] ?? 'PYTHON';
+        const nextLanguage =
+          initialLanguage(challengeItem.supportedLanguages, languages) ??
+          challengeItem.supportedLanguages[0] ??
+          'PYTHON';
         setLanguage(nextLanguage);
         setCode(challengeItem.starterCode[nextLanguage] ?? defaultCode[nextLanguage]);
       })
@@ -202,15 +216,18 @@ export function DuelArenaPage() {
               }}
               className="rounded-lg bg-slate-800 px-3 py-2 text-sm text-slate-200"
             >
-              {challenge.supportedLanguages.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
+              {languageOptions(challenge.supportedLanguages, available).map(
+                ({ value: item, label, disabled }) => (
+                  <option key={item} value={item} disabled={disabled}>
+                    {label}
+                  </option>
+                ),
+              )}
             </select>
+            {reason(challenge.supportedLanguages, available)}
             <button
               type="button"
-              disabled={busy || duel.status !== 'ACTIVE'}
+              disabled={busy || available?.includes(language) === false || duel.status !== 'ACTIVE'}
               onClick={() => {
                 void submit();
               }}

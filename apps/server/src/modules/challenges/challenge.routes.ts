@@ -1,3 +1,4 @@
+import { getGradableLanguages } from '../challenges/languages.js';
 import { Router, type IRouter } from 'express';
 import { authenticate, optionalAuthenticate } from '../../shared/middleware/authenticate.js';
 import { asyncHandler } from '../../shared/middleware/error-handler.js';
@@ -18,6 +19,12 @@ import {
 import { aiHintRateLimit, submissionRateLimit } from '../../shared/middleware/rate-limit.js';
 
 export const challengeRouter: IRouter = Router();
+challengeRouter.get(
+  '/languages',
+  asyncHandler(async (_req, res) => {
+    res.json({ data: await getGradableLanguages() });
+  }),
+);
 challengeRouter.get('/', asyncHandler(listChallenges));
 challengeRouter.get('/:slug', optionalAuthenticate, asyncHandler(getChallenge));
 // Literal path segments (ai, ai-error, ai/:hintId/feedback) must be registered

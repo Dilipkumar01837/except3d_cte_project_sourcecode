@@ -30,7 +30,7 @@ for (const dir of readdirSync(modules, { withFileTypes: true })) {
       if (
         base === '/health' ||
         (base === '/auth' && !['/me', '/profile', '/account'].includes(path)) ||
-        (base === '/challenges' && method === 'get' && ['/', '/:slug'].includes(path))
+        (base === '/challenges' && method === 'get' && ['/', '/:slug', '/languages'].includes(path))
       )
         continue;
       protectedRoutes.push([method, '/api/v1' + base + path.replace(/:\w+/g, '1')]);

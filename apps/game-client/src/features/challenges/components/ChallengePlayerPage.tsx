@@ -1,3 +1,4 @@
+import { loadLanguages, initialLanguage, languageOptions, reason } from '../lib/languages';
 import { MissionCircuit } from '@/shared/components/MissionCircuit';
 import './challenge-layout.css';
 import { getAccessToken } from '@/shared/lib/session';
@@ -62,6 +63,7 @@ const terminalStatuses = new Set([
 export function ChallengePlayerPage() {
   const { slug = '' } = useParams();
   const [challenge, setChallenge] = useState<Challenge>();
+  const [available, setAvailable] = useState<Language[]>();
   const [language, setLanguage] = useState<Language>('PYTHON');
   const [code, setCode] = useState(defaultCode.PYTHON);
   const playerId = useAuthStore((state) => state.user?.id);
@@ -153,14 +155,18 @@ export function ChallengePlayerPage() {
     setAiErrorHint(undefined);
     setAiErrorUnavailable(false);
     let active = true;
-    void Promise.all([challengeApi.get(slug), challengeApi.submissions(slug)])
-      .then(async ([item, history]) => {
+    void Promise.all([challengeApi.get(slug), challengeApi.submissions(slug), loadLanguages()])
+      .then(async ([item, history, languages]) => {
         if (!active) return;
         setChallenge(item);
         trackEvent('challenge_open', { slug });
-        const initial = item.starterCode['PYTHON'] ?? defaultCode['PYTHON'];
-        setLanguage('PYTHON');
-        setCode(restoreDraft('PYTHON', initial));
+        setAvailable(languages);
+        const next =
+          initialLanguage(item.supportedLanguages, languages) ??
+          item.supportedLanguages[0] ??
+          'PYTHON';
+        setLanguage(next);
+        setCode(restoreDraft(next, item.starterCode[next] ?? defaultCode[next]));
         setSubmissions(history);
         setSelected(history[0]);
         // A first visit has no submissions yet; loadDetail treats undefined as
@@ -346,8 +352,21 @@ export function ChallengePlayerPage() {
     }
   };
 
+  const offline = available !== undefined && !available.includes(language);
+  function handleOffline(err: unknown) {
+    if (!isAxiosError<{ error?: { code: string; message: string; available: Language[] } }>(err))
+      return false;
+    const issue = err.response?.data.error;
+    if (issue?.code !== 'LANGUAGE_UNAVAILABLE') return false;
+    setError(issue.message);
+    setAvailable(issue.available);
+    const next = initialLanguage(challenge?.supportedLanguages ?? [], issue.available);
+    if (next && next !== language) chooseLanguage(next);
+    return true;
+  }
+
   const submit = async () => {
-    if (!slug || !code.trim() || busy) return;
+    if (offline || !slug || !code.trim() || busy) return;
     setBusy(true);
     setError('');
     setRun(undefined);
@@ -359,7 +378,8 @@ export function ChallengePlayerPage() {
       setSelected(submission);
       setSubmissions((current) => [submission, ...current]);
       setDetail(undefined);
-    } catch {
+    } catch (err) {
+      if (handleOffline(err)) return;
       setError('Submission failed. Check that you are signed in and try again.');
     } finally {
       setBusy(false);
@@ -367,7 +387,7 @@ export function ChallengePlayerPage() {
   };
 
   const runTests = async () => {
-    if (!slug || !code.trim() || busy) return;
+    if (offline || !slug || !code.trim() || busy) return;
     setBusy(true);
     setError('');
     setAiErrorHint(undefined);
@@ -395,7 +415,8 @@ export function ChallengePlayerPage() {
         playGameSound(result.results.every((item) => item.passed) ? 'pass' : 'fail');
       setDiagnostics(nextDiagnostics);
       setSelectedDiagnostic(nextDiagnostics[0]);
-    } catch {
+    } catch (err) {
+      if (handleOffline(err)) return;
       setDiagnostics([]);
       setSelectedDiagnostic(undefined);
       setError(
@@ -647,12 +668,25 @@ export function ChallengePlayerPage() {
                 chooseLanguage(event.target.value as Language);
               }}
             >
-              {challenge.supportedLanguages.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
+              {languageOptions(challenge.supportedLanguages, available).map(
+                ({ value: item, label, disabled }) => (
+                  <option key={item} value={item} disabled={disabled}>
+                    {label}
+                  </option>
+                ),
+              )}
             </select>
+            {available && challenge.supportedLanguages.some((l) => !available.includes(l)) && (
+              <p className="order-last w-full text-sm" role="status">
+                {reason(challenge.supportedLanguages, available) ||
+                  'Grading available for ' +
+                    languageOptions(challenge.supportedLanguages, available)
+                      .filter((o) => !o.disabled)
+                      .map((o) => o.label)
+                      .join(', ') +
+                    '. Other languages are temporarily unavailable.'}
+              </p>
+            )}
             <label className="ml-auto text-xs text-slate-400">
               Font{' '}
               <input
@@ -681,7 +715,7 @@ export function ChallengePlayerPage() {
             </button>
             <GameSoundToggle />
             <button
-              disabled={busy}
+              disabled={busy || offline}
               className="rounded bg-slate-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
               onClick={() => void runTests()}
             >
@@ -699,7 +733,7 @@ export function ChallengePlayerPage() {
               </button>
             )}
             <button
-              disabled={busy}
+              disabled={busy || offline}
               className="rounded bg-brand-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
               onClick={() => void submit()}
             >

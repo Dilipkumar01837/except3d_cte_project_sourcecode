@@ -1,3 +1,4 @@
+import { getGradableLanguages } from '../challenges/languages.js';
 import { prisma } from '../../shared/lib/prisma.js';
 import type { ProgrammingLanguage } from '@prisma/client';
 import { emitToDuel, emitToUser } from '../../shared/lib/socket.js';
@@ -18,7 +19,7 @@ const duelSelect = {
   startedAt: true,
   completedAt: true,
   winnerId: true,
-  challenge: { select: { id: true, slug: true, title: true } },
+  challenge: { select: { id: true, slug: true, title: true, supportedLanguages: true } },
   creator: { select: { id: true, username: true } },
   opponent: { select: { id: true, username: true } },
   submissions: {
@@ -69,12 +70,19 @@ export async function hasActiveDuel(userId: string): Promise<boolean> {
   return active !== null;
 }
 
-export async function createDuel(userId: string, challengeId: string) {
+export async function canGradeDuel(challengeId: string) {
   const challenge = await prisma.challenge.findFirst({
-    where: { id: challengeId, isPublished: true },
+    where: {
+      id: challengeId,
+      isPublished: true,
+      supportedLanguages: { hasSome: (await getGradableLanguages()).available },
+    },
     select: { id: true },
   });
-  if (!challenge) return null;
+  return Boolean(challenge);
+}
+export async function createDuel(userId: string, challengeId: string) {
+  if (!(await canGradeDuel(challengeId))) return null;
   if (await hasActiveDuel(userId)) return null;
 
   return prisma.duelMatch.create({
@@ -91,6 +99,10 @@ export async function joinDuel(userId: string, duelId: string) {
   const result = await prisma.duelMatch.updateMany({
     where: {
       id: duelId,
+      challenge: {
+        isPublished: true,
+        supportedLanguages: { hasSome: (await getGradableLanguages()).available },
+      },
       status: 'OPEN',
       opponentId: null,
       creatorId: { not: userId },
@@ -134,7 +146,11 @@ export async function createDuelSubmission(
     select: { id: true, challengeId: true, challenge: { select: { supportedLanguages: true } } },
   });
   if (!duel) return null;
-  if (!duel.challenge.supportedLanguages.includes(language)) return null;
+  if (
+    !duel.challenge.supportedLanguages.includes(language) ||
+    !(await getGradableLanguages()).available.includes(language)
+  )
+    return null;
   // Simultaneous-start gate: once the realtime arena has loaded this duel (its
   // live state exists), submissions stay closed until both players are ready —
   // the same condition that fires the countdown. The key is the one written by

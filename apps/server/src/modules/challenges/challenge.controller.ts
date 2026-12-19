@@ -1,10 +1,11 @@
+import { getGradableLanguages } from '../challenges/languages.js';
 import type { Request, Response } from 'express';
 import { ProgrammingLanguage } from '@prisma/client';
 import { env } from '../../config/index.js';
 import { prisma } from '../../shared/lib/prisma.js';
 import { sendError, sendSuccess } from '../../shared/lib/response.js';
 import { enqueueSubmission } from './execution.queue.js';
-import { executeWithRunner, JudgeServiceError } from './judge-execution.js';
+import { executeWithRunner } from './judge-execution.js';
 import { reserveHintSlot, HintQuotaExceededError } from './hint-quota.js';
 import {
   AiHintUnavailableError,
@@ -407,6 +408,15 @@ export async function createSubmission(req: Request, res: Response): Promise<voi
     sendError(res, 404, 'NOT_FOUND', 'Challenge or language not available');
     return;
   }
+  const { available, unavailable } = await getGradableLanguages();
+  const offline = unavailable.find((item) => item.language === body.language);
+  if (offline) {
+    res.status(422).json({
+      success: false,
+      error: { code: 'LANGUAGE_UNAVAILABLE', message: offline.reason, available },
+    });
+    return;
+  }
   // Escape-room gate. A challenge bound to a published level is behind a door;
   // enforcing it here means a direct API call cannot skip the room map. Unbound
   // challenges (Explore, duels) resolve to null and stay freely playable.
@@ -475,6 +485,15 @@ export async function runCode(req: Request, res: Response): Promise<void> {
     sendError(res, 404, 'NOT_FOUND', 'Challenge or language not available');
     return;
   }
+  const { available, unavailable } = await getGradableLanguages();
+  const offline = unavailable.find((item) => item.language === body.language);
+  if (offline) {
+    res.status(422).json({
+      success: false,
+      error: { code: 'LANGUAGE_UNAVAILABLE', message: offline.reason, available },
+    });
+    return;
+  }
   let result;
   try {
     result = await executeWithRunner({
@@ -485,13 +504,12 @@ export async function runCode(req: Request, res: Response): Promise<void> {
       testCases: challenge.testCases,
     });
   } catch (error) {
+    console.error('Code runner failed during execution', error);
     sendError(
       res,
       502,
       'RUNNER_UNAVAILABLE',
-      error instanceof JudgeServiceError
-        ? error.message
-        : 'The execution service is unavailable right now.',
+      'Grading stopped unexpectedly. Please try again shortly.',
     );
     return;
   }

@@ -8,7 +8,12 @@ export interface Duel {
   startedAt: string | null;
   completedAt: string | null;
   winnerId: string | null;
-  challenge: { id: string; slug: string; title: string };
+  challenge: {
+    supportedLanguages: Language[];
+    id: string;
+    slug: string;
+    title: string;
+  };
   creator: { id: string; username: string };
   opponent: { id: string; username: string } | null;
   submissions: Array<{
