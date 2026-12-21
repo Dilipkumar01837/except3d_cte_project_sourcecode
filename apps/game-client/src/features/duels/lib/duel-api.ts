@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import { apiClient } from '@/shared/lib/api-client';
 import type { Language, Submission } from '@/features/challenges/lib/challenge-api';
 
@@ -55,3 +56,12 @@ export const duelApi = {
     ).submission;
   },
 };
+
+export function duelMessage(error: unknown, fallback: string) {
+  if (!isAxiosError<{ error?: { code?: string; message?: string } }>(error)) return fallback;
+  const issue = error.response?.data.error;
+  return issue?.message &&
+    ['LANGUAGE_UNAVAILABLE', 'DUEL_UNAVAILABLE', 'NOT_FOUND'].includes(issue.code ?? '')
+    ? issue.message
+    : fallback;
+}

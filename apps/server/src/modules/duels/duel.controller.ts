@@ -5,7 +5,6 @@ import {
   createDuel,
   createDuelSubmission,
   getDuel,
-  hasActiveDuel,
   joinDuel,
   listOpenDuels,
 } from './duel.service.js';
@@ -39,31 +38,38 @@ export async function createDuelHandler(req: Request, res: Response): Promise<vo
     sendError(res, 400, 'VALIDATION_ERROR', 'challengeId is required');
     return;
   }
-  const duel = await createDuel(userId, challengeId);
-  if (!duel) {
-    // createDuel returns null both for an unknown challenge and for the
-    // one-duel-at-a-time guard; report the guard honestly so a player already
-    // in a duel is not told their (valid) challenge id is missing.
-    if (await hasActiveDuel(userId)) {
-      sendError(res, 409, 'DUEL_UNAVAILABLE', 'You are already in an active duel');
-      return;
-    }
-    sendError(res, 404, 'NOT_FOUND', 'Published challenge not found');
+  const result = await createDuel(userId, challengeId);
+  if (!result.ok) {
+    duelFailure(res, result);
     return;
   }
-  sendSuccess(res, { duel }, 201);
+  sendSuccess(res, { duel: result.duel }, 201);
+}
+
+function duelFailure(
+  res: Response,
+  failure: Extract<Awaited<ReturnType<typeof createDuel>>, { ok: false }>,
+) {
+  if (failure.code === 'LANGUAGE_UNAVAILABLE') {
+    res.status(422).json({
+      success: false,
+      error: { code: failure.code, message: failure.message, available: failure.available },
+    });
+    return;
+  }
+  sendError(res, failure.code === 'NOT_FOUND' ? 404 : 409, failure.code, failure.message);
 }
 
 export async function joinDuelHandler(req: Request, res: Response): Promise<void> {
   const userId = currentUser(req, res);
   const duelId = param(req, res, 'duelId');
   if (!userId || !duelId) return;
-  const duel = await joinDuel(userId, duelId);
-  if (!duel) {
-    sendError(res, 409, 'DUEL_UNAVAILABLE', 'Duel is no longer open or cannot be joined');
+  const result = await joinDuel(userId, duelId);
+  if (!result.ok) {
+    duelFailure(res, result);
     return;
   }
-  sendSuccess(res, { duel });
+  sendSuccess(res, { duel: result.duel });
 }
 
 export async function getDuelHandler(req: Request, res: Response): Promise<void> {

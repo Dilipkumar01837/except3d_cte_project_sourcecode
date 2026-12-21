@@ -1,3 +1,5 @@
+import { connectRedis, redis } from '../shared/lib/redis.js';
+import * as socket from '../shared/lib/socket.js';
 import { resetProbe } from '../modules/challenges/languages.js';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
@@ -80,6 +82,69 @@ describe('Duel lobby and submissions', () => {
     await prisma.user.deleteMany({ where: { email: { in: emails } } }).catch(() => undefined);
   });
 
+  it('distinguishes missing and unpublished challenges', async () => {
+    const create = (id: string) =>
+      request(app)
+        .post('/api/v1/duels')
+        .set('Authorization', auth(first.accessToken))
+        .send({ challengeId: id });
+    await create('missing').expect(404);
+    await prisma.challenge.update({ where: { id: challengeId }, data: { isPublished: false } });
+    try {
+      const response = await create(challengeId).expect(404);
+      expect(response.body).toMatchObject({ error: { code: 'NOT_FOUND' } });
+    } finally {
+      await prisma.challenge.update({ where: { id: challengeId }, data: { isPublished: true } });
+    }
+  });
+  it('removes and notifies both queued players when the cached grader goes offline without charging', async () => {
+    await connectRedis();
+    const notify = vi.spyOn(socket, 'emitToUser').mockImplementation(() => undefined);
+    const coins = () =>
+      prisma.profile.findMany({
+        where: { userId: { in: [first.user.id, second.user.id] } },
+        orderBy: { userId: 'asc' },
+        select: { coins: true },
+      });
+    const before = await coins();
+    const queue = (token: string) =>
+      request(app)
+        .post('/api/v1/social/matchmaking')
+        .set('Authorization', auth(token))
+        .send({ challengeId });
+    resetProbe();
+    vi.stubEnv('PYTHON_WASM_GRADER', 'false');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce({ ok: true }).mockRejectedValue(new Error('private runner')),
+    );
+    try {
+      await queue(first.accessToken).expect(202);
+      await queue(second.accessToken).expect(422);
+      expect(await coins()).toEqual(before);
+      expect(await prisma.duelMatch.count({ where: { challengeId } })).toBe(0);
+      for (const id of [first.user.id, second.user.id]) {
+        expect(notify).toHaveBeenCalledWith(id, 'social:match-unavailable', {
+          challengeId,
+          message: 'Grading for this challenge is temporarily unavailable.',
+        });
+        expect(
+          await redis.zscore('cte:social:matchmaking:ranked', id + ':' + challengeId),
+        ).toBeNull();
+      }
+    } finally {
+      notify.mockRestore();
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+      resetProbe();
+      await redis.zrem(
+        'cte:social:matchmaking:ranked',
+        first.user.id + ':' + challengeId,
+        second.user.id + ':' + challengeId,
+      );
+    }
+  });
+
   it('blocks direct and ranked creation when grading is offline', async () => {
     resetProbe();
     vi.stubEnv('PYTHON_WASM_GRADER', 'false');
@@ -89,7 +154,12 @@ describe('Duel lobby and submissions', () => {
         .post('/api/v1/duels')
         .set('Authorization', auth(first.accessToken))
         .send({ challengeId })
-        .expect(404);
+        .expect(422)
+        .expect((res) => {
+          expect(res.body).toMatchObject({
+            error: { code: 'LANGUAGE_UNAVAILABLE', available: [] },
+          });
+        });
       await request(app)
         .post('/api/v1/social/matchmaking')
         .set('Authorization', auth(first.accessToken))
@@ -119,6 +189,26 @@ describe('Duel lobby and submissions', () => {
     expect(
       body<{ duels: Array<{ id: string }> }>(listed).data.duels.some((duel) => duel.id === duelId),
     ).toBe(true);
+  });
+
+  it('reports an offline open duel without consuming it, and rejects self-joins', async () => {
+    const join = (token: string) =>
+      request(app)
+        .post('/api/v1/duels/' + duelId + '/join')
+        .set('Authorization', auth(token));
+    await join(first.accessToken).expect(409);
+    resetProbe();
+    vi.stubEnv('PYTHON_WASM_GRADER', 'false');
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('private runner')));
+    try {
+      const res = await join(second.accessToken).expect(422);
+      expect(res.body).toMatchObject({ error: { code: 'LANGUAGE_UNAVAILABLE', available: [] } });
+      expect(res.text).not.toContain('private runner');
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+      resetProbe();
+    }
   });
 
   it('joins the duel and blocks non-participants', async () => {

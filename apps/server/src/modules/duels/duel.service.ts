@@ -70,55 +70,99 @@ export async function hasActiveDuel(userId: string): Promise<boolean> {
   return active !== null;
 }
 
-export async function canGradeDuel(challengeId: string) {
-  const challenge = await prisma.challenge.findFirst({
-    where: {
-      id: challengeId,
-      isPublished: true,
-      supportedLanguages: { hasSome: (await getGradableLanguages()).available },
-    },
-    select: { id: true },
-  });
-  return Boolean(challenge);
-}
-export async function createDuel(userId: string, challengeId: string) {
-  if (!(await canGradeDuel(challengeId))) return null;
-  if (await hasActiveDuel(userId)) return null;
+export const gradingMessage = 'Grading for this challenge is temporarily unavailable.';
+const unavailable = (available: ProgrammingLanguage[]) =>
+  ({ ok: false, code: 'LANGUAGE_UNAVAILABLE', message: gradingMessage, available }) as const;
+const conflict = (message = 'Duel is no longer open or cannot be joined') =>
+  ({ ok: false, code: 'DUEL_UNAVAILABLE', message }) as const;
+const active = 'You are already in an active duel';
 
-  return prisma.duelMatch.create({
+export async function canGradeDuel(challengeId: string, fresh = false) {
+  const challenge = await prisma.challenge.findFirst({
+    where: { id: challengeId, isPublished: true },
+    select: { supportedLanguages: true },
+  });
+  if (!challenge)
+    return { ok: false, code: 'NOT_FOUND', message: 'Published challenge not found' } as const;
+  const { available } = await getGradableLanguages(fresh);
+  if (!challenge.supportedLanguages.some((l) => available.includes(l)))
+    return unavailable(available);
+  return { ok: true } as const;
+}
+
+export async function createDuel(userId: string, challengeId: string) {
+  const check = await canGradeDuel(challengeId);
+  if (!check.ok) return check;
+  if (await hasActiveDuel(userId)) return conflict(active);
+  const duel = await prisma.duelMatch.create({
     data: { creatorId: userId, challengeId },
     select: duelSelect,
   });
+  return { ok: true, duel } as const;
+}
+
+// Ranked players are already paired. Insert one active match so a failed join
+// cannot leave an orphan lobby or trigger any fee before the final check.
+export async function pairDuel(userId: string, opponentId: string, challengeId: string) {
+  if ((await hasActiveDuel(userId)) || (await hasActiveDuel(opponentId))) return conflict(active);
+  const check = await canGradeDuel(challengeId, true);
+  if (!check.ok) return check;
+  const duel = await prisma.duelMatch.create({
+    data: { creatorId: userId, opponentId, challengeId, status: 'ACTIVE', startedAt: new Date() },
+    select: duelSelect,
+  });
+  announceStart(duel);
+  return { ok: true, duel } as const;
 }
 
 export async function joinDuel(userId: string, duelId: string) {
-  if (await hasActiveDuel(userId)) return null;
+  if (await hasActiveDuel(userId)) return conflict(active);
+  const open = {
+    id: duelId,
+    status: 'OPEN' as const,
+    opponentId: null,
+    creatorId: { not: userId },
+    createdAt: { gt: openDuelCutoff(new Date(), windows) },
+  };
+  const { available } = await getGradableLanguages();
   // The cutoff is part of the update predicate, not a separate read: a duel past
   // its open window is not joinable even if the sweeper has not closed it yet,
   // and doing it in one statement avoids a read-then-write race.
   const result = await prisma.duelMatch.updateMany({
     where: {
-      id: duelId,
-      challenge: {
-        isPublished: true,
-        supportedLanguages: { hasSome: (await getGradableLanguages()).available },
-      },
-      status: 'OPEN',
-      opponentId: null,
-      creatorId: { not: userId },
-      createdAt: { gt: openDuelCutoff(new Date(), windows) },
+      ...open,
+      challenge: { isPublished: true, supportedLanguages: { hasSome: available } },
     },
     data: { opponentId: userId, status: 'ACTIVE', startedAt: new Date() },
   });
-  if (result.count === 0) return null;
+  if (result.count === 0) {
+    const stillOpen = await prisma.duelMatch.findFirst({
+      where: { ...open, challenge: { isPublished: true } },
+      select: { challenge: { select: { supportedLanguages: true } } },
+    });
+    if (stillOpen && !stillOpen.challenge.supportedLanguages.some((l) => available.includes(l)))
+      return unavailable(available);
+    return conflict();
+  }
 
   const duel = await prisma.duelMatch.findUnique({ where: { id: duelId }, select: duelSelect });
-  if (!duel || !duel.opponent) return null;
+  if (!duel || !duel.opponent) return conflict();
+  announceStart(duel);
+  return { ok: true, duel } as const;
+}
+
+function announceStart(duel: {
+  id: string;
+  status: string;
+  challenge: unknown;
+  creator: { id: string };
+  opponent: { id: string } | null;
+}) {
+  if (!duel.opponent) return;
   const event = { duelId: duel.id, status: duel.status, challenge: duel.challenge };
   emitToDuel(duel.id, 'duel:started', event);
   emitToUser(duel.creator.id, 'duel:started', event);
   emitToUser(duel.opponent.id, 'duel:started', event);
-  return duel;
 }
 
 export async function getDuel(userId: string, duelId: string) {

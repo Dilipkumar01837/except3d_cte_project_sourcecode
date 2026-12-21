@@ -242,16 +242,21 @@ socialRouter.post(
       sendError(res, 422, 'VALIDATION_ERROR', 'challengeId is required');
       return;
     }
-    if (!(await canGradeDuel(challengeId))) {
-      sendError(
-        res,
-        422,
-        'LANGUAGE_UNAVAILABLE',
-        'Grading for this challenge is temporarily unavailable.',
-      );
+    const check = await canGradeDuel(challengeId);
+    const result = check.ok
+      ? await enqueueMatch(userId, challengeId)
+      : { status: 'UNAVAILABLE' as const, error: check };
+    if (result.status === 'UNAVAILABLE') {
+      const error = result.error;
+      if (error.code === 'LANGUAGE_UNAVAILABLE') {
+        res.status(422).json({
+          success: false,
+          error: { code: error.code, message: error.message, available: error.available },
+        });
+      } else sendError(res, error.code === 'NOT_FOUND' ? 404 : 409, error.code, error.message);
       return;
     }
-    sendSuccess(res, await enqueueMatch(userId, challengeId), 202);
+    sendSuccess(res, result, 202);
   }),
 );
 socialRouter.delete(

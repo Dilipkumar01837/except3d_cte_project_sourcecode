@@ -5,7 +5,7 @@ import { io } from 'socket.io-client';
 import { Link, useNavigate } from 'react-router-dom';
 import { challengeApi, type ChallengeSummary } from '@/features/challenges/lib/challenge-api';
 import { PlayerPageShell } from '@/shared/components/layout/PlayerPageShell';
-import { duelApi, type Duel } from '../lib/duel-api';
+import { duelApi, duelMessage, type Duel } from '../lib/duel-api';
 import { trackEvent } from '@/shared/lib/telemetry';
 import { socialApi } from '@/features/social/lib/social-api';
 
@@ -54,6 +54,10 @@ export function DuelLobbyPage() {
     socket.on('connect_error', () => {
       setRealtimeReady(false);
     });
+    socket.on('social:match-unavailable', (event: { message: string }) => {
+      setMatching(false);
+      setError(event.message);
+    });
     socket.on('social:match-found', (event: { duelId?: string }) => {
       if (typeof event.duelId === 'string') {
         setMatching(false);
@@ -78,8 +82,8 @@ export function DuelLobbyPage() {
     try {
       const duel = await duelApi.create(challengeId);
       void navigate(`/duels/${duel.id}`);
-    } catch {
-      setError('Unable to create a duel.');
+    } catch (err) {
+      setError(duelMessage(err, 'Unable to create a duel.'));
     } finally {
       setBusy(false);
     }
@@ -94,8 +98,8 @@ export function DuelLobbyPage() {
       setDuels((current) => current.filter((item) => item.id !== duel.id));
       trackEvent('duel_join');
       void navigate(`/duels/${duel.id}`);
-    } catch {
-      setError('That duel is no longer available.');
+    } catch (err) {
+      setError(duelMessage(err, 'That duel is no longer available.'));
       await load().catch(() => undefined);
     } finally {
       setBusy(false);
@@ -117,8 +121,8 @@ export function DuelLobbyPage() {
         setMatching(false);
         void navigate(`/duels/${encodeURIComponent(result.duelId)}`);
       }
-    } catch {
-      setError('Unable to join matchmaking.');
+    } catch (err) {
+      setError(duelMessage(err, 'Unable to join matchmaking.'));
       setMatching(false);
     }
   };

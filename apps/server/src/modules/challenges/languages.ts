@@ -38,8 +38,8 @@ async function probeRunner() {
     clearTimeout(timer);
   }
 }
-export async function getGradableLanguages() {
-  if (!cached || Date.now() >= cached.expires)
+export async function getGradableLanguages(fresh = false) {
+  if (fresh || !cached || Date.now() >= cached.expires)
     cached = { expires: Date.now() + 30000, probe: probeRunner() };
   const online = await cached.probe;
   const languages = Object.values(ProgrammingLanguage);

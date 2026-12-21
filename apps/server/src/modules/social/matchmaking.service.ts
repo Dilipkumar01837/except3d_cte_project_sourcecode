@@ -1,6 +1,6 @@
 import { redis } from '../../shared/lib/redis.js';
 import { prisma } from '../../shared/lib/prisma.js';
-import { createDuel, joinDuel } from '../duels/duel.service.js';
+import { pairDuel } from '../duels/duel.service.js';
 import { emitToUser } from '../../shared/lib/socket.js';
 import { notifyUser } from '../notifications/push.service.js';
 
@@ -18,11 +18,23 @@ export async function enqueueMatch(userId: string, challengeId: string) {
   if (!match) return { status: 'QUEUED' as const };
   const opponentId = match.split(':')[0];
   if (!opponentId) return { status: 'QUEUED' as const };
-  await redis.zrem(queue, member(userId, challengeId), match);
-  const duel = await createDuel(userId, challengeId);
-  if (!duel) return { status: 'QUEUED' as const };
-  const joined = await joinDuel(opponentId, duel.id);
-  if (!joined) return { status: 'QUEUED' as const };
+  // Claim both entries together. On failure neither player remains queued:
+  // they must explicitly choose another challenge or retry.
+  const claimed = await redis.eval(
+    "if redis.call('ZSCORE',KEYS[1],ARGV[1]) and redis.call('ZSCORE',KEYS[1],ARGV[2]) then return redis.call('ZREM',KEYS[1],ARGV[1],ARGV[2]) end return 0",
+    1,
+    queue,
+    member(userId, challengeId),
+    match,
+  );
+  if (claimed !== 2) return { status: 'QUEUED' as const };
+  const result = await pairDuel(userId, opponentId, challengeId);
+  if (!result.ok) {
+    for (const id of [userId, opponentId])
+      emitToUser(id, 'social:match-unavailable', { challengeId, message: result.message });
+    return { status: 'UNAVAILABLE' as const, error: result };
+  }
+  const joined = result.duel;
   emitToUser(userId, 'social:match-found', { duelId: joined.id, opponentId });
   emitToUser(opponentId, 'social:match-found', { duelId: joined.id, opponentId: userId });
   await notifyUser(userId, {

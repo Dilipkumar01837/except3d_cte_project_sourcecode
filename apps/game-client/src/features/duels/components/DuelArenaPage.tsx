@@ -15,7 +15,7 @@ import {
   type Submission,
 } from '@/features/challenges/lib/challenge-api';
 import { PlayerPageShell } from '@/shared/components/layout/PlayerPageShell';
-import { duelApi, type Duel } from '../lib/duel-api';
+import { duelApi, duelMessage, type Duel } from '../lib/duel-api';
 import { useDuelRealtime } from '../lib/use-duel-realtime';
 
 const defaultCode: Record<Language, string> = {
@@ -120,8 +120,8 @@ export function DuelArenaPage() {
         setLanguage(nextLanguage);
         setCode(challengeItem.starterCode[nextLanguage] ?? defaultCode[nextLanguage]);
       })
-      .catch(() => {
-        setError('This duel could not be loaded.');
+      .catch((err: unknown) => {
+        setError(duelMessage(err, 'This duel could not be loaded.'));
       });
   }, [duelId]);
 
@@ -138,14 +138,14 @@ export function DuelArenaPage() {
         language,
         status: 'SUBMITTED',
       });
-    } catch {
-      setError('Unable to submit your duel solution.');
+    } catch (err) {
+      setError(duelMessage(err, 'Unable to submit your duel solution.'));
     } finally {
       setBusy(false);
     }
   };
 
-  if (error) {
+  if (error && (!duel || !challenge)) {
     return (
       <PlayerPageShell eyebrow="Duel arena" title="Duel unavailable" subtitle={error}>
         <Link to="/duels" className="text-cyan-200">
@@ -173,6 +173,7 @@ export function DuelArenaPage() {
       subtitle={`Against @${duel.opponent?.username ?? 'waiting for an opponent'}`}
       maxWidth="7xl"
     >
+      {error && <p role="alert">{error}</p>}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[.035] p-4 text-sm">
         <span
           className={
