@@ -37,7 +37,7 @@ test.describe('Landing page', () => {
   test('landing captions meet the normal-text contrast threshold', async ({ page }) => {
     await page.goto('/');
     for (const text of [
-      'Infiltrate digital worlds, solve programming challenges, defeat rogue AI systems and escape before the system shuts you down.',
+      'Solve coding challenges in 3D escape rooms with a 2D fallback. Get AI hints, earn XP, climb the leaderboards and race in live duels.',
       'The worlds reveal themselves when you enter the system.',
     ]) {
       const caption = page.getByText(text, { exact: true });

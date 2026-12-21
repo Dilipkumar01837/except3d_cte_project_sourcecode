@@ -20,6 +20,8 @@ describe('production HTML routing', () => {
     for (const fragment of [
       '<h1>Code to Escape</h1>',
       '<noscript>',
+      'How it works',
+      'Largest of Three Numbers',
       'rel="canonical"',
       'og:title',
       'twitter:card',
@@ -40,8 +42,14 @@ describe('production HTML routing', () => {
     ['/register', 'Create an account'],
     ['/forgot-password', 'Recover your account'],
     ['/explore', 'Explore missions'],
+    ['/about', 'About'],
+    ['/contact', 'Contact'],
+    ['/privacy', 'Privacy'],
+    ['/terms', 'Terms'],
   ])('serves the public page %s to people and crawlers', async (path, heading) => {
     const response = await request(app).get(path).expect(200);
+    if (['/', '/login', '/register'].includes(path))
+      expect(response.text).toContain('Solve coding challenges in 3D escape rooms');
     expect(response.text).toContain('<h1>' + heading + '</h1>');
     expect(response.text).toContain('rel="canonical" href="https://codetoescape.in' + path + '"');
     expect(response.text).toContain(
@@ -51,6 +59,7 @@ describe('production HTML routing', () => {
     expect(response.text).toContain('property="og:image"');
     expect(response.text).toContain('name="twitter:image"');
     expect(response.headers['x-robots-tag']).toBeUndefined();
+    expect(response.text).not.toMatch(/<meta\b[^>]*\bnoindex\b/i);
     expect(readFileSync(frontend('game-client') + 'public/sitemap.xml', 'utf8')).toContain(
       '<loc>https://codetoescape.in' + path + '</loc>',
     );
@@ -59,6 +68,55 @@ describe('production HTML routing', () => {
     if (path !== '/')
       expect(response.text).toContain('<title>' + heading + ' — Code to Escape</title>');
   });
+
+  it('keeps the crawler policy and sitemap aligned with public routes', () => {
+    const root = frontend('game-client') + 'public/';
+    const robots = readFileSync(root + 'robots.txt', 'utf8').split(/\r?\n/);
+    expect(robots).toContain('Allow: /');
+    const blocked = robots
+      .filter((line) => line.startsWith('Disallow: '))
+      .map((line) => line.slice(10));
+    const sitemap = readFileSync(root + 'sitemap.xml', 'utf8');
+    const urls = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (match) => match[1]);
+    const paths = [
+      '/',
+      '/login',
+      '/register',
+      '/about',
+      '/contact',
+      '/privacy',
+      '/terms',
+      '/explore',
+      '/forgot-password',
+    ];
+    expect(urls.sort()).toEqual(paths.map((path) => 'https://codetoescape.in' + path).sort());
+    for (const path of paths) {
+      expect(blocked.some((rule) => path.startsWith(rule))).toBe(false);
+    }
+    for (const path of [
+      '/api/',
+      '/admin',
+      '/dashboard',
+      '/profile',
+      '/settings',
+      '/challenges',
+      '/worlds',
+      '/leaderboard',
+      '/duels',
+      '/assessments',
+      '/friends',
+      '/me$',
+    ]) {
+      expect(blocked).toContain(path);
+    }
+  });
+
+  it.each(['/dashboard', '/worlds', '/challenges/example', '/admin/', '/admin/login'])(
+    'keeps private page %s out of search results',
+    async (path) => {
+      await request(app).get(path).expect(200).expect('X-Robots-Tag', 'noindex');
+    },
+  );
 
   it('serves both route trees on refresh and returns HTML 404s for unknown pages', async () => {
     for (const [name, router, prefix] of [

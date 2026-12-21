@@ -1,3 +1,4 @@
+import { trustPages } from '@code-to-escape/shared';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '@/features/auth/store/auth.store';
@@ -72,8 +73,12 @@ export function HomePage() {
             PROVE IT WRONG.
           </p>
           <p className="cinematic-copy">
-            Infiltrate digital worlds, solve programming challenges, defeat rogue AI systems and
-            escape before the system shuts you down.
+            Solve coding challenges in 3D escape rooms with a 2D fallback. Get AI hints, earn XP,
+            climb the leaderboards and race in live duels.
+          </p>
+          <p className="cinematic-copy">
+            Seven languages: Python, JavaScript, TypeScript, Java, C++, Go and Rust. Grading
+            availability varies by language.
           </p>
           <div className="cinematic-actions">
             <Link className="cinematic-button" to={destination}>
@@ -178,14 +183,13 @@ export function HomePage() {
       <section className="cinematic-section cinematic-how" id="how-to-play">
         <p className="cinematic-kicker">YOUR ESCAPE ROUTE</p>
         <h2>
-          HOW TO <span>PLAY.</span>
+          How it <span>works</span>
         </h2>
         <ol>
           {[
-            ['ENTER', 'Choose a world and find your first mission.'],
-            ['DECODE', 'Read the clue and understand the challenge.'],
-            ['EXECUTE', 'Run your code and test your solution.'],
-            ['ESCAPE', 'Clear the mission and open the next path.'],
+            ['Solve a challenge', 'Read the clue, write code and run the tests.'],
+            ['Earn XP', 'Submit a correct solution to earn experience.'],
+            ['Unlock the next room', 'Follow the newly opened path to your next mission.'],
           ].map(([title, description], index) => (
             <li key={title}>
               <span>{String(index + 1).padStart(2, '0')}</span>
@@ -194,6 +198,12 @@ export function HomePage() {
             </li>
           ))}
         </ol>
+        <h3>Sample challenges</h3>
+        <ul>
+          <li>Sum of Two Numbers</li>
+          <li>Even or Odd</li>
+          <li>Largest of Three Numbers</li>
+        </ul>
       </section>
 
       <section className="cinematic-section cinematic-preview" aria-labelledby="preview-title">
@@ -202,6 +212,14 @@ export function HomePage() {
           <h2 id="preview-title">
             CRACK THE <span>GATE.</span>
           </h2>
+          <figure>
+            <img
+              src={open ? '/forest-gate-open.png' : '/forest-gate.png'}
+              loading="lazy"
+              alt={open ? 'The forest gate is open' : 'A locked gate in Python Forest'}
+            />
+            <figcaption>Python Forest gate illustration</figcaption>
+          </figure>
           <p>What does the last line print?</p>
           <pre>
             <code>
@@ -300,6 +318,11 @@ export function HomePage() {
           <Link to="/explore">Missions</Link>
           <Link to={destination}>Worlds</Link>
           <Link to={signedIn ? '/duels' : '/register'}>Multiplayer</Link>
+          {trustPages.map((page) => (
+            <Link key={page.path} to={page.path}>
+              {page.heading}
+            </Link>
+          ))}
           <a href="#how-to-play">How to play</a>
         </nav>
         <small>CODE IS THE KEY.</small>

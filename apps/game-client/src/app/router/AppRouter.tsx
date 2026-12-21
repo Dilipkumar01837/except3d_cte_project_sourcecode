@@ -1,3 +1,4 @@
+import { trustPages } from '@code-to-escape/shared';
 import { lazy, Suspense } from 'react';
 import { Route, Routes, Navigate } from 'react-router-dom';
 import { AppLayout } from '@/shared/components/layout/AppLayout';
@@ -51,6 +52,26 @@ export function AppRouter() {
           navigation, and account menu are always available. */}
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
+          {trustPages.map((page) => (
+            <Route
+              key={page.path}
+              path={page.path}
+              element={
+                <article className="cinematic-home cinematic-section trust-page">
+                  <h1>{page.heading}</h1>
+                  <p>{page.description}</p>
+                  <p>
+                    {page.path === '/contact' ? (
+                      <a href={page.detail}>GitHub issues</a>
+                    ) : (
+                      page.detail
+                    )}
+                  </p>
+                  <a href="/">Code to Escape</a>
+                </article>
+              }
+            />
+          ))}
           <Route path="/explore" element={<ChallengeListPage />} />
           <Route path="/design-system" element={<DesignSystemPage />} />
           <Route

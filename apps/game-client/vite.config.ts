@@ -1,3 +1,5 @@
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { publicPages, renderPublicPage } from '@code-to-escape/shared';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
@@ -8,7 +10,29 @@ import { fileURLToPath } from 'node:url';
 const configDir = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'static-public-pages',
+      apply: 'build',
+      writeBundle({ dir }) {
+        if (!dir) return;
+        const template = readFileSync(path.join(dir, 'index.html'), 'utf8');
+        for (const page of publicPages) {
+          if (
+            page.path !== '/' &&
+            page.path !== '/login' &&
+            page.path !== '/register' &&
+            !('detail' in page)
+          )
+            continue;
+          const folder = path.join(dir, page.path);
+          mkdirSync(folder, { recursive: true });
+          writeFileSync(path.join(folder, 'index.html'), renderPublicPage(template, page));
+        }
+      },
+    },
+  ],
   resolve: {
     alias: {
       '@': path.resolve(configDir, './src'),

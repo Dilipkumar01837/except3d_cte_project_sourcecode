@@ -1,4 +1,11 @@
-export { publicPage, publicPages, pageTitle, SITE_ORIGIN } from './public-pages.js';
+export {
+  publicPage,
+  publicPages,
+  trustPages,
+  renderPublicPage,
+  pageTitle,
+  SITE_ORIGIN,
+} from './public-pages.js';
 
 export const APP_NAME = 'Code to Escape';
 

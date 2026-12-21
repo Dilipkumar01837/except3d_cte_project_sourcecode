@@ -5,15 +5,58 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-      html, body { margin: 0; min-height: 100%; background: #080808; color: #ece9e2; }
-      #root > main { box-sizing: border-box; min-height: 100vh; padding: clamp(2rem, 7vw, 6rem); display: flex; flex-direction: column; justify-content: center; background: radial-gradient(circle at 75% 40%, #311215, #080808 55%); font: 400 1rem/1.6 system-ui, sans-serif; }
-      #root > main h1 { margin: 0 0 1rem; font-size: clamp(2.5rem, 7vw, 6rem); line-height: .9; text-transform: uppercase; letter-spacing: -.04em; }
-      #root > main p { max-width: 38rem; color: #c8c1ba; }
-      #root > main a { color: #ff5961; font-weight: 700; }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #050816;
+        color: #ece9e2;
+      }
+      #root > main {
+        box-sizing: border-box;
+        min-height: 70vh;
+        padding: clamp(2rem, 7vw, 6rem);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background: radial-gradient(circle at 75% 40%, #311215, #050816 55%);
+        font:
+          400 1rem/1.6 system-ui,
+          sans-serif;
+      }
+      #root > main h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(2.5rem, 7vw, 6rem);
+        line-height: 0.9;
+        text-transform: uppercase;
+        letter-spacing: -0.04em;
+      }
+      #root > main p {
+        max-width: 38rem;
+        color: #c8c1ba;
+      }
+      #root a {
+        color: #ff5961;
+        font-weight: 700;
+      }
+      #root > header,
+      #root > footer,
+      noscript {
+        display: block;
+        padding: 1rem 7vw;
+      }
+      #root > footer a {
+        margin-right: 1rem;
+      }
+      #root > main a:focus-visible,
+      #root > footer a:focus-visible {
+        outline: 3px solid #ffd166;
+        outline-offset: 4px;
+      }
     </style>
     <meta
       name="description"
-      content="Code to Escape — a gamified programming learning platform. Solve coding challenges, earn XP, and explore coding escape rooms."
+      content="Solve coding challenges in 3D escape rooms with a 2D fallback. Get AI hints, earn XP, climb the leaderboards and race in live duels."
     />
     <meta name="theme-color" content="#050816" />
     <link rel="canonical" href="https://codetoescape.in/" />
@@ -40,17 +83,36 @@
   <body>
     <div id="root">
       <!--landing-->
+      <header>Python Forest</header>
       <main>
         <h1>Code to Escape</h1>
         <p>
-          Explore Python Forest, solve programming challenges, and unlock the next escape room. Earn
-          XP as you progress and challenge other players in coding duels.
+          Solve coding challenges in 3D escape rooms with a 2D fallback. Get AI hints, earn XP,
+          climb the leaderboards and race in live duels.
         </p>
+        <p>
+          Seven languages: Python, JavaScript, TypeScript, Java, C++, Go and Rust. Grading
+          availability varies by language.
+        </p>
+        <img src="/forest-gate.png" width="320" style="max-width:100%" alt="Python Forest gate illustration" />
+        <h2>How it works</h2>
+        <ol>
+          <li>Solve a challenge</li>
+          <li>Earn XP</li>
+          <li>Unlock the next room</li>
+        </ol>
+        <p>Sample challenges: Sum of Two Numbers, Even or Odd, Largest of Three Numbers.</p>
         <a href="/register">Create a player account</a> &middot; <a href="/login">Sign in</a>
       </main>
+      <footer>
+        <a href="/about">About</a> <a href="/contact">Contact</a> <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </footer>
       <!--/landing-->
     </div>
-    <noscript>Enable JavaScript to sign in, use the editor, and play the escape rooms.</noscript>
+    <noscript>
+      <p>Browse without JavaScript. Sign-in, registration, the editor and rooms require JavaScript.</p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
