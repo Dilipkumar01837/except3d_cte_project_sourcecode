@@ -14,7 +14,7 @@ env:
   REDIS_URL: redis://localhost:6379
   JWT_SECRET: ci-jwt-secret-not-for-prod-0123456789abcdef
   REFRESH_TOKEN_SECRET: ci-refresh-secret-not-for-prod-0123456789abcdef
-  CODE_RUNNER_TOKEN: ci-runner-token
+  CODE_RUNNER_TOKEN: ci-only-sandbox-token-never-use-in-production
 
 jobs:
   quality:
@@ -204,7 +204,6 @@ jobs:
       REDIS_URL: redis://localhost:6379
       JWT_SECRET: ci-jwt-secret-not-for-prod-0123456789abcdef
       REFRESH_TOKEN_SECRET: ci-refresh-secret-not-for-prod-0123456789abcdef
-      CODE_RUNNER_TOKEN: ci-runner-token
       CODE_RUNNER_URL: http://localhost:3002
       CORS_ORIGIN: http://localhost:5173,http://localhost:5174
       TRUST_PROXY_HOPS: '0'

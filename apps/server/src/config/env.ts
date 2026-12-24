@@ -17,14 +17,14 @@ function getEnv(key: string, defaultValue?: string): string {
 /** Require a real value in production — throw if the placeholder default is still set. */
 function getSecret(key: string, devDefault: string): string {
   const value = process.env[key] ?? devDefault;
-  if (IS_PROD && value === devDefault) {
+  if (IS_PROD && (value === devDefault || /^change-me/i.test(value.trim()))) {
     throw new Error(
       `[SECURITY] Environment variable ${key} must be set to a unique secret in production.`,
     );
   }
   // A short secret makes every issued token brute-forceable offline, so a
   // low-entropy value must never reach production regardless of the default.
-  if (IS_PROD && value.length < 32) {
+  if (IS_PROD && Array.from(value.trim()).length < 32) {
     throw new Error(`[SECURITY] Environment variable ${key} must be at least 32 characters.`);
   }
   return value;

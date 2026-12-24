@@ -80,6 +80,30 @@ describe.skipIf(!runnerUp)(
       expect(res.status).toBe(401);
     });
 
+    it.each([
+      ['PYTHON', 'print(42)'],
+      ['JAVASCRIPT', 'console.log(42)'],
+      ['TYPESCRIPT', 'const n: number = 42; console.log(n)'],
+      ['CPP', '#include <iostream>\nint main(){std::cout << 42;}'],
+      [
+        'JAVA',
+        'public class Main {public static void main(String[] args){System.out.println(42);}}',
+      ],
+      ['RUST', 'fn main(){println!("42");}'],
+      ['GO', 'package main\nimport "fmt"\nfunc main(){fmt.Println(42)}'],
+    ])('grades a real %s submission', async (language, sourceCode) => {
+      const { status, body } = await execute({
+        language,
+        sourceCode,
+        timeLimitMs: 10_000,
+        memoryLimitMb: 256,
+        testCases: [{ id: 'smoke', input: '', expectedOutput: '42' }],
+      });
+      expect(status).toBe(200);
+      expect(body.status).toBe('ACCEPTED');
+      expect(body.results?.[0]?.passed).toBe(true);
+    });
+
     it('accepts a correct solution across all tests', async () => {
       const { status, body } = await execute({
         ...base,

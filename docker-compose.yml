@@ -46,6 +46,7 @@ services:
     environment:
       PORT: 3002
       CODE_RUNNER_BIND_HOST: 0.0.0.0
+      NODE_ENV: ${NODE_ENV:-production}
       CODE_RUNNER_TOKEN: ${CODE_RUNNER_TOKEN:-code-to-escape-dev-runner-token}
       CODE_RUNNER_IMAGE: code-to-escape/sandbox:latest
     ports:

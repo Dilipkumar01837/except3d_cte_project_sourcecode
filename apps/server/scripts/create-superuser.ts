@@ -24,6 +24,13 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
+  if (Array.from(password).length < 12) {
+    console.warn('Warning: use an admin password with at least 12 characters.');
+  }
+  if (process.env['NODE_ENV'] === 'production' && password === 'Qwerty@123') {
+    throw new Error('The published default admin password is forbidden in production.');
+  }
+
   const role = (roleArg ?? 'SUPER_ADMIN') as UserRole;
   if (!['ADMIN', 'SUPER_ADMIN'].includes(role)) {
     console.error(`Invalid role "${role}". Use ADMIN or SUPER_ADMIN.`);

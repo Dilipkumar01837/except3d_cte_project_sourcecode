@@ -175,17 +175,10 @@ pnpm db:seed:achievements  # achievement definitions
 
 ```bash
 cd apps/server
-pnpm exec tsx scripts/create-superuser.ts admin@test.com admin "Qwerty@123" SUPER_ADMIN
+pnpm exec tsx scripts/create-superuser.ts "<your-email>" "<your-username>" "<your-password>" SUPER_ADMIN
 ```
 
-This creates (or promotes) a `SUPER_ADMIN` account:
-
-| Field    | Value            |
-| -------- | ---------------- |
-| Email    | `admin@test.com` |
-| Username | `admin`          |
-| Password | `Qwerty@123`     |
-| Role     | `SUPER_ADMIN`    |
+Set your own credentials via the create-superuser script. Replace all three placeholders before running it.
 
 > Run this command again at any time to reset the admin password. It is fully idempotent.
 
@@ -266,7 +259,14 @@ pnpm dev
 | `pnpm docker:up`                      | Alias for `docker compose up -d`                            |
 | `pnpm docker:down`                    | Alias for `docker compose down`                             |
 
-### Admin Account
+### Production checklist
+
+- Rotate the administrator password with the create-superuser script. Use a unique password of at least 12 characters.
+- Set `NODE_ENV=production` on the server, worker and code runner. Generate independent random secrets of at least 32 characters for `JWT_SECRET`, `REFRESH_TOKEN_SECRET` and `CODE_RUNNER_TOKEN`. Share the same runner token only between the runner and its callers. Never reuse development defaults.
+- Enable HTTPS and redirect HTTP to HTTPS.
+- Restrict `CORS_ORIGIN` to the exact trusted frontend origins, separated by commas.
+
+## Admin Account
 
 | Command                                                                                            | Description                        |
 | -------------------------------------------------------------------------------------------------- | ---------------------------------- |
@@ -276,7 +276,7 @@ Example:
 
 ```bash
 cd apps/server
-pnpm exec tsx scripts/create-superuser.ts admin@test.com admin "Qwerty@123" SUPER_ADMIN
+pnpm exec tsx scripts/create-superuser.ts "<your-email>" "<your-username>" "<your-password>" SUPER_ADMIN
 ```
 
 Valid roles: `ADMIN`, `SUPER_ADMIN` (default: `SUPER_ADMIN`)
@@ -313,16 +313,16 @@ Once all servers are running:
 
 ---
 
+## Production checklist
+
+- Rotate the administrator password with the create-superuser script. Use a unique password of at least 12 characters.
+- Set `NODE_ENV=production` on the server, worker and code runner. Generate independent random secrets of at least 32 characters for `JWT_SECRET`, `REFRESH_TOKEN_SECRET` and `CODE_RUNNER_TOKEN`. Share the same runner token only between the runner and its callers. Never reuse development defaults.
+- Enable HTTPS and redirect HTTP to HTTPS.
+- Restrict `CORS_ORIGIN` to the exact trusted frontend origins, separated by commas.
+
 ## Admin Account
 
-The default admin account created in Step 8:
-
-| Field         | Value                 |
-| ------------- | --------------------- |
-| **Login URL** | http://localhost:5174 |
-| **Email**     | `admin@test.com`      |
-| **Password**  | `Qwerty@123`          |
-| **Role**      | `SUPER_ADMIN`         |
+Open http://localhost:5174 and sign in with the credentials you set in Step 8.
 
 To reset the admin password or create a new admin, re-run the `create-superuser` script with new credentials. It is fully idempotent — running it on an existing account updates it.
 
@@ -334,16 +334,16 @@ Copy `.env.example` to `.env`. Minimum required set for local development:
 
 ```env
 # Infrastructure
-DATABASE_URL=postgresql://cte:cte_dev_password@localhost:5432/code_to_escape
+DATABASE_URL=postgresql://<db-user>:<db-password>@localhost:5432/code_to_escape
 REDIS_URL=redis://localhost:6379
 
 # Auth — change these to any long random strings (32+ characters)
-JWT_SECRET=change-me-to-a-long-random-secret-in-production
-REFRESH_TOKEN_SECRET=change-me-to-another-long-random-secret-in-production
+JWT_SECRET=<your-random-secret>
+REFRESH_TOKEN_SECRET=<your-random-secret>
 
 # Code runner
 CODE_RUNNER_URL=http://localhost:3002
-CODE_RUNNER_TOKEN=code-to-escape-dev-runner-token
+CODE_RUNNER_TOKEN=<your-random-secret>
 
 # AI hints (optional — static hints still work without this)
 GROQ_API_KEY=
@@ -362,13 +362,13 @@ The PostgreSQL database runs inside the Docker container `cte-postgres`. Its dat
 
 ### Connection credentials
 
-| Field    | Value              |
-| -------- | ------------------ |
-| Host     | `localhost`        |
-| Port     | `5432`             |
-| Database | `code_to_escape`   |
-| Username | `cte`              |
-| Password | `cte_dev_password` |
+| Field    | Value            |
+| -------- | ---------------- |
+| Host     | `localhost`      |
+| Port     | `5432`           |
+| Database | `code_to_escape` |
+| Username | `<db-user>`      |
+| Password | `<db-password>`  |
 
 ### Connect with pgAdmin
 
@@ -384,14 +384,14 @@ The PostgreSQL database runs inside the Docker container `cte-postgres`. Its dat
 
 **Connection tab**
 
-| Field                | Value              |
-| -------------------- | ------------------ |
-| Host name/address    | `localhost`        |
-| Port                 | `5432`             |
-| Maintenance database | `code_to_escape`   |
-| Username             | `cte`              |
-| Password             | `cte_dev_password` |
-| Save password        | ✅ Yes             |
+| Field                | Value            |
+| -------------------- | ---------------- |
+| Host name/address    | `localhost`      |
+| Port                 | `5432`           |
+| Maintenance database | `code_to_escape` |
+| Username             | `<db-user>`      |
+| Password             | `<db-password>`  |
+| Save password        | ✅ Yes           |
 
 4. Click **Save**. Expand the tree:
 

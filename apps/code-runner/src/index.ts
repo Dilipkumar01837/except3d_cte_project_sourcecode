@@ -1,3 +1,4 @@
+import { readRunnerToken } from './token.js';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import { executeInSandbox } from './sandbox.js';
@@ -7,7 +8,7 @@ import { validateExecutionRequest } from './validation.js';
 import { Semaphore } from './concurrency.js';
 
 const port = Number.parseInt(process.env['PORT'] ?? '3002', 10);
-const runnerToken = process.env['CODE_RUNNER_TOKEN'] ?? '';
+const runnerToken = readRunnerToken(process.env);
 const bindHost = process.env['CODE_RUNNER_BIND_HOST'] ?? '127.0.0.1';
 const MAX_BODY_BYTES = 256_000;
 // Bounds container spawning. Each in-flight request runs one container at a time,
