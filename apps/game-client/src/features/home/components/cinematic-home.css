@@ -66,3 +66,80 @@
  .cinematic-home .cinematic-actions > * { flex:1 1 100%; }
 }
 @media(prefers-reduced-motion:reduce) { .cte-main-menu a { transition:none; } }
+
+
+/* The Broken Simulation: layered, GPU-composited art, with no canvas or main-thread game work. */
+.cinematic-home {
+  --cte-cyan: #75e8ff;
+  --cte-night: #070b14;
+  background: var(--cte-night);
+}
+.cinematic-home .cinematic-hero.cte-immersive {
+  min-height: max(640px, calc(100svh - 64px));
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--cte-night);
+}
+.cte-immersive::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: -2%;
+  background: url('/broken-simulation.webp') 68% center / cover no-repeat;
+  transform: translate3d(var(--scene-x, 0), var(--scene-y, 0), 0);
+  transition: transform .25s ease-out;
+  pointer-events: none;
+}
+.cinematic-home .cte-immersive::after {
+  z-index: -1;
+  opacity: 1;
+  background:
+    linear-gradient(90deg,#070b14e8 0%,#070b1494 32%,#070b1420 62%,transparent 82%),
+    linear-gradient(0deg,#070b14 0%,transparent 22%,transparent 90%,#070b1440 100%);
+}
+.cinematic-home .cinematic-hero-content { width:min(760px,100%); padding-block:2.8rem; }
+.cinematic-home .cinematic-hero h1 {
+  font-size:clamp(3.3rem,6.5vw,7.2rem);
+  letter-spacing:-.06em;
+  line-height:.9;
+  text-wrap:balance;
+}
+.cinematic-home .cinematic-hero h1 span { color:var(--cte-cyan); }
+.cinematic-home :is(.cinematic-kicker,.cinematic-number,.cinematic-text-link,.cinematic-card-arrow) { color:var(--cte-cyan); }
+.cinematic-home h2 span { color:var(--cte-cyan); }
+.cinematic-home .cinematic-button { background:#64d9ef; color:#06101b!important; border-color:#8ceeff; font-weight:900; }
+.cinematic-home .cinematic-button:hover { background:#a5f3fc; }
+.cinematic-home .cinematic-button-outline { background:#0b121de0; color:#e1faff!important; border-color:#76b8c9; }
+.cinematic-home .cinematic-button-outline:hover { background:#193544; }
+.cinematic-home .cinematic-copy { max-width:46ch; color:#eaf0f3; }
+.cte-main-menu { max-width:440px; gap:.25rem; margin-top:1.25rem; }
+.cte-main-menu a { padding:.65rem .9rem; border-color:#447b8a; background:linear-gradient(90deg,#09121ce8,#0a17265c); }
+.cte-main-menu a:hover,.cte-main-menu a:focus-visible { border-color:var(--cte-cyan); background:#143242e8; }
+.cinematic-story { background:linear-gradient(90deg,#070b14f2 0%,#070b14aa 42%,#070b1414 100%),url('/world-go.webp') center/cover; }
+.cinematic-world { border-color:#275162; }
+.cinematic-final { background:radial-gradient(ellipse at center,#103c4b,#070b14 70%); }
+.cte-preview-worlds { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1rem; }
+.cte-preview-world { min-height:clamp(210px,25vw,330px); display:flex; flex-direction:column; justify-content:flex-end; padding:1.15rem; background-size:cover; background-position:65% center; border:1px solid #34516a; border-radius:8px; transition:transform .25s,border-color .25s; }
+.cte-preview-world:hover { transform:translateY(-5px); border-color:#75e8ff; }
+.cte-preview-world h3 { color:#fff; font:800 clamp(1.25rem,2vw,1.8rem)/1.1 system-ui,sans-serif; margin-bottom:.6rem; }
+.cte-preview-world span { color:#a5e9f6; font-size:.82rem; font-weight:700; }
+@media(max-width:1000px) { .cte-preview-worlds { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:600px) {
+  .cinematic-home .cinematic-hero.cte-immersive { min-height:0; }
+  .cte-immersive::before { background-position:66% center; transform:none; }
+  .cinematic-home .cte-immersive::after { background:linear-gradient(90deg,#070b14dc,#070b1466),linear-gradient(0deg,#070b14 0%,transparent 40%); }
+  .cinematic-home .cinematic-hero h1 { font-size:clamp(3rem,12vw,5rem); }
+  .cte-preview-worlds { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; }
+  .cte-preview-world { padding:.8rem; min-height:200px; }
+}
+@media(prefers-reduced-motion:reduce) { .cte-immersive::before { transform:none; transition:none; } .cte-preview-world:hover { transform:none; } }
+.cte-atmosphere {
+  position:absolute; inset:0 0 0 45%; z-index:0; pointer-events:none;
+  background-image:radial-gradient(circle,#a2faffaa 0 1px,transparent 2px),radial-gradient(circle,#ffd79d99 0 1px,transparent 2px);
+  background-size:171px 203px,233px 179px;
+  mask-image:linear-gradient(90deg,transparent,#000 30%,#000);
+  opacity:.48;
+  animation:cte-drift 22s linear infinite;
+}
+@keyframes cte-drift { to { background-position:171px -203px,-233px -179px; } }
+@media(max-width:600px),(prefers-reduced-motion:reduce) { .cte-atmosphere { display:none; } }

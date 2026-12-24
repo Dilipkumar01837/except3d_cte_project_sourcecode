@@ -5,6 +5,7 @@ import { PlayerPageShell } from '@/shared/components/layout/PlayerPageShell';
 import { useAuthStore } from '@/features/auth/store/auth.store';
 import { worldApi, type WorldSummary } from '../lib/world-api';
 import '@/shared/components/game-first.css';
+import { worldArtwork } from '@/shared/components/world-art';
 
 // ─── Per-biome visual config ─────────────────────────────────────────────────â”€â”€â”€â”€
 
@@ -123,6 +124,7 @@ export function WorldsPage() {
   }, []);
 
   const selected = worlds.find((world) => world.id === selectedId) ?? worlds[0];
+  const selectedArt = selected ? worldArtwork(selected.slug, selected.imageUrl) : undefined;
   return (
     <PlayerPageShell title="Choose your next world" eyebrow="Campaign map" subtitle="Choose a destination. Unlock new worlds by earning XP." maxWidth="7xl">
       {selected && (
@@ -137,7 +139,7 @@ export function WorldsPage() {
             ))}
           </div>
           <div className="cte-world-feature" style={{
-            backgroundImage: `linear-gradient(90deg,#071019eb,#07101948), ${selected.imageUrl ? 'url(' + selected.imageUrl + ')' : selected.slug === 'python-forest' ? 'url(/shadow-forest.webp)' : (BIOME_STYLES[selected.slug] ?? DEFAULT_BIOME).gradient}`,
+            backgroundImage: `linear-gradient(90deg,#071019e6 0%,#071019a0 44%,#07101912 100%), ${selectedArt ? 'url(' + selectedArt + ')' : (BIOME_STYLES[selected.slug] ?? DEFAULT_BIOME).gradient}`,
           }}>
             <p className="cte-eyebrow">Selected destination</p>
             <h2>{selected.name}</h2>
@@ -163,6 +165,7 @@ export function WorldsPage() {
           const progress = world.progress[0]?.completionPercent ?? 0;
           const unlocked = (world.progress[0]?.isUnlocked ?? false) || playerXp >= world.requiredXp;
           const biome = BIOME_STYLES[world.slug] ?? DEFAULT_BIOME;
+          const art = worldArtwork(world.slug, world.imageUrl);
 
           return (
             <motion.article
@@ -172,7 +175,7 @@ export function WorldsPage() {
               transition={{ delay: index * 0.06 }}
               className={`cinematic-world-card relative overflow-hidden rounded-2xl border transition hover:scale-[1.015] ${unlocked ? biome.borderUnlocked : biome.borderLocked} ${unlocked ? '' : 'opacity-80'}`}
               style={{
-                backgroundImage: `linear-gradient(0deg, #080808 0%, #111111dd 52%, #08080855 100%), ${world.imageUrl ? 'url(' + world.imageUrl + ')' : biome.gradient}`,
+                backgroundImage: `linear-gradient(0deg,#070b14 0%,#070b14e8 45%,#070b1455 100%), ${art ? 'url(' + art + ')' : biome.gradient}`,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
               }}

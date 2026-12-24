@@ -22,3 +22,12 @@
 .cte-identity-options select { color:#fff; background:#172234; padding:.5rem; border:1px solid #75849b; border-radius:4px; }
 .cte-identity-options small { color:#bec9d7; }
 @media(max-width:640px) { .cte-world-stage { grid-template-columns:1fr; } .cte-world-nav { grid-template-columns:repeat(2,minmax(0,1fr)); } .cte-launch-actions a { flex:1 1 100%; } .cte-world-feature,.cte-launch { min-height:260px; } }
+
+
+/* Environment cards share the existing progression UI and never touch game state. */
+.cte-launch { background-image:linear-gradient(90deg,#071019e6,#07101970 60%,#07101915),url('/broken-simulation.webp'); min-height:clamp(340px,45vw,520px); }
+.cte-world-feature { min-height:clamp(330px,42vw,520px); background-position:65% center; }
+.cte-world-arrival { min-height:clamp(170px,29vw,330px); margin-bottom:1.25rem; background-size:cover; background-position:65% center; border:1px solid #34516a; border-radius:8px; }
+.cte-play-link { background:#74e4f5; color:#071019!important; border-color:#a5f3fc; }
+.cte-world-nav button[aria-pressed=true] { border-color:#75e8ff; box-shadow:inset 3px 0 #75e8ff; }
+@media(max-width:640px) { .cte-launch,.cte-world-feature { min-height:300px; } }

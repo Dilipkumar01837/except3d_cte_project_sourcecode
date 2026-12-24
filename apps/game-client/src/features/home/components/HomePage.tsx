@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useAuthStore } from '@/features/auth/store/auth.store';
 import { worldApi, type WorldSummary } from '@/features/worlds/lib/world-api';
 import { leaderboardApi, type LeaderboardEntry } from '@/features/leaderboard/lib/leaderboard-api';
+import { worldArtwork, worldArtPreviews } from '@/shared/components/world-art';
 import './cinematic-home.css';
 
 const mechanics = [
@@ -59,7 +60,22 @@ export function HomePage() {
 
   return (
     <div className="cinematic-home">
-      <section className="cinematic-hero" aria-labelledby="cinematic-title">
+      <section
+        className="cinematic-hero cte-immersive"
+        aria-labelledby="cinematic-title"
+        onPointerMove={(event) => {
+          if (event.pointerType !== 'mouse') return;
+          const scene = event.currentTarget;
+          const bounds = scene.getBoundingClientRect();
+          scene.style.setProperty('--scene-x', `${((event.clientX - bounds.left) / bounds.width - 0.5) * -22}px`);
+          scene.style.setProperty('--scene-y', `${((event.clientY - bounds.top) / bounds.height - 0.5) * -15}px`);
+        }}
+        onPointerLeave={(event) => {
+          event.currentTarget.style.removeProperty('--scene-x');
+          event.currentTarget.style.removeProperty('--scene-y');
+        }}
+      >
+        <div className="cte-atmosphere" aria-hidden="true" />
         <div className="cinematic-hero-content">
           <p className="cinematic-kicker">THE ESCAPE PROTOCOL</p>
           <h1 id="cinematic-title">
@@ -155,7 +171,7 @@ export function HomePage() {
                   key={world.id}
                   to={`/worlds/${world.id}`}
                   style={{
-                    backgroundImage: `linear-gradient(0deg, #080808 3%, #08080855 75%), url(${world.imageUrl || '/shadow-forest.webp'})`,
+                    backgroundImage: `linear-gradient(0deg, #080808 3%, #08080855 75%), url(${worldArtwork(world.slug, world.imageUrl) || '/broken-simulation.webp'})`,
                   }}
                 >
                   <span className="cinematic-number">
@@ -174,11 +190,18 @@ export function HomePage() {
             })}
           </div>
         ) : (
-          <div className="cinematic-world-teaser">
-            <p>The worlds reveal themselves when you enter the system.</p>
-            <Link className="cinematic-button" to={destination}>
-              DISCOVER WORLDS ↗
-            </Link>
+          <div className="cte-preview-worlds">
+            {worldArtPreviews.map((world) => (
+              <Link
+                key={world.slug}
+                to={destination}
+                className="cte-preview-world"
+                style={{ backgroundImage: `linear-gradient(0deg,#070b14 2%,#070b1410 70%),url('${world.image}')` }}
+              >
+                <h3>{world.title}</h3>
+                <span>Discover world ↗</span>
+              </Link>
+            ))}
           </div>
         )}
       </section>

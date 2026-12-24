@@ -2,6 +2,8 @@ import { motion } from 'framer-motion';
 import { Link, useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { PlayerPageShell } from '@/shared/components/layout/PlayerPageShell';
+import { worldArtwork } from '@/shared/components/world-art';
+import '@/shared/components/game-first.css';
 import { trackEvent } from '@/shared/lib/telemetry';
 import { worldApi, type WorldDetail, type WorldLevel, type WorldSummary } from '../lib/world-api';
 
@@ -95,6 +97,11 @@ export function WorldLevelsPage() {
       }
       maxWidth="4xl"
     >
+      <div
+        className="cte-world-arrival"
+        aria-hidden="true"
+        style={{ backgroundImage: `linear-gradient(0deg,#070b14 0%,transparent 50%),url('${worldArtwork(world.slug, world.imageUrl) || '/broken-simulation.webp'}')` }}
+      />
       <div className="mb-6 grid gap-3 sm:grid-cols-2">
         <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[.035] p-5 text-sm">
           <span className="text-slate-400">World progress</span>
