@@ -80,7 +80,7 @@ export function HomePage() {
           </p>
           <div className="cinematic-actions">
             <Link className="cinematic-button" to={destination}>
-              ▶ START CAMPAIGN
+              ▶ BEGIN YOUR ESCAPE
             </Link>
             <Link className="cinematic-button cinematic-button-outline" to="/explore">
               EXPLORE MISSIONS

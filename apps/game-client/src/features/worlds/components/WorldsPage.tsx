@@ -124,7 +124,7 @@ export function WorldsPage() {
 
   const selected = worlds.find((world) => world.id === selectedId) ?? worlds[0];
   return (
-    <PlayerPageShell title="Campaign map" subtitle="Choose a destination. Unlock new worlds by earning XP." maxWidth="7xl">
+    <PlayerPageShell title="Choose your next world" eyebrow="Campaign map" subtitle="Choose a destination. Unlock new worlds by earning XP." maxWidth="7xl">
       {selected && (
         <section className="cte-world-stage" aria-label="World selection">
           <div className="cte-world-nav" aria-label="Worlds">

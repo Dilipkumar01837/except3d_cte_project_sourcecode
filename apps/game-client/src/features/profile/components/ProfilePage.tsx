@@ -64,7 +64,7 @@ export function ProfilePage() {
   const displayName = user.profile?.displayName ?? user.username;
 
   return (
-    <PlayerPageShell title="Runner profile" maxWidth="2xl">
+    <PlayerPageShell title="Your profile" eyebrow="Runner identity" maxWidth="2xl">
       <GlassPanel className="flex flex-wrap items-center gap-5 p-6">
         <RunnerIdentity key={user.username} username={user.username} displayName={displayName} editable />
         <div>

@@ -128,7 +128,7 @@ export function DashboardPage() {
 
   return (
     <PlayerPageShell
-      title="Game menu"
+      title="Mission control" eyebrow="Game menu"
       actions={
         <>
           <ActionLink to="/challenges">Play missions</ActionLink>
