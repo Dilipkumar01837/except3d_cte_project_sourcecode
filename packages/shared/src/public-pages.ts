@@ -22,7 +22,7 @@ export const trustPages = [
     description:
       'Draft placeholder for legal review. Gameplay telemetry is opt-in. Account details and progress are stored to run the game.',
     detail:
-      'AI hints send challenge text, language, your code and sometimes error details to Groq without account identifiers. Personal information in code or errors may still be shared. Keep private data out of submissions.',
+      'AI hints send challenge text, language, your code and sometimes error details to Groq without account identifiers. Personal information in code or errors may still be shared. When hosted grading is enabled, JDoodle may receive non-Python code and test inputs. Keep private data out of submissions.',
   },
   {
     path: '/terms',

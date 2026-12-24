@@ -1,3 +1,4 @@
+import { hostedLanguages } from './jdoodle.js';
 import { ProgrammingLanguage } from '@prisma/client';
 import { env } from '../../config/index.js';
 import { portablePythonEnabled } from './python-wasm.js';
@@ -42,9 +43,10 @@ export async function getGradableLanguages(fresh = false) {
   if (fresh || !cached || Date.now() >= cached.expires)
     cached = { expires: Date.now() + 30000, probe: probeRunner() };
   const online = await cached.probe;
+  const hosted = online ? [] : await hostedLanguages(fresh);
   const languages = Object.values(ProgrammingLanguage);
   const available = languages.filter(
-    (lang) => online || (lang === 'PYTHON' && portablePythonEnabled()),
+    (lang) => online || hosted.includes(lang) || (lang === 'PYTHON' && portablePythonEnabled()),
   );
   const unavailable = languages
     .filter((lang) => !available.includes(lang))

@@ -1,3 +1,4 @@
+import { gradeHosted } from './jdoodle.js';
 import { executePython, portablePythonEnabled } from './python-wasm.js';
 import { env } from '../../config/index.js';
 import type { ProgrammingLanguage } from '@prisma/client';
@@ -112,6 +113,13 @@ export function validateJudgeResult(
   };
 }
 
+async function fallback(input: JudgeExecutionInput): Promise<JudgeExecutionResult> {
+  if (input.language === 'PYTHON' && portablePythonEnabled()) return executePython(input);
+  const result = await gradeHosted(input);
+  if (!result) throw new JudgeServiceError('Execution service unavailable');
+  return result;
+}
+
 /** Runs code against the sandbox runner. Throws JudgeServiceError on transport/contract failure. */
 export async function executeWithRunner(input: JudgeExecutionInput): Promise<JudgeExecutionResult> {
   let response: Response;
@@ -131,18 +139,10 @@ export async function executeWithRunner(input: JudgeExecutionInput): Promise<Jud
       }),
       signal: AbortSignal.timeout(input.timeLimitMs * input.testCases.length + 30_000),
     });
-  } catch (error) {
-    if (input.language === 'PYTHON' && portablePythonEnabled()) return executePython(input);
-    throw new JudgeServiceError(
-      error instanceof Error ? error.message : 'Execution service unavailable',
-    );
+  } catch {
+    return fallback(input);
   }
-  if (
-    [502, 503, 504].includes(response.status) &&
-    input.language === 'PYTHON' &&
-    portablePythonEnabled()
-  )
-    return executePython(input);
+  if ([502, 503, 504].includes(response.status)) return fallback(input);
   if (!response.ok) throw new JudgeServiceError(`Runner returned ${String(response.status)}`);
   const validated = validateJudgeResult(
     await response.json(),
