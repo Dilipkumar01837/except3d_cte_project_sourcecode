@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { PlayerPageShell } from '@/shared/components/layout/PlayerPageShell';
 import { useAuthStore } from '@/features/auth/store/auth.store';
 import { worldApi, type WorldSummary } from '../lib/world-api';
+import '@/shared/components/game-first.css';
 
 // ─── Per-biome visual config ─────────────────────────────────────────────────â”€â”€â”€â”€
 
@@ -103,6 +104,7 @@ export function WorldsPage() {
   const [worlds, setWorlds] = useState<WorldSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const playerXp = user?.profile?.xp ?? 0;
 
@@ -120,8 +122,35 @@ export function WorldsPage() {
       });
   }, []);
 
+  const selected = worlds.find((world) => world.id === selectedId) ?? worlds[0];
   return (
-    <PlayerPageShell title="Choose your next world" maxWidth="7xl">
+    <PlayerPageShell title="Choose your next world" eyebrow="Campaign map" subtitle="Choose a destination. Unlock new worlds by earning XP." maxWidth="7xl">
+      {selected && (
+        <section className="cte-world-stage" aria-label="World selection">
+          <div className="cte-world-nav" aria-label="Worlds">
+            {worlds.map((world) => (
+              <button key={world.id} type="button" aria-pressed={selected.id === world.id}
+                onClick={() => { setSelectedId(world.id); }}>
+                <span>{BIOME_STYLES[world.slug]?.icon ?? DEFAULT_BIOME.icon}</span>
+                {world.name}
+              </button>
+            ))}
+          </div>
+          <div className="cte-world-feature" style={{
+            backgroundImage: `linear-gradient(90deg,#071019eb,#07101948), ${selected.imageUrl ? 'url(' + selected.imageUrl + ')' : selected.slug === 'python-forest' ? 'url(/shadow-forest.webp)' : (BIOME_STYLES[selected.slug] ?? DEFAULT_BIOME).gradient}`,
+          }}>
+            <p className="cte-eyebrow">Selected destination</p>
+            <h2>{selected.name}</h2>
+            <p>{selected.description}</p>
+            <p>{selected._count.levels} missions · {selected.progress[0]?.completionPercent ?? 0}% cleared</p>
+            {(selected.progress[0]?.isUnlocked ?? false) || playerXp >= selected.requiredXp ? (
+              <Link className="cte-play-link" to={`/worlds/${selected.id}`}>Enter world →</Link>
+            ) : (
+              <p className="cte-locked">Locked · {Math.max(0, selected.requiredXp - playerXp)} more XP required</p>
+            )}
+          </div>
+        </section>
+      )}
       {error && <p className="mb-6 text-sm text-rose-300">{error}</p>}
       {loading && <p role="status">Loading worlds...</p>}
       {!loading && !error && worlds.length === 0 && (

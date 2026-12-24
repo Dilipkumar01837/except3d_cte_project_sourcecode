@@ -1,3 +1,4 @@
+import { RunnerIdentity } from '@/shared/components/RunnerIdentity';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useAuthStore } from '@/features/auth/store/auth.store';
@@ -63,11 +64,9 @@ export function ProfilePage() {
   const displayName = user.profile?.displayName ?? user.username;
 
   return (
-    <PlayerPageShell title="Your profile" maxWidth="2xl">
-      <GlassPanel className="flex items-center gap-5 p-6">
-        <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-cyan-300 to-violet-400 text-xl font-black text-slate-950">
-          {displayName.slice(0, 1).toUpperCase()}
-        </div>
+    <PlayerPageShell title="Your profile" eyebrow="Runner identity" maxWidth="2xl">
+      <GlassPanel className="flex flex-wrap items-center gap-5 p-6">
+        <RunnerIdentity key={user.username} username={user.username} displayName={displayName} editable />
         <div>
           <p className="text-lg font-bold text-white">{displayName}</p>
           <p className="text-sm text-slate-400">@{user.username}</p>
