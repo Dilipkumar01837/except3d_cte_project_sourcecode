@@ -194,6 +194,7 @@ export function HomePage() {
           </div>
         ) : (
           <div className="cte-preview-worlds">
+            <p className="cte-world-caption">The worlds reveal themselves when you enter the system.</p>
             {worldArtPreviews.map((world) => (
               <Link
                 key={world.slug}

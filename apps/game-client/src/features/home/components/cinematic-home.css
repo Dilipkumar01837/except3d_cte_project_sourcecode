@@ -143,3 +143,5 @@
 }
 @keyframes cte-drift { to { background-position:171px -203px,-233px -179px; } }
 @media(max-width:600px),(prefers-reduced-motion:reduce) { .cte-atmosphere { display:none; } }
+
+.cte-world-caption { grid-column:1/-1; color:#dbe8f2; background:#070b14; font-size:.95rem; margin-bottom:.4rem; }
