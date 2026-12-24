@@ -130,7 +130,7 @@ export function WorldsPage() {
           <div className="cte-world-nav" aria-label="Worlds">
             {worlds.map((world) => (
               <button key={world.id} type="button" aria-pressed={selected.id === world.id}
-                onClick={() => setSelectedId(world.id)}>
+                onClick={() => { setSelectedId(world.id); }}>
                 <span>{BIOME_STYLES[world.slug]?.icon ?? DEFAULT_BIOME.icon}</span>
                 {world.name}
               </button>
