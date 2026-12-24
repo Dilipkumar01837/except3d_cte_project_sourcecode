@@ -4,6 +4,19 @@ import request from 'supertest';
 import { createApp } from '../app/create-app.js';
 
 const app = createApp();
+it('reports only a valid deployed commit on the health endpoint', async () => {
+  try {
+    const revision = 'a'.repeat(40);
+    vi.stubEnv('RENDER_GIT_COMMIT', revision);
+    await request(app).get('/api/v1/health').expect(200).expect('X-Release-Commit', revision);
+    vi.stubEnv('RENDER_GIT_COMMIT', 'invalid');
+    const res = await request(app).get('/api/v1/health').expect(200);
+    expect(res.headers['x-release-commit']).toBeUndefined();
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
 const source = (file: string) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const mounts = new Map<string, string>();
 for (const [, path, router] of source('app/create-app.ts').matchAll(
