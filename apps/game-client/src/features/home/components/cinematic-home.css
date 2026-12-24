@@ -41,3 +41,28 @@
 .trust-page p {max-width:65ch; margin:1.5rem 0;line-height:1.7;}
 .cinematic-home :is(h1,h2,h3) {overflow-wrap:anywhere;}
 .cinematic-home section[id] {scroll-margin-top:6rem;}
+
+/* Game-first entry screen. Keep existing art and the playable preview. */
+.cinematic-home .cinematic-hero {
+  background: linear-gradient(90deg,#070b12f5 0%,#070b12df 26%,#070b1266 56%,transparent 82%),linear-gradient(0deg,#080808 0%,transparent 33%),url('/shadow-forest.webp') 65% center/cover;
+  min-height: max(720px, calc(100svh - 64px));
+}
+.cinematic-home .cinematic-hero-content { width:min(680px,100%); padding-block:3.5rem; }
+.cinematic-home .cinematic-hero h1 { font-family:system-ui,sans-serif; font-weight:950; font-size:clamp(3.2rem,7vw,7.5rem); line-height:.88; letter-spacing:-.075em; }
+.cinematic-home .cinematic-hero h1 span { color:#ff717b; }
+.cinematic-home .cinematic-hero-line { margin-block:1.5rem .6rem; color:#fff; }
+.cinematic-home .cinematic-copy { color:#e1e5eb; font-size:.94rem; margin-top:.45rem; }
+.cinematic-home .cinematic-button { background:#dc3447; color:#fff; clip-path:none; border:1px solid #ff7180; border-radius:6px; }
+.cinematic-home .cinematic-button-outline { background:#0b121de0; border-color:#788699; outline:0; }
+.cte-main-menu { display:grid; gap:.4rem; max-width:440px; margin-top:1.6rem; }
+.cte-main-menu a { display:grid; gap:.2rem; padding:.8rem 1rem; background:#101824d9; border-left:3px solid #65758d; transition:background .2s,border-color .2s; }
+.cte-main-menu a:hover,.cte-main-menu a:focus-visible { background:#26364d; border-color:#ff717b; }
+.cte-main-menu strong { color:#fff; font-size:.9rem; }
+.cte-main-menu span { color:#c3ccd7; font-size:.78rem; }
+@media(max-width:600px) {
+ .cinematic-home .cinematic-hero { background-position:58% center; min-height:auto; }
+ .cinematic-home .cinematic-hero-content { padding-block:3rem; }
+ .cinematic-home .cinematic-hero h1 { font-size:clamp(3rem,12vw,5rem); }
+ .cinematic-home .cinematic-actions > * { flex:1 1 100%; }
+}
+@media(prefers-reduced-motion:reduce) { .cte-main-menu a { transition:none; } }

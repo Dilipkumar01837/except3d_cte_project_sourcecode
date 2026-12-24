@@ -61,16 +61,14 @@ export function HomePage() {
     <div className="cinematic-home">
       <section className="cinematic-hero" aria-labelledby="cinematic-title">
         <div className="cinematic-hero-content">
-          <p className="cinematic-kicker">THE SYSTEM / ACTIVE</p>
+          <p className="cinematic-kicker">THE ESCAPE PROTOCOL</p>
           <h1 id="cinematic-title">
             CODE
             <br />
             <span>TO ESCAPE</span>
           </h1>
           <p className="cinematic-hero-line">
-            THE SYSTEM THINKS YOU&apos;RE TRAPPED.
-            <br />
-            PROVE IT WRONG.
+            YOUR CODE IS THE KEY.
           </p>
           <p className="cinematic-copy">
             Solve coding challenges in 3D escape rooms with a 2D fallback. Get AI hints, earn XP,
@@ -82,14 +80,19 @@ export function HomePage() {
           </p>
           <div className="cinematic-actions">
             <Link className="cinematic-button" to={destination}>
-              BEGIN YOUR ESCAPE ↗
+              ▶ START CAMPAIGN
             </Link>
-            <a className="cinematic-button cinematic-button-outline" href="#missions">
+            <Link className="cinematic-button cinematic-button-outline" to="/explore">
               EXPLORE MISSIONS
-            </a>
+            </Link>
           </div>
+          <nav className="cte-main-menu" aria-label="Game modes">
+            <a href="#playable-demo"><strong>Training ground</strong><span>Try the first puzzle without signing in</span></a>
+            <Link to={signedIn ? '/duels' : '/login'}><strong>Multiplayer arena</strong><span>Race another runner</span></Link>
+            <Link to={signedIn ? '/profile' : '/register'}><strong>Runner profile</strong><span>Build your player identity</span></Link>
+          </nav>
         </div>
-        <span className="cinematic-hero-index">CTE / 001 — THE ESCAPE PROTOCOL</span>
+        <span className="cinematic-hero-index">THE ESCAPE PROTOCOL</span>
       </section>
 
       <section id="missions" className="cinematic-section">
@@ -206,7 +209,7 @@ export function HomePage() {
         </ul>
       </section>
 
-      <section className="cinematic-section cinematic-preview" aria-labelledby="preview-title">
+      <section id="playable-demo" className="cinematic-section cinematic-preview" aria-labelledby="preview-title">
         <div>
           <p className="cinematic-kicker">PLAYABLE PREVIEW / PYTHON FOREST</p>
           <h2 id="preview-title">

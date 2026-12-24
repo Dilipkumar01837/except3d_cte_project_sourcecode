@@ -607,6 +607,10 @@ export function ChallengePlayerPage() {
 
       <main className="challenge-grid mx-auto grid w-full max-w-[1600px] min-w-0 gap-4 p-4">
         <section className="space-y-5 overflow-auto rounded-xl border border-slate-800 bg-slate-900 p-5 xl:max-h-[calc(100vh-110px)]">
+          <div className="cte-mission-brief">
+            <p>Mission briefing</p>
+            <strong>{isAccepted ? 'Access granted' : 'Decode the objective'}</strong>
+          </div>
           <MissionCircuit
             results={run?.results.map((item) => item.passed)}
             cleared={isAccepted}
@@ -658,7 +662,7 @@ export function ChallengePlayerPage() {
             ))}
           </section>
         </section>
-        <section className="challenge-editor relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+        <section aria-label="Code execution terminal" className="challenge-editor relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
           <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 p-3">
             <select
               aria-label="Language"

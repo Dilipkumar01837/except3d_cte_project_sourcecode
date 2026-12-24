@@ -17,3 +17,10 @@
   .challenge-grid { padding: .5rem; gap: .75rem; }
   .challenge-grid > section:first-child { padding: .875rem; }
 }
+
+.challenge-workspace .challenge-grid { gap:1rem; }
+.challenge-workspace .challenge-grid > section { border-color:#34435a; background:#111b29; }
+.challenge-workspace .challenge-editor { box-shadow:0 12px 40px #0005; }
+.challenge-workspace .cte-mission-brief { padding:1.4rem; background:linear-gradient(90deg,#08131dee,#08131d66),url('/forest-gate.png') center/cover; border:1px solid #536678; min-height:105px; }
+.cte-mission-brief p { color:#a9c4dc; font:700 .72rem ui-monospace,monospace; text-transform:uppercase; letter-spacing:.1em; }
+.cte-mission-brief strong { display:block; color:#fff; font-size:1.2rem; margin-top:.5rem; }

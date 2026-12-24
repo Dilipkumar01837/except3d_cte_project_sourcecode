@@ -1,3 +1,5 @@
+import { RunnerIdentity } from '@/shared/components/RunnerIdentity';
+import '@/shared/components/game-first.css';
 import { levelProgress } from '../level-progress';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -122,11 +124,11 @@ export function DashboardPage() {
     label: profile?.currentWorld ?? 'Unknown',
   };
   const displayName = profile?.displayName ?? user.username;
-  const initials = displayName.slice(0, 2).toUpperCase();
+
 
   return (
     <PlayerPageShell
-      title={`Welcome back, ${displayName}`}
+      title="Game menu"
       actions={
         <>
           <ActionLink to="/challenges">Play missions</ActionLink>
@@ -137,6 +139,18 @@ export function DashboardPage() {
       }
       maxWidth="7xl"
     >
+      <section className="cte-launch">
+        <div>
+          <p className="cte-eyebrow">Campaign</p>
+          <h2>Ready, {displayName}?</h2>
+          <p>Choose your next world and break the system, one mission at a time.</p>
+          <div className="cte-launch-actions">
+            <Link className="cte-play-link" to="/worlds">▶ Continue campaign</Link>
+            <Link className="cte-secondary-link" to="/duels">Multiplayer arena</Link>
+            <Link className="cte-secondary-link" to="/challenges">Mission library</Link>
+          </div>
+        </div>
+      </section>
       {/* ── Row 1: Player card + Current world ── */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
@@ -146,12 +160,7 @@ export function DashboardPage() {
         {/* Player card */}
         <GlassPanel className="relative min-w-0 overflow-hidden p-4 sm:p-8">
           <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
-            <div
-              className="grid h-16 w-16 shrink-0 place-items-center rounded-xl text-xl font-black text-black"
-              style={{ background: world.accent }}
-            >
-              {initials}
-            </div>
+            <RunnerIdentity key={user.username} username={user.username} displayName={displayName} />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="break-all font-mono text-sm text-slate-400">@{user.username}</p>
