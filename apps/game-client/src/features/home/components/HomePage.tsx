@@ -67,8 +67,11 @@ export function HomePage() {
           if (event.pointerType !== 'mouse') return;
           const scene = event.currentTarget;
           const bounds = scene.getBoundingClientRect();
-          scene.style.setProperty('--scene-x', `${((event.clientX - bounds.left) / bounds.width - 0.5) * -22}px`);
-          scene.style.setProperty('--scene-y', `${((event.clientY - bounds.top) / bounds.height - 0.5) * -15}px`);
+          if (!bounds.width || !bounds.height) return;
+          const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * -22;
+          const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * -15;
+          scene.style.setProperty('--scene-x', `${x.toFixed(2)}px`);
+          scene.style.setProperty('--scene-y', `${y.toFixed(2)}px`);
         }}
         onPointerLeave={(event) => {
           event.currentTarget.style.removeProperty('--scene-x');
