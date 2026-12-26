@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { adminApi, type OverviewStats } from '@/shared/lib/admin-api';
 
+import { CommandHologram } from '@/shared/components/ui/CommandHologram';
+
 function StatCard({
   label,
   value,
@@ -16,7 +18,7 @@ function StatCard({
   progress?: number | undefined;
 }) {
   return (
-    <div className="min-w-0 rounded-xl border border-slate-700/50 bg-slate-900 p-4">
+    <div className="command-stat min-w-0 rounded-xl border border-slate-700/50 bg-slate-900 p-4">
       <p className="text-xs font-medium uppercase tracking-wider text-slate-400">{label}</p>
       <p className={`mt-1.5 text-2xl tabular-nums font-bold ${accent ?? 'text-white'}`}>{value}</p>
       {progress !== undefined && (
@@ -81,7 +83,7 @@ export function OverviewPage() {
   }, [revision]);
 
   return (
-    <div className="min-w-0 p-4 sm:p-6 space-y-6">
+    <div className="command-overview min-w-0 p-4 sm:p-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-white">Overview</h1>
@@ -108,6 +110,18 @@ export function OverviewPage() {
           </button>
         </div>
       </div>
+      <section className="command-hero" aria-label="Game operations">
+        <div className="command-hero-copy">
+          <p className="command-kicker">GAME OPERATIONS</p>
+          <h2>Mission control</h2>
+          <p>Manage the escape universe, from world design to player progression.</p>
+          <div className="command-hero-actions">
+            <Link to="/challenges/new" className="command-primary">Create challenge</Link>
+            <Link to="/worlds" className="command-secondary">Manage worlds</Link>
+          </div>
+        </div>
+        <CommandHologram />
+      </section>
       {error && (
         <p role="alert" className="rounded-xl border border-rose-500/30 p-4 text-rose-300">
           {error}
