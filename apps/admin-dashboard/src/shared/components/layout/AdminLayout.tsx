@@ -50,7 +50,7 @@ export function AdminLayout() {
                 }`
               }
             >
-              <span className="text-base">{link.icon}</span>
+              <span className="text-base" aria-hidden="true">{link.icon}</span>
               {link.label}
             </NavLink>
           ))}
@@ -154,7 +154,7 @@ export function AdminLayout() {
                   }`
                 }
               >
-                <span>{link.icon}</span>
+                <span aria-hidden="true">{link.icon}</span>
                 {link.label}
               </NavLink>
             ))}
