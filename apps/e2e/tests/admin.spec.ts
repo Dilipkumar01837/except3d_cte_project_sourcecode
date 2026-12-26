@@ -325,3 +325,42 @@ test('admin can reload, open analytics and scenes, then log out', async ({ page 
   await page.goto(ADMIN_URL + '/dashboard');
   await expect(page).toHaveURL(ADMIN_URL + '/login');
 });
+
+test('command center login is readable on mobile and responsive on desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ADMIN_URL + '/login');
+  await expect(page.getByRole('heading', { name: 'Admin Dashboard' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /sign in/i })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const hologram = page.locator('.command-hologram');
+  await expect(hologram).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await hologram.hover({ position: { x: 30, y: 50 } });
+  await expect.poll(() => hologram.evaluate((element) => element.style.getPropertyValue('--tilt-y'))).not.toBe('');
+  await page.getByLabel('Email address').hover();
+  await expect.poll(() => hologram.evaluate((element) => element.style.getPropertyValue('--tilt-y'))).toBe('');
+});
+
+test('command center routes and mobile navigation preserve admin controls', async ({ page }) => {
+  test.skip(!hasAdminCreds, 'Admin test credentials required');
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) return;
+  await page.goto(ADMIN_URL + '/login');
+  await page.getByLabel('Email address').fill(ADMIN_EMAIL);
+  await page.getByLabel('Password').fill(ADMIN_PASSWORD);
+  await page.getByRole('button', { name: /sign in/i }).click();
+  await page.waitForURL(ADMIN_URL + '/dashboard');
+  await expect(page.getByRole('heading', { name: 'Mission control' })).toBeVisible();
+  await page.getByRole('link', { name: 'Manage worlds' }).click();
+  await expect(page).toHaveURL(ADMIN_URL + '/worlds');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Toggle navigation' }).click();
+  await page.getByRole('link', { name: 'Overview', exact: true }).click();
+  await expect(page).toHaveURL(ADMIN_URL + '/dashboard');
+  await page.getByRole('link', { name: 'Create challenge' }).click();
+  await expect(page.getByRole('heading', { name: 'New Challenge' })).toBeVisible();
+  await page.getByRole('button', { name: 'Admin profile' }).click();
+  await page.getByRole('button', { name: 'Log out', exact: true }).click();
+  await expect(page).toHaveURL(ADMIN_URL + '/login');
+});
