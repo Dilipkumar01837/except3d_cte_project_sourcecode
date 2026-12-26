@@ -110,6 +110,15 @@ describe('POST /api/v1/auth/login', () => {
     refreshCookie = (res.headers as unknown as Record<string, string[]>)['set-cookie']?.[0] ?? '';
   });
 
+  it('rejects player credentials at the admin portal without setting a cookie', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/login')
+      .set('X-Auth-Portal', 'admin')
+      .send({ email: testEmail, password: testPassword });
+    expect(res.status).toBe(403);
+    expect(res.headers['set-cookie']).toBeUndefined();
+  });
+
   it('rejects wrong password with 401', async () => {
     const res = await request(app)
       .post('/api/v1/auth/login')
@@ -159,6 +168,14 @@ describe('POST /api/v1/auth/refresh', () => {
       .post('/api/v1/auth/refresh')
       .set('Cookie', replacement[0] ?? '')
       .expect(200);
+  });
+
+  it('does not use the player cookie to refresh an admin session', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/refresh')
+      .set('X-Auth-Portal', 'admin')
+      .set('Cookie', refreshCookie);
+    expect(res.status).toBe(401);
   });
 
   it('rejects refresh without cookie', async () => {

@@ -264,3 +264,38 @@ test('rejected admin credentials leave the error on the sign-in form', async ({ 
   await expect(page.getByRole('alert')).toBeVisible();
   expect(refreshed).toBe(false);
 });
+
+test('admin and player refresh sessions remain isolated through logout', async ({ request }) => {
+  test.skip(!hasAdminCreds, 'Admin test credentials required');
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) return;
+  const email = testEmail();
+  const username = testUsername();
+  const player = await request.post(API_URL + '/auth/register', {
+    data: { collegeName: 'Test College', stream: 'CSE', email, username, password: TEST_PASSWORD },
+  });
+  expect(player.status()).toBe(201);
+  const adminHeaders = { 'X-Auth-Portal': 'admin' };
+  const admin = await request.post(API_URL + '/auth/login', {
+    headers: adminHeaders,
+    data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
+  });
+  expect(admin.status()).toBe(200);
+  const playerRefresh = await request.post(API_URL + '/auth/refresh');
+  expect(playerRefresh.status()).toBe(200);
+  const playerBody = (await playerRefresh.json()) as { data: { accessToken: string } };
+  const playerMe = await request.get(API_URL + '/auth/me', {
+    headers: { Authorization: 'Bearer ' + playerBody.data.accessToken },
+  });
+  const identity = (await playerMe.json()) as { data: { user: { email: string } } };
+  expect(identity.data.user.email).toBe(email);
+  const adminRefresh = await request.post(API_URL + '/auth/refresh', { headers: adminHeaders });
+  expect(adminRefresh.status()).toBe(200);
+  const adminBody = (await adminRefresh.json()) as { data: { accessToken: string } };
+  const overview = await request.get(API_URL + '/admin/overview', {
+    headers: { Authorization: 'Bearer ' + adminBody.data.accessToken },
+  });
+  expect(overview.status()).toBe(200);
+  expect((await request.post(API_URL + '/auth/logout', { headers: adminHeaders })).status()).toBe(200);
+  expect((await request.post(API_URL + '/auth/refresh', { headers: adminHeaders })).status()).toBe(401);
+  expect((await request.post(API_URL + '/auth/refresh')).status()).toBe(200);
+});
