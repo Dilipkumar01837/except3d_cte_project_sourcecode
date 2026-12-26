@@ -95,13 +95,20 @@ export const useAdminAuthStore = create<AdminAuthStore>()(
         try {
           const res = await apiClient.get<{ data: { user: AdminUser } }>('/auth/me');
           const { user } = res.data.data;
+          if (get().accessToken !== accessToken) return;
           if (user.role === 'PLAYER') {
             localStorage.removeItem(STORAGE_KEY_TOKEN);
             set({ user: null, accessToken: null, isAuthenticated: false, isLoading: false });
             return;
           }
-          set({ user, isAuthenticated: true, isLoading: false });
+          set({
+            user,
+            accessToken: localStorage.getItem(STORAGE_KEY_TOKEN),
+            isAuthenticated: true,
+            isLoading: false,
+          });
         } catch {
+          if (get().accessToken !== accessToken) return;
           localStorage.removeItem(STORAGE_KEY_TOKEN);
           set({ user: null, accessToken: null, isAuthenticated: false, isLoading: false });
         }
@@ -109,10 +116,16 @@ export const useAdminAuthStore = create<AdminAuthStore>()(
     }),
     {
       name: 'admin-auth',
+      // The bearer token in the API client's storage is authoritative. A
+      // persisted role or isAuthenticated flag is not proof of a live session.
+      merge: (_persisted, current) => ({
+        ...current,
+        accessToken: localStorage.getItem(STORAGE_KEY_TOKEN),
+        user: null,
+        isAuthenticated: false,
+      }),
       partialize: (state) => ({
         accessToken: state.accessToken,
-        user: state.user,
-        isAuthenticated: state.isAuthenticated,
       }),
     },
   ),

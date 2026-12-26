@@ -299,3 +299,29 @@ test('admin and player refresh sessions remain isolated through logout', async (
   expect((await request.post(API_URL + '/auth/refresh', { headers: adminHeaders })).status()).toBe(401);
   expect((await request.post(API_URL + '/auth/refresh')).status()).toBe(200);
 });
+
+test('admin can reload, open analytics and scenes, then log out', async ({ page }) => {
+  test.skip(!hasAdminCreds, 'Admin test credentials required');
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) return;
+  await page.goto(ADMIN_URL + '/login');
+  await page.getByLabel('Email address').fill(ADMIN_EMAIL);
+  await page.getByLabel('Password').fill(ADMIN_PASSWORD);
+  await page.getByRole('button', { name: /sign in/i }).click();
+  await page.waitForURL(ADMIN_URL + '/dashboard');
+  await expect(page.getByRole('heading', { name: /overview/i })).toBeVisible();
+
+  const refreshed = page.waitForResponse((res) => res.url().endsWith('/auth/me') && res.ok());
+  await page.reload();
+  await refreshed;
+  await expect(page.getByRole('heading', { name: /overview/i })).toBeVisible();
+  await page.goto(ADMIN_URL + '/analytics');
+  await expect(page.getByRole('heading', { name: 'Learning Analytics', exact: true })).toBeVisible();
+  await page.goto(ADMIN_URL + '/scenes');
+  await expect(page.getByRole('heading', { name: '3D Scene Manager' })).toBeVisible();
+  await page.goto(ADMIN_URL + '/challenges/new');
+  await expect(page.getByRole('heading', { name: 'New Challenge' })).toBeVisible();
+  await page.getByRole('button', { name: 'Log out', exact: true }).click();
+  await expect(page).toHaveURL(ADMIN_URL + '/login');
+  await page.goto(ADMIN_URL + '/dashboard');
+  await expect(page).toHaveURL(ADMIN_URL + '/login');
+});
