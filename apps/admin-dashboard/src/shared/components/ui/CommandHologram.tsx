@@ -6,8 +6,8 @@ export function CommandHologram() {
     if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const rect = event.currentTarget.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    event.currentTarget.style.setProperty('--tilt-x', `${((event.clientY - rect.top) / rect.height - 0.5) * -22}deg`);
-    event.currentTarget.style.setProperty('--tilt-y', `${((event.clientX - rect.left) / rect.width - 0.5) * 28}deg`);
+    event.currentTarget.style.setProperty('--tilt-x', `${(((event.clientY - rect.top) / rect.height - 0.5) * -22).toFixed(2)}deg`);
+    event.currentTarget.style.setProperty('--tilt-y', `${(((event.clientX - rect.left) / rect.width - 0.5) * 28).toFixed(2)}deg`);
   }
 
   return (
