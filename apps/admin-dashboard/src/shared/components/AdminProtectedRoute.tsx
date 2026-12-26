@@ -17,7 +17,7 @@ export function AdminProtectedRoute({ children }: Props) {
     }
   }, [accessToken, isAuthenticated, loadUser]);
 
-  if (isLoading) {
+  if (isLoading || (accessToken && !isAuthenticated)) {
     return (
       <div className="admin-app flex min-h-screen items-center justify-center bg-slate-950">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-cyan-400 border-t-transparent" />

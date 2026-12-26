@@ -137,7 +137,7 @@ export function createApp(): ReturnType<typeof express> {
       origin: env.corsOrigin,
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-Auth-Portal'],
       exposedHeaders: ['X-Request-ID'],
     }),
   );

@@ -19,6 +19,15 @@ import type {
 } from './auth.schema.js';
 
 const REFRESH_COOKIE = 'refresh_token';
+const ADMIN_REFRESH_COOKIE = 'admin_refresh_token';
+
+function isAdminPortal(req: Request): boolean {
+  return req.get('X-Auth-Portal') === 'admin';
+}
+
+function refreshCookieName(req: Request): string {
+  return isAdminPortal(req) ? ADMIN_REFRESH_COOKIE : REFRESH_COOKIE;
+}
 const COOKIE_OPTIONS = {
   httpOnly: true,
   secure: process.env['NODE_ENV'] === 'production',
@@ -27,12 +36,17 @@ const COOKIE_OPTIONS = {
   maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days in ms
 };
 
-function setRefreshCookie(res: Response, token: string): void {
-  res.cookie(REFRESH_COOKIE, token, COOKIE_OPTIONS);
+function setRefreshCookie(res: Response, token: string, name = REFRESH_COOKIE): void {
+  res.cookie(name, token, COOKIE_OPTIONS);
 }
 
-function clearRefreshCookie(res: Response): void {
-  res.clearCookie(REFRESH_COOKIE, { ...COOKIE_OPTIONS, maxAge: 0 });
+function clearRefreshCookie(res: Response, name = REFRESH_COOKIE): void {
+  res.clearCookie(name, {
+    httpOnly: COOKIE_OPTIONS.httpOnly,
+    secure: COOKIE_OPTIONS.secure,
+    sameSite: COOKIE_OPTIONS.sameSite,
+    path: COOKIE_OPTIONS.path,
+  });
 }
 
 interface FormattableUser {
@@ -89,31 +103,39 @@ export async function login(req: Request, res: Response): Promise<void> {
   const ipAddress = req.ip;
   const userAgent = req.get('user-agent');
 
-  const { user, accessToken, refreshToken } = await loginUser(input, ipAddress, userAgent);
-  setRefreshCookie(res, refreshToken);
+  const { user, accessToken, refreshToken } = await loginUser(
+    input,
+    ipAddress,
+    userAgent,
+    isAdminPortal(req),
+  );
+  setRefreshCookie(res, refreshToken, refreshCookieName(req));
 
   sendSuccess(res, { accessToken, user: formatUser(user) });
 }
 
 // POST /auth/logout
 export async function logout(req: Request, res: Response): Promise<void> {
-  const rawRefreshToken = (req.cookies as Record<string, string | undefined>)[REFRESH_COOKIE];
+  const rawRefreshToken = (req.cookies as Record<string, string | undefined>)[refreshCookieName(req)];
   await logoutUser(rawRefreshToken);
-  clearRefreshCookie(res);
+  clearRefreshCookie(res, refreshCookieName(req));
   sendSuccess(res, { message: 'Logged out successfully' });
 }
 
 // POST /auth/refresh
 export async function refresh(req: Request, res: Response): Promise<void> {
-  const rawRefreshToken = (req.cookies as Record<string, string | undefined>)[REFRESH_COOKIE];
+  const rawRefreshToken = (req.cookies as Record<string, string | undefined>)[refreshCookieName(req)];
 
   if (!rawRefreshToken) {
     sendError(res, 401, 'UNAUTHORIZED', 'No refresh token provided');
     return;
   }
 
-  const { accessToken, refreshToken: newRefreshToken } = await refreshTokens(rawRefreshToken);
-  setRefreshCookie(res, newRefreshToken);
+  const { accessToken, refreshToken: newRefreshToken } = await refreshTokens(
+    rawRefreshToken,
+    isAdminPortal(req),
+  );
+  setRefreshCookie(res, newRefreshToken, refreshCookieName(req));
   sendSuccess(res, { accessToken });
 }
 
@@ -208,6 +230,6 @@ export async function deleteAccount(req: Request, res: Response): Promise<void> 
   }
 
   await prisma.user.delete({ where: { id: userId } });
-  clearRefreshCookie(res);
+  clearRefreshCookie(res, refreshCookieName(req));
   sendSuccess(res, { message: 'Account deleted successfully' });
 }

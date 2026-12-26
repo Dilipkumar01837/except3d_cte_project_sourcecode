@@ -238,6 +238,14 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=4096
         run: pnpm build
 
+      - name: Create isolated admin test fixture
+        run: |
+          password="CiAdmin!$(openssl rand -hex 16)"
+          echo "::add-mask::$password"
+          pnpm --filter @code-to-escape/server exec tsx scripts/create-superuser.ts admin-e2e@test.invalid admin_e2e "$password" SUPER_ADMIN
+          echo "ADMIN_E2E_EMAIL=admin-e2e@test.invalid" >> "$GITHUB_ENV"
+          echo "ADMIN_E2E_PASSWORD=$password" >> "$GITHUB_ENV"
+
       - name: Install Playwright browser
         run: pnpm --filter @code-to-escape/e2e exec playwright install --with-deps chromium
 

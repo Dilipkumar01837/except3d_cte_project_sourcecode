@@ -5,7 +5,7 @@ const STORAGE_KEY = 'admin_access_token';
 export const apiClient = axios.create({
   baseURL: '/api/v1',
   withCredentials: true,
-  headers: { 'Content-Type': 'application/json' },
+  headers: { 'Content-Type': 'application/json', 'X-Auth-Portal': 'admin' },
 });
 
 apiClient.interceptors.request.use((config) => {
@@ -46,6 +46,7 @@ apiClient.interceptors.response.use(
           {},
           {
             withCredentials: true,
+            headers: { 'X-Auth-Portal': 'admin' },
             timeout: 30_000,
           },
         )

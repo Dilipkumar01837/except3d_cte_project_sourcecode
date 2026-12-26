@@ -143,7 +143,12 @@ export async function registerUser(input: RegisterInput, ipAddress?: string, use
 // Login
 // ─────────────────────────────────────────────────────────────────
 
-export async function loginUser(input: LoginInput, ipAddress?: string, userAgent?: string) {
+export async function loginUser(
+  input: LoginInput,
+  ipAddress?: string,
+  userAgent?: string,
+  adminPortal = false,
+) {
   const user = await prisma.user.findUnique({
     where: { email: input.email },
     include: { profile: true },
@@ -178,6 +183,11 @@ export async function loginUser(input: LoginInput, ipAddress?: string, userAgent
   if (!valid) {
     await logFailure('WRONG_PASSWORD');
     throw Object.assign(new Error('Invalid email or password'), { statusCode: 401 });
+  }
+
+  if (adminPortal && user.role === 'PLAYER') {
+    await logFailure('INSUFFICIENT_ROLE');
+    throw Object.assign(new Error('Access denied: insufficient role'), { statusCode: 403 });
   }
 
   const family = generateToken(16);
@@ -215,7 +225,7 @@ export async function loginUser(input: LoginInput, ipAddress?: string, userAgent
 // Refresh
 // ─────────────────────────────────────────────────────────────────
 
-export async function refreshTokens(rawRefreshToken: string) {
+export async function refreshTokens(rawRefreshToken: string, adminPortal = false) {
   let payload;
   try {
     payload = verifyRefreshToken(rawRefreshToken);
@@ -248,6 +258,9 @@ export async function refreshTokens(rawRefreshToken: string) {
     const user = await tx.user.findUnique({ where: { id: payload.sub } });
     if (!user?.isActive) {
       throw Object.assign(new Error('User not found'), { statusCode: 401 });
+    }
+    if (adminPortal && user.role === 'PLAYER') {
+      throw Object.assign(new Error('Access denied: insufficient role'), { statusCode: 401 });
     }
     return issueTokenPair(user.id, user.username, user.email, user.role, stored.family, tx);
   });
