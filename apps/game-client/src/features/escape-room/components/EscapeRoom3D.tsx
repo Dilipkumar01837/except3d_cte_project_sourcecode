@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import type { WorldLevel } from '@/features/worlds/lib/world-api';
 import { sceneApi, type SceneState } from '../lib/scene-api';
 import { HumanPlayer, GuideNPC, TerminalKeeper } from './EscapeRoom3D-characters';
+import type { ChamberQuality } from './EscapeRoom3D-graphics';
 import { CHAMBER_ENVS } from './EscapeRoom3D-environments';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -187,7 +188,7 @@ export function EscapeRoom3D({
   onDoor: () => void;
   onFallback: () => void;
 }) {
-  const [quality, setQuality] = useState<'low' | 'medium' | 'high'>('medium');
+  const [quality, setQuality] = useState<ChamberQuality>('medium');
   const [playerPos, setPlayerPos] = useState(() => new THREE.Vector3(0, 0.9, 3.5));
   const [nearby, setNearby] = useState<NearbyObj>(null);
 
@@ -301,7 +302,7 @@ export function EscapeRoom3D({
   };
 
   // Chamber-specific background environment (lights + floor + walls + decor)
-  const ChamberEnv: FC<{ completed: boolean; doorPos: [number, number, number] }> = useMemo(
+  const ChamberEnv: FC<{ completed: boolean; doorPos: [number, number, number]; quality: ChamberQuality }> = useMemo(
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     () => (CHAMBER_ENVS[chamberType] ?? CHAMBER_ENVS['forest'])!,
     [chamberType],
@@ -316,7 +317,7 @@ export function EscapeRoom3D({
       aria-label="3D escape room"
     >
       <Canvas
-        shadows
+        shadows={quality !== 'low'}
         dpr={quality === 'high' ? [1, 2] : quality === 'medium' ? [1, 1.5] : [1, 1]}
         camera={{ position: [0, 5, 10], fov: 50 }}
         fallback={
@@ -326,7 +327,7 @@ export function EscapeRoom3D({
         }
       >
         {/* Background environment */}
-        <ChamberEnv completed={completed} doorPos={doorPos} />
+        <ChamberEnv completed={completed} doorPos={doorPos} quality={quality} />
 
         {/* Guide NPC — gives hint */}
         <GuideNPC

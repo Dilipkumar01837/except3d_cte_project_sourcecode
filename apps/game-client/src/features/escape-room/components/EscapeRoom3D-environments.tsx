@@ -15,6 +15,7 @@
 
 import type React from 'react';
 import { Html, Sparkles, Float, Stars } from '@react-three/drei';
+import { ChamberFloor, ChamberScenery, type ChamberQuality } from './EscapeRoom3D-graphics';
 import { PulsingLight, RotatingGear } from './EscapeRoom3D-helpers';
 
 // ─── Forest ───────────────────────────────────────────────────────────────────
@@ -22,28 +23,33 @@ import { PulsingLight, RotatingGear } from './EscapeRoom3D-helpers';
 export function ForestEnv({
   completed,
   doorPos,
+  quality,
 }: {
   completed: boolean;
   doorPos: [number, number, number];
+  quality: ChamberQuality;
 }) {
   return (
     <>
       <color attach="background" args={['#030f09']} />
       <fog attach="fog" args={['#030f09', 14, 30]} />
-      <hemisphereLight intensity={1.55} color="#fff3e1" groundColor="#7586ac" />
+      <hemisphereLight intensity={1.1} color="#fff3e1" groundColor="#7586ac" />
       <directionalLight
         castShadow
         position={[5, 10, 4]}
         intensity={1.4}
         color="#b0ffe0"
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={quality === 'high' ? [2048, 2048] : [1024, 1024]}
+        shadow-normalBias={0.025}
+        shadow-camera-left={-11}
+        shadow-camera-right={11}
+        shadow-camera-top={11}
+        shadow-camera-bottom={-11}
       />
       <PulsingLight position={[0, 3, -3]} color="#00ff88" baseIntensity={5} />
       <PulsingLight position={[-4, 1.5, 1]} color="#00cc66" baseIntensity={3} speed={2.1} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[22, 18]} />
-        <meshStandardMaterial color="#0a2e1a" roughness={0.98} />
-      </mesh>
+      <ChamberFloor biome="forest" quality={quality} />
+      <ChamberScenery biome="forest" quality={quality} />
       <mesh position={[0, 2.5, -8]}>
         <boxGeometry args={[22, 5, 0.3]} />
         <meshStandardMaterial color="#0d2b1f" />
@@ -62,10 +68,20 @@ export function ForestEnv({
           [5, 0, 3],
         ] as [number, number, number][]
       ).map(([x, , z], i) => (
-        <mesh key={i} position={[x, 1.5, z]} castShadow>
-          <cylinderGeometry args={[0.28, 0.38, 3.5, 8]} />
-          <meshStandardMaterial color="#1a3d28" />
-        </mesh>
+        <group key={i} position={[x, 0, z]}>
+          <mesh position={[0, 1.5, 0]} castShadow>
+            <cylinderGeometry args={[0.28, 0.38, 3.5, 12]} />
+            <meshStandardMaterial color="#41513a" roughness={0.95} />
+          </mesh>
+          <mesh position={[0, 3.25, 0]} castShadow={quality !== 'low'}>
+            <icosahedronGeometry args={[1.15, 2]} />
+            <meshStandardMaterial color="#24734b" roughness={0.83} />
+          </mesh>
+          <mesh position={[0.45, 3.8, -0.2]} castShadow={quality === 'high'}>
+            <icosahedronGeometry args={[0.85, 1]} />
+            <meshStandardMaterial color="#396e41" roughness={0.9} />
+          </mesh>
+        </group>
       ))}
       {(
         [
@@ -116,28 +132,33 @@ export function ForestEnv({
 export function CyberEnv({
   completed,
   doorPos,
+  quality,
 }: {
   completed: boolean;
   doorPos: [number, number, number];
+  quality: ChamberQuality;
 }) {
   return (
     <>
       <color attach="background" args={['#050010']} />
       <fog attach="fog" args={['#050010', 14, 30]} />
-      <hemisphereLight intensity={1.55} color="#fff3e1" groundColor="#7586ac" />
+      <hemisphereLight intensity={1.1} color="#fff3e1" groundColor="#7586ac" />
       <directionalLight
         castShadow
         position={[-4, 8, 5]}
         intensity={1.4}
         color="#c084fc"
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={quality === 'high' ? [2048, 2048] : [1024, 1024]}
+        shadow-normalBias={0.025}
+        shadow-camera-left={-11}
+        shadow-camera-right={11}
+        shadow-camera-top={11}
+        shadow-camera-bottom={-11}
       />
       <PulsingLight position={[0, 2.5, -3]} color="#7c3aed" baseIntensity={7} />
       <PulsingLight position={[4, 1, 2]} color="#06b6d4" baseIntensity={4} speed={1.8} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[22, 18]} />
-        <meshStandardMaterial color="#0a0218" roughness={0.3} metalness={0.7} />
-      </mesh>
+      <ChamberFloor biome="cyber" quality={quality} />
+      <ChamberScenery biome="cyber" quality={quality} />
       <mesh position={[0, 2.5, -8]}>
         <boxGeometry args={[22, 5, 0.3]} />
         <meshStandardMaterial color="#0d0530" metalness={0.5} />
@@ -202,28 +223,33 @@ export function CyberEnv({
 export function IceEnv({
   completed,
   doorPos,
+  quality,
 }: {
   completed: boolean;
   doorPos: [number, number, number];
+  quality: ChamberQuality;
 }) {
   return (
     <>
       <color attach="background" args={['#020c1b']} />
       <fog attach="fog" args={['#020c1b', 12, 26]} />
-      <hemisphereLight intensity={1.55} color="#fff3e1" groundColor="#7586ac" />
+      <hemisphereLight intensity={1.1} color="#fff3e1" groundColor="#7586ac" />
       <directionalLight
         castShadow
         position={[3, 10, 5]}
         intensity={1.8}
         color="#e0f2fe"
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={quality === 'high' ? [2048, 2048] : [1024, 1024]}
+        shadow-normalBias={0.025}
+        shadow-camera-left={-11}
+        shadow-camera-right={11}
+        shadow-camera-top={11}
+        shadow-camera-bottom={-11}
       />
       <PulsingLight position={[-2, 3, -3]} color="#38bdf8" baseIntensity={7} speed={0.8} />
       <PulsingLight position={[3, 2, 0]} color="#0ea5e9" baseIntensity={4} speed={1.3} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[22, 18]} />
-        <meshStandardMaterial color="#0c1a2e" roughness={0.1} metalness={0.6} />
-      </mesh>
+      <ChamberFloor biome="ice" quality={quality} />
+      <ChamberScenery biome="ice" quality={quality} />
       <mesh position={[0, 2.5, -8]}>
         <boxGeometry args={[22, 5, 0.3]} />
         <meshStandardMaterial color="#0f2440" roughness={0.2} metalness={0.5} />
@@ -291,28 +317,33 @@ export function IceEnv({
 export function LavaEnv({
   completed,
   doorPos,
+  quality,
 }: {
   completed: boolean;
   doorPos: [number, number, number];
+  quality: ChamberQuality;
 }) {
   return (
     <>
       <color attach="background" args={['#120302']} />
       <fog attach="fog" args={['#120302', 10, 24]} />
-      <hemisphereLight intensity={1.55} color="#fff3e1" groundColor="#7586ac" />
+      <hemisphereLight intensity={1.1} color="#fff3e1" groundColor="#7586ac" />
       <directionalLight
         castShadow
         position={[2, 9, 4]}
         intensity={1.5}
         color="#ff8844"
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={quality === 'high' ? [2048, 2048] : [1024, 1024]}
+        shadow-normalBias={0.025}
+        shadow-camera-left={-11}
+        shadow-camera-right={11}
+        shadow-camera-top={11}
+        shadow-camera-bottom={-11}
       />
       <PulsingLight position={[0, 0.5, -2]} color="#ff4400" baseIntensity={10} speed={2.5} />
       <PulsingLight position={[-3, 1, 1]} color="#ff6600" baseIntensity={5} speed={1.7} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[22, 18]} />
-        <meshStandardMaterial color="#1c0803" roughness={0.95} />
-      </mesh>
+      <ChamberFloor biome="lava" quality={quality} />
+      <ChamberScenery biome="lava" quality={quality} />
       {(
         [
           [-2, 0, -1],
@@ -383,27 +414,32 @@ export function LavaEnv({
 export function SpaceEnv({
   completed,
   doorPos,
+  quality,
 }: {
   completed: boolean;
   doorPos: [number, number, number];
+  quality: ChamberQuality;
 }) {
   return (
     <>
       <color attach="background" args={['#000208']} />
-      <hemisphereLight intensity={1.55} color="#fff3e1" groundColor="#7586ac" />
+      <hemisphereLight intensity={1.1} color="#fff3e1" groundColor="#7586ac" />
       <directionalLight
         castShadow
         position={[0, 12, 3]}
         intensity={1.2}
         color="#a5f3fc"
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={quality === 'high' ? [2048, 2048] : [1024, 1024]}
+        shadow-normalBias={0.025}
+        shadow-camera-left={-11}
+        shadow-camera-right={11}
+        shadow-camera-top={11}
+        shadow-camera-bottom={-11}
       />
       <PulsingLight position={[0, 3, -2]} color="#818cf8" baseIntensity={9} speed={1.1} />
       <PulsingLight position={[-4, 2, 0]} color="#34d399" baseIntensity={3} speed={0.7} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[22, 18]} />
-        <meshStandardMaterial color="#060d1f" roughness={0.4} metalness={0.8} />
-      </mesh>
+      <ChamberFloor biome="space" quality={quality} />
+      <ChamberScenery biome="space" quality={quality} />
       {[-6, -3, 0, 3, 6].map((x) => (
         <mesh key={x} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.01, 0]}>
           <planeGeometry args={[0.05, 18]} />
@@ -477,7 +513,7 @@ export function SpaceEnv({
 
 export const CHAMBER_ENVS: Record<
   string,
-  React.FC<{ completed: boolean; doorPos: [number, number, number] }>
+  React.FC<{ completed: boolean; doorPos: [number, number, number]; quality: ChamberQuality }>
 > = {
   forest: ForestEnv,
   cyber: CyberEnv,
