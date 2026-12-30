@@ -18,6 +18,8 @@ import type { WorldLevel } from '@/features/worlds/lib/world-api';
 import { sceneApi, type SceneState } from '../lib/scene-api';
 import { HumanPlayer, GuideNPC, TerminalKeeper } from './EscapeRoom3D-characters';
 import type { ChamberQuality } from './EscapeRoom3D-graphics';
+import { isRoomShortcut } from '../lib/room-shortcut';
+import { ROOM_3D_BOUNDS } from '../lib/room-3d-movement';
 import { CHAMBER_ENVS } from './EscapeRoom3D-environments';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -218,7 +220,11 @@ export function EscapeRoom3D({
       .finally(() => {
         if (!active) return;
         const { x, z } = scene.current.playerPosition;
-        const position = new THREE.Vector3(x, 0, z);
+        const position = new THREE.Vector3(
+          Number.isFinite(x) ? THREE.MathUtils.clamp(x, ROOM_3D_BOUNDS.minX, ROOM_3D_BOUNDS.maxX) : 0,
+          0,
+          Number.isFinite(z) ? THREE.MathUtils.clamp(z, ROOM_3D_BOUNDS.minZ, ROOM_3D_BOUNDS.maxZ) : 3.5,
+        );
         setPlayerPos(position);
         setSpawn(position);
       });
@@ -273,7 +279,7 @@ export function EscapeRoom3D({
   // E key handler
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.repeat || paused || e.key.toLowerCase() !== 'e' || !nearby) return;
+      if (e.repeat || paused || !isRoomShortcut(e) || e.key.toLowerCase() !== 'e' || !nearby) return;
       e.preventDefault();
       if (nearby === 'terminal') onChallenge();
       else if (nearby === 'guide') onClue();
@@ -308,7 +314,7 @@ export function EscapeRoom3D({
     [chamberType],
   );
 
-  const doorPos: [number, number, number] = [0, 1.8, -7.4];
+  const doorPos = useMemo<[number, number, number]>(() => [0, 1.8, -7.4], []);
 
   return (
     <section
@@ -371,7 +377,7 @@ export function EscapeRoom3D({
           maxDistance={14}
           target={[0, 1.2, -1]}
           minPolarAngle={0.2}
-          maxPolarAngle={Math.PI * 0.62}
+          maxPolarAngle={Math.PI / 2 - 0.03}
         />
       </Canvas>
 
@@ -403,6 +409,18 @@ export function EscapeRoom3D({
         <div className="rounded-lg border border-white/20 bg-black/70 px-3 py-1.5 text-[11px] font-bold text-slate-300 backdrop-blur">
           {level.title}
         </div>
+      </div>
+
+      {/* Radar uses the actual 3D coordinates, not the unrelated 2D layout. */}
+      <div className="pointer-events-none absolute right-3 top-16 rounded-xl border border-white/15 bg-black/70 p-2 text-[10px] text-slate-200 backdrop-blur">
+        <svg width="104" height="96" viewBox="-9 -9 18 16" role="img" aria-label="Live 3D room radar">
+          <rect x="-8.5" y="-8.5" width="17" height="14.2" rx="0.6" fill="#0f172a" stroke="#64748b" strokeWidth="0.15" />
+          {(INTERACT_POINTS[chamberType] ?? []).map((point) => (
+            <circle key={point.kind ?? 'unknown'} cx={point.pos.x} cy={point.pos.z} r="0.5" fill={point.kind === 'door' ? (completed ? '#34d399' : '#f59e0b') : '#67e8f9'} />
+          ))}
+          <circle cx={playerPos.x} cy={playerPos.z} r="0.44" fill="#fff" stroke="#22d3ee" strokeWidth="0.18" />
+        </svg>
+        <p className="text-center">You · <span className="text-cyan-300">NPC</span> · <span className={completed ? 'text-emerald-300' : 'text-amber-300'}>Gate</span></p>
       </div>
 
       {/* Bottom interaction hint */}

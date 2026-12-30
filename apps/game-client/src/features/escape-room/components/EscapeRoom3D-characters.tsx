@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
+import { moveIn3D } from '../lib/room-3d-movement';
 
 // ─── Humanoid Player ──────────────────────────────────────────────────────────
 // Built from primitive meshes: head sphere, torso box, two arms, two legs.
@@ -36,22 +37,18 @@ export function HumanPlayer({
   const rightArmRef = useRef<THREE.Mesh>(null);
   const leftLegRef = useRef<THREE.Mesh>(null);
   const rightLegRef = useRef<THREE.Mesh>(null);
-  const glowRef = useRef<THREE.PointLight>(null);
 
   const pos = useRef(start.clone());
   const facing = useRef(new THREE.Euler(0, Math.PI, 0)); // start facing into room
 
   useFrame(({ clock }, delta) => {
-    const d = paused ? 0 : Math.min(delta, 0.05) * 4.5;
-    const dx =
-      (Number(directions.current.has('right')) - Number(directions.current.has('left'))) * d;
-    const dz = (Number(directions.current.has('down')) - Number(directions.current.has('up'))) * d;
-    const moving = dx !== 0 || dz !== 0;
+    const dx = paused ? 0 : Number(directions.current.has('right')) - Number(directions.current.has('left'));
+    const dz = paused ? 0 : Number(directions.current.has('down')) - Number(directions.current.has('up'));
+    const next = moveIn3D({ x: pos.current.x, y: pos.current.z }, dx, dz, delta);
+    const moving = next.x !== pos.current.x || next.y !== pos.current.z;
 
     if (moving) {
-      pos.current.x = THREE.MathUtils.clamp(pos.current.x + dx, -7.5, 7.5);
-      pos.current.z = THREE.MathUtils.clamp(pos.current.z + dz, -6.0, 5.2);
-      // face direction of travel
+      pos.current.set(next.x, 0, next.y);
       facing.current.y = Math.atan2(dx, dz);
       onPositionChange(pos.current.clone());
     }
@@ -68,7 +65,7 @@ export function HumanPlayer({
         pos.current.z,
         0.25,
       );
-      groupRef.current.position.y = Math.sin(clock.elapsedTime * 10) * (moving ? 0.05 : 0.02);
+      groupRef.current.position.y = Math.abs(Math.sin(clock.elapsedTime * 10)) * (moving ? 0.035 : 0.008);
       groupRef.current.rotation.y = THREE.MathUtils.lerp(
         groupRef.current.rotation.y,
         facing.current.y,
@@ -85,8 +82,6 @@ export function HumanPlayer({
     if (leftLegRef.current) leftLegRef.current.rotation.x = -swing * 0.7;
     if (rightLegRef.current) rightLegRef.current.rotation.x = swing * 0.7;
 
-    if (glowRef.current)
-      glowRef.current.position.set(pos.current.x, pos.current.y + 1, pos.current.z);
   });
 
   const skin = <meshStandardMaterial color={skinColor} roughness={0.7} />;
@@ -100,7 +95,7 @@ export function HumanPlayer({
   );
 
   return (
-    <group ref={groupRef} position={[0, 0, 3.5]}>
+    <group ref={groupRef} position={[start.x, 0, start.z]}>
       {/* Head */}
       <mesh position={[0, 1.72, 0]} castShadow>
         {skin}
@@ -131,26 +126,26 @@ export function HumanPlayer({
         {shirt}
       </mesh>
       {/* Left Leg */}
-      <mesh ref={leftLegRef} position={[0.11, 0.72, 0]} castShadow>
-        <boxGeometry args={[0.14, 0.46, 0.14]} />
+      <mesh ref={leftLegRef} position={[0.11, 0.48, 0]} castShadow>
+        <boxGeometry args={[0.14, 0.88, 0.14]} />
         <meshStandardMaterial color="#374151" roughness={0.8} />
       </mesh>
       {/* Right Leg */}
-      <mesh ref={rightLegRef} position={[-0.11, 0.72, 0]} castShadow>
-        <boxGeometry args={[0.14, 0.46, 0.14]} />
+      <mesh ref={rightLegRef} position={[-0.11, 0.48, 0]} castShadow>
+        <boxGeometry args={[0.14, 0.88, 0.14]} />
         <meshStandardMaterial color="#374151" roughness={0.8} />
       </mesh>
       {/* Feet */}
-      <mesh position={[0.11, 0.47, 0.06]}>
+      <mesh position={[0.11, 0.04, 0.06]}>
         <boxGeometry args={[0.14, 0.08, 0.22]} />
         <meshStandardMaterial color="#1f2937" />
       </mesh>
-      <mesh position={[-0.11, 0.47, 0.06]}>
+      <mesh position={[-0.11, 0.04, 0.06]}>
         <boxGeometry args={[0.14, 0.08, 0.22]} />
         <meshStandardMaterial color="#1f2937" />
       </mesh>
       {/* Player glow */}
-      <pointLight ref={glowRef} color={shirtColor} intensity={2.5} distance={3.5} />
+      <pointLight position={[0, 1, 0]} color={shirtColor} intensity={2.5} distance={3.5} />
     </group>
   );
 }
@@ -182,12 +177,10 @@ export function GuideNPC({
   const waveRef = useRef<THREE.Mesh>(null);
   const [bubble, setBubble] = useState('');
   const charIdx = useRef(0);
-  const typing = useRef(false);
 
   // Type out the hint text when player gets close
   useEffect(() => {
-    if (isNearby && !typing.current) {
-      typing.current = true;
+    if (isNearby) {
       charIdx.current = 0;
       setBubble('');
       const interval = setInterval(() => {
@@ -200,7 +193,6 @@ export function GuideNPC({
       };
     }
     if (!isNearby) {
-      typing.current = false;
       setBubble('');
       charIdx.current = 0;
     }
@@ -271,20 +263,20 @@ export function GuideNPC({
         {outfit}
       </mesh>
       {/* Legs */}
-      <mesh position={[0.11, 0.72, 0]} castShadow>
-        <boxGeometry args={[0.14, 0.46, 0.14]} />
+      <mesh position={[0.11, 0.48, 0]} castShadow>
+        <boxGeometry args={[0.14, 0.88, 0.14]} />
         <meshStandardMaterial color="#1e3a5f" roughness={0.8} />
       </mesh>
-      <mesh position={[-0.11, 0.72, 0]} castShadow>
-        <boxGeometry args={[0.14, 0.46, 0.14]} />
+      <mesh position={[-0.11, 0.48, 0]} castShadow>
+        <boxGeometry args={[0.14, 0.88, 0.14]} />
         <meshStandardMaterial color="#1e3a5f" roughness={0.8} />
       </mesh>
       {/* Feet */}
-      <mesh position={[0.11, 0.47, 0.06]}>
+      <mesh position={[0.11, 0.04, 0.06]}>
         <boxGeometry args={[0.14, 0.08, 0.22]} />
         <meshStandardMaterial color="#111" />
       </mesh>
-      <mesh position={[-0.11, 0.47, 0.06]}>
+      <mesh position={[-0.11, 0.04, 0.06]}>
         <boxGeometry args={[0.14, 0.08, 0.22]} />
         <meshStandardMaterial color="#111" />
       </mesh>
@@ -444,19 +436,19 @@ export function TerminalKeeper({
         <boxGeometry args={[0.12, 0.48, 0.12]} />
         {outfit}
       </mesh>
-      <mesh position={[0.11, 0.72, 0]} castShadow>
-        <boxGeometry args={[0.14, 0.46, 0.14]} />
+      <mesh position={[0.11, 0.48, 0]} castShadow>
+        <boxGeometry args={[0.14, 0.88, 0.14]} />
         <meshStandardMaterial color="#111827" roughness={0.8} />
       </mesh>
-      <mesh position={[-0.11, 0.72, 0]} castShadow>
-        <boxGeometry args={[0.14, 0.46, 0.14]} />
+      <mesh position={[-0.11, 0.48, 0]} castShadow>
+        <boxGeometry args={[0.14, 0.88, 0.14]} />
         <meshStandardMaterial color="#111827" roughness={0.8} />
       </mesh>
-      <mesh position={[0.11, 0.47, 0.06]}>
+      <mesh position={[0.11, 0.04, 0.06]}>
         <boxGeometry args={[0.14, 0.08, 0.22]} />
         <meshStandardMaterial color="#0f0f0f" />
       </mesh>
-      <mesh position={[-0.11, 0.47, 0.06]}>
+      <mesh position={[-0.11, 0.04, 0.06]}>
         <boxGeometry args={[0.14, 0.08, 0.22]} />
         <meshStandardMaterial color="#0f0f0f" />
       </mesh>
