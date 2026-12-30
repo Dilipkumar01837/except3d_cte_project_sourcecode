@@ -192,10 +192,8 @@ export function GuideNPC({
         clearInterval(interval);
       };
     }
-    if (!isNearby) {
-      setBubble('');
-      charIdx.current = 0;
-    }
+    setBubble('');
+    charIdx.current = 0;
   }, [isNearby, hintText]);
 
   useFrame(({ clock }) => {
