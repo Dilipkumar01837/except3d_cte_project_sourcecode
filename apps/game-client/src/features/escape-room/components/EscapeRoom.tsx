@@ -1,4 +1,5 @@
 import { MissionCircuit } from '@/shared/components/MissionCircuit';
+import { isRoomShortcut } from '../lib/room-shortcut';
 import { movementStep } from '../lib/room-geometry';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -80,7 +81,7 @@ export function EscapeRoom({ world, level, justCleared, onRefresh }: EscapeRoomP
 
   const [modal, setModal] = useState<Modal>('none');
   const [threeEnabled, setThreeEnabled] = useState(
-    () => localStorage.getItem('cte:3d-room') !== 'off',
+    () => { try { return localStorage.getItem('cte:3d-room') !== 'off'; } catch { return true; } },
   );
   const modalOpen = modal !== 'none';
   const modalRef = useRef(modalOpen);
@@ -150,9 +151,7 @@ export function EscapeRoom({ world, level, justCleared, onRefresh }: EscapeRoomP
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (
-        modalRef.current ||
-        (event.target instanceof HTMLElement &&
-          (event.target.isContentEditable || event.target.closest('input, textarea, select')))
+        modalRef.current || !isRoomShortcut(event)
       )
         return;
       const direction = keyToDirection(event.key);
@@ -238,6 +237,7 @@ export function EscapeRoom({ world, level, justCleared, onRefresh }: EscapeRoomP
       if (
         threeEnabled ||
         event.repeat ||
+        !isRoomShortcut(event) ||
         event.key.toLowerCase() !== 'e' ||
         modalRef.current ||
         !activeObject
@@ -305,6 +305,7 @@ export function EscapeRoom({ world, level, justCleared, onRefresh }: EscapeRoomP
         levelNumber={level.number}
         xpReward={level.xpReward}
         player={player}
+        threeEnabled={threeEnabled}
         onDirection={setDirection}
       />
 
@@ -324,7 +325,7 @@ export function EscapeRoom({ world, level, justCleared, onRefresh }: EscapeRoomP
             onClick={() => {
               const next = !threeEnabled;
               setThreeEnabled(next);
-              localStorage.setItem('cte:3d-room', next ? 'on' : 'off');
+              try { localStorage.setItem('cte:3d-room', next ? 'on' : 'off'); } catch { /* Mode still works without storage. */ }
             }}
             className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold text-slate-300"
           >
@@ -368,7 +369,7 @@ export function EscapeRoom({ world, level, justCleared, onRefresh }: EscapeRoomP
               }}
               onFallback={() => {
                 setThreeEnabled(false);
-                localStorage.setItem('cte:3d-room', 'off');
+                try { localStorage.setItem('cte:3d-room', 'off'); } catch { /* Mode still works without storage. */ }
               }}
             />
           </ErrorBoundary>

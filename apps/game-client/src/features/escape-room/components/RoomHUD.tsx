@@ -13,6 +13,7 @@ interface RoomHUDProps {
   levelNumber: number;
   xpReward: number;
   player: Vec2;
+  threeEnabled: boolean;
   onDirection: (direction: Direction, pressed: boolean) => void;
 }
 
@@ -31,6 +32,7 @@ export function RoomHUD({
   levelNumber,
   xpReward,
   player,
+  threeEnabled,
   onDirection,
 }: RoomHUDProps) {
   return (
@@ -92,7 +94,10 @@ export function RoomHUD({
 
         <div className="flex gap-4">
           <div className="flex-1">
-            <h2 className="mb-2 text-xs font-bold tracking-[.2em] text-slate-500 uppercase">Map</h2>
+            <h2 className="mb-2 text-xs font-bold tracking-[.2em] text-slate-500 uppercase">{threeEnabled ? '3D navigation' : 'Map'}</h2>
+            {threeEnabled ? (
+              <p className="rounded-xl border border-white/10 bg-black/40 p-3 text-xs leading-relaxed text-slate-300">Follow the live room radar. Drag to orbit and approach the Keeper or gate.</p>
+            ) : (
             <svg
               viewBox={`0 0 ${String(config.bounds.width)} ${String(config.bounds.height)}`}
               className="h-auto w-full rounded-xl border border-white/10 bg-black/40"
@@ -137,6 +142,7 @@ export function RoomHUD({
                 strokeWidth="4"
               />
             </svg>
+            )}
           </div>
 
           <div className="grid grid-cols-3 grid-rows-3 gap-1 self-end">
