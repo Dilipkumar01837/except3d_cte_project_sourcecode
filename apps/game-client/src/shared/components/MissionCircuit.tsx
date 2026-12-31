@@ -97,8 +97,16 @@ export function MissionCircuit({
           ))}
         </div>
       )}
-      <strong>{done ? 'Crossing complete' : game.task}</strong>
-      {!done && (
+      <strong>
+        {count
+          ? passed === count
+            ? 'Examples passed'
+            : 'Crossing paused'
+          : done
+            ? 'Practice complete'
+            : game.task}
+      </strong>
+      {!count && !done && (
         <>
           <output>{signal}</output>
           <div className="rail-options">
@@ -122,16 +130,18 @@ export function MissionCircuit({
           </div>
         </>
       )}
-      <p aria-live="polite">
-        {done
-          ? 'Now write the rule for any input. Run the examples, then submit to earn XP.'
-          : miss
-            ? 'Try again. ' + hint
-            : step
-              ? 'First checkpoint reached. Try the next signal.'
-              : 'Choose the right output to move the rover.'}
-      </p>
-      {done && (
+      {!count && (
+        <p aria-live="polite">
+          {done
+            ? 'Now write the rule for any input. Run the examples, then submit to earn XP.'
+            : miss
+              ? 'Try again. ' + hint
+              : step
+                ? 'First checkpoint reached. Try the next signal.'
+                : 'Choose the right output to move the rover.'}
+        </p>
+      )}
+      {!count && done && (
         <button
           type="button"
           onClick={() => {

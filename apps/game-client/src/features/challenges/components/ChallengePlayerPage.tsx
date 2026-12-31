@@ -1,3 +1,4 @@
+import { looksLikeJavaScript, sumStarter } from '../lib/python-coach';
 import { loadLanguages, initialLanguage, languageOptions, reason } from '../lib/languages';
 import { MissionCircuit } from '@/shared/components/MissionCircuit';
 import './challenge-layout.css';
@@ -96,6 +97,9 @@ export function ChallengePlayerPage() {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [selected, setSelected] = useState<Submission>();
   const [detail, setDetail] = useState<SubmissionDetail>();
+  const [savedDraft, setSavedDraft] = useState<{ key: string; code: string }>();
+  const mismatch = looksLikeJavaScript(language, code);
+  const firstSum = slug === 'python-sum-two-numbers' && language === 'PYTHON';
   const [run, setRun] = useState<RunResult>();
   const [diagnostics, setDiagnostics] = useState<ExecutionDiagnostic[]>([]);
   const [selectedDiagnostic, setSelectedDiagnostic] = useState<ExecutionDiagnostic>();
@@ -158,6 +162,8 @@ export function ChallengePlayerPage() {
     void Promise.all([challengeApi.get(slug), challengeApi.submissions(slug), loadLanguages()])
       .then(async ([item, history, languages]) => {
         if (!active) return;
+        setRun(undefined);
+        setSavedDraft(undefined);
         setChallenge(item);
         trackEvent('challenge_open', { slug });
         setAvailable(languages);
@@ -366,7 +372,7 @@ export function ChallengePlayerPage() {
   }
 
   const submit = async () => {
-    if (offline || !slug || !code.trim() || busy) return;
+    if (mismatch || offline || !slug || !code.trim() || busy) return;
     setBusy(true);
     setError('');
     setRun(undefined);
@@ -387,7 +393,7 @@ export function ChallengePlayerPage() {
   };
 
   const runTests = async () => {
-    if (offline || !slug || !code.trim() || busy) return;
+    if (mismatch || offline || !slug || !code.trim() || busy) return;
     setBusy(true);
     setError('');
     setAiErrorHint(undefined);
@@ -662,7 +668,10 @@ export function ChallengePlayerPage() {
             ))}
           </section>
         </section>
-        <section aria-label="Code execution terminal" className="challenge-editor relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+        <section
+          aria-label="Code execution terminal"
+          className="challenge-editor relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900"
+        >
           <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 p-3">
             <select
               aria-label="Language"
@@ -719,7 +728,7 @@ export function ChallengePlayerPage() {
             </button>
             <GameSoundToggle />
             <button
-              disabled={busy || offline}
+              disabled={busy || offline || mismatch}
               className="rounded bg-slate-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
               onClick={() => void runTests()}
             >
@@ -737,13 +746,43 @@ export function ChallengePlayerPage() {
               </button>
             )}
             <button
-              disabled={busy || offline}
+              disabled={busy || offline || mismatch}
               className="rounded bg-brand-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
               onClick={() => void submit()}
             >
               {busy ? 'Working…' : 'Submit'}
             </button>
           </div>
+          {(mismatch || firstSum) && (
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-600 bg-slate-950 px-3 py-2 text-sm text-slate-100">
+              <p role="status" className="min-w-0 flex-1 basis-52">
+                {mismatch
+                  ? 'This looks like JavaScript. Python uses a = 5 instead of const a = 5, and print() instead of console.log().'
+                  : 'Try 5 and 7. The bridge needs 12. Read both numbers, then print their sum.'}
+              </p>
+              {firstSum && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  className="rounded border border-amber-300 px-3 py-2 font-semibold text-amber-200"
+                  onClick={() => {
+                    const restore = savedDraft?.key === draftKey(language);
+                    setSavedDraft(restore ? undefined : { key: draftKey(language), code });
+                    editCode(restore ? savedDraft.code : sumStarter);
+                    setError('');
+                    setRun(undefined);
+                    setDiagnostics([]);
+                    setSelectedDiagnostic(undefined);
+                    setAiErrorHint(undefined);
+                  }}
+                >
+                  {savedDraft?.key === draftKey(language)
+                    ? 'Restore my code'
+                    : 'Load Python starter'}
+                </button>
+              )}
+            </div>
+          )}
           {diagnostics.length > 0 && (
             <button
               type="button"
@@ -770,7 +809,10 @@ export function ChallengePlayerPage() {
               value={code}
               language={language}
               fontSize={fontSize}
-              onChange={editCode}
+              onChange={(next) => {
+                editCode(next);
+                if (run) setRun(undefined);
+              }}
               diagnostics={diagnostics}
               revealDiagnostic={selectedDiagnostic}
             />
